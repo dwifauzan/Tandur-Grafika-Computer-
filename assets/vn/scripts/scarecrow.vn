@@ -1,0 +1,10 @@
+label start
+: Orang-orangan sawah dengan topi jerami miring. Satu kancing bajunya dari tutup botol.
+if scarecrow_greeted goto again
+set scarecrow_greeted = true
+: Kau mengangguk sopan padanya. Rasanya itu hal yang benar untuk dilakukan.
+end
+
+label again
+: Ia tetap diam. Tapi kau yakin burung-burung sedikit lebih gugup hari ini.
+end

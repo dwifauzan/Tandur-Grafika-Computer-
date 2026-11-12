@@ -1,0 +1,57 @@
+{
+ "wira": {
+  "name": "Kakek Wira",
+  "color": "#8fcf7a",
+  "portrait": "portrait_wira",
+  "expressions": [
+   "neutral",
+   "happy",
+   "worried",
+   "surprised"
+  ]
+ },
+ "mira": {
+  "name": "Mira",
+  "color": "#f0a468",
+  "portrait": "portrait_mira",
+  "expressions": [
+   "neutral",
+   "happy",
+   "worried",
+   "surprised"
+  ]
+ },
+ "darto": {
+  "name": "Pak Darto",
+  "color": "#e0b050",
+  "portrait": "portrait_darto",
+  "expressions": [
+   "neutral",
+   "happy",
+   "worried",
+   "surprised"
+  ]
+ },
+ "lastri": {
+  "name": "Bu Lastri",
+  "color": "#d48ab8",
+  "portrait": "portrait_lastri",
+  "expressions": [
+   "neutral",
+   "happy",
+   "worried",
+   "surprised"
+  ]
+ },
+ "rentenir": {
+  "name": "Pak Rentenir",
+  "color": "#b05a6a",
+  "portrait": "portrait_rentenir",
+  "expressions": [
+   "neutral",
+   "happy",
+   "worried",
+   "surprised"
+  ]
+ }
+}

@@ -1,0 +1,1005 @@
+{
+ "name": "Ladang Sekar",
+ "ground": [
+  "gggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggsgggggg",
+  "ggggggggggggggggggggggggggggggggggggsssssssggg",
+  "ggggggggggggggggggggggggggggggggggssswwwwwsssg",
+  "ggggggggggggggggggggggggggggggggggsswwwwwwwssg",
+  "gggggggggggggggggggggggggggggggggsswwwwwwbwwss",
+  "gggggggggdgggggggggggggggggggggdbbbbbbbbbbwwss",
+  "gggggggggdgggggggggggggggggggggdgsswwwwwwbwwss",
+  "gggggggggdgggggggggggggggggggggdggsswwwwwwwssg",
+  "gggggggggdgggggggggggggggggggggdggssswwwwwsssg",
+  "gggggggggddddddddddddddddggggggdggggsssssssggg",
+  "ggggggggggggggggggggggggdggggggdgggggggsgggggg",
+  "ggggggggggggggggggggggdddddggggddddggggggggggg",
+  "ggggggggggggggggggggggddddddddddgggggggggggggg",
+  "ggggggggggggggggggggggdddddggggggggggggggggggg",
+  "ggggggggggggggggggggggddddddddgggggggggggggggg",
+  "ggggggggggggggggggddddddddddddgggggggggggggggg",
+  "ggggdgggggggggggggdgggggggdddddddggggggggggggg",
+  "ggggdddddddddddddddgggggggggggggdggggggggggggg",
+  "ggggggggggggggggggdgggggggggggggdggggggggggggg",
+  "ggggggggggggggggggdgggggggggggggdggggggggggggg",
+  "ggggggggggggggggggdgggggggggggggdggggggggggggg",
+  "ggggggggggggggffffffffffggggggggdggggggggggggg",
+  "ggggggggggggggffffffffffggggggggdggggggggggggg",
+  "ggggggggggggggffffffffffggggggggdddddggggggggg",
+  "ggggggggggggggffffffffffgggggggggggggggggggggg",
+  "ggggggggggggggffffffffffgggggggggggggggggggggg",
+  "ggggggggggggggffffffffffgggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggg",
+  "gggggggggggggggggggggggggggggggggggggggggggggg"
+ ],
+ "spawn": [
+  9,
+  9
+ ],
+ "objects": [
+  {
+   "type": "bush_berry",
+   "x": 10,
+   "y": 0
+  },
+  {
+   "type": "tree_pine",
+   "x": 37,
+   "y": 0
+  },
+  {
+   "type": "tree_pine",
+   "x": 40,
+   "y": 0
+  },
+  {
+   "type": "tree_pine",
+   "x": 42,
+   "y": 0
+  },
+  {
+   "type": "tree_pine",
+   "x": 45,
+   "y": 0
+  },
+  {
+   "type": "tree_oak",
+   "x": 2,
+   "y": 1
+  },
+  {
+   "type": "tree_birch",
+   "x": 33,
+   "y": 1
+  },
+  {
+   "type": "tree_oak",
+   "x": 5,
+   "y": 2
+  },
+  {
+   "type": "grass_tuft",
+   "x": 18,
+   "y": 2
+  },
+  {
+   "type": "grass_tuft",
+   "x": 29,
+   "y": 2
+  },
+  {
+   "type": "flower_white",
+   "x": 31,
+   "y": 2
+  },
+  {
+   "type": "tree_birch",
+   "x": 36,
+   "y": 2
+  },
+  {
+   "type": "tree_pine",
+   "x": 37,
+   "y": 2
+  },
+  {
+   "type": "tree_pine",
+   "x": 41,
+   "y": 2
+  },
+  {
+   "type": "tree_pine",
+   "x": 43,
+   "y": 2
+  },
+  {
+   "type": "tree_pine",
+   "x": 45,
+   "y": 2
+  },
+  {
+   "type": "bush_berry",
+   "x": 4,
+   "y": 3
+  },
+  {
+   "type": "flower_white",
+   "x": 26,
+   "y": 3
+  },
+  {
+   "type": "tree_birch",
+   "x": 27,
+   "y": 3
+  },
+  {
+   "type": "tree_birch",
+   "x": 30,
+   "y": 3
+  },
+  {
+   "type": "tree_birch",
+   "x": 32,
+   "y": 3
+  },
+  {
+   "type": "tree_oak",
+   "x": 1,
+   "y": 4
+  },
+  {
+   "type": "grass_tuft",
+   "x": 4,
+   "y": 4
+  },
+  {
+   "type": "flower_red",
+   "x": 30,
+   "y": 5
+  },
+  {
+   "type": "tree_oak",
+   "x": 0,
+   "y": 6
+  },
+  {
+   "type": "house",
+   "x": 8,
+   "y": 6
+  },
+  {
+   "type": "flower_blue",
+   "x": 27,
+   "y": 6
+  },
+  {
+   "type": "flower_blue",
+   "x": 29,
+   "y": 6
+  },
+  {
+   "type": "flower_blue",
+   "x": 30,
+   "y": 6
+  },
+  {
+   "type": "tree_birch",
+   "x": 31,
+   "y": 6
+  },
+  {
+   "type": "barrel",
+   "x": 7,
+   "y": 7
+  },
+  {
+   "type": "barrel",
+   "x": 11,
+   "y": 7
+  },
+  {
+   "type": "grass_tuft",
+   "x": 21,
+   "y": 7
+  },
+  {
+   "type": "flower_blue",
+   "x": 27,
+   "y": 7
+  },
+  {
+   "type": "tree_oak",
+   "x": 3,
+   "y": 8
+  },
+  {
+   "type": "flower_white",
+   "x": 27,
+   "y": 8
+  },
+  {
+   "type": "tree_birch",
+   "x": 28,
+   "y": 8
+  },
+  {
+   "type": "flower_yellow",
+   "x": 27,
+   "y": 9
+  },
+  {
+   "type": "flower_white",
+   "x": 29,
+   "y": 9
+  },
+  {
+   "type": "tree_oak",
+   "x": 0,
+   "y": 10
+  },
+  {
+   "type": "grass_tuft",
+   "x": 4,
+   "y": 10
+  },
+  {
+   "type": "well",
+   "x": 12,
+   "y": 10
+  },
+  {
+   "type": "bush_berry",
+   "x": 14,
+   "y": 10
+  },
+  {
+   "type": "bush_berry",
+   "x": 3,
+   "y": 11
+  },
+  {
+   "type": "stump",
+   "x": 2,
+   "y": 12
+  },
+  {
+   "type": "house_green",
+   "x": 33,
+   "y": 12
+  },
+  {
+   "type": "noticeboard",
+   "x": 21,
+   "y": 13
+  },
+  {
+   "type": "tree_oak",
+   "x": 0,
+   "y": 14
+  },
+  {
+   "type": "grass_tuft",
+   "x": 6,
+   "y": 14
+  },
+  {
+   "type": "flower_yellow",
+   "x": 14,
+   "y": 14
+  },
+  {
+   "type": "grass_tuft",
+   "x": 8,
+   "y": 15
+  },
+  {
+   "type": "flower_yellow",
+   "x": 14,
+   "y": 15
+  },
+  {
+   "type": "flower_blue",
+   "x": 18,
+   "y": 15
+  },
+  {
+   "type": "grass_tuft",
+   "x": 39,
+   "y": 15
+  },
+  {
+   "type": "grass_tuft",
+   "x": 0,
+   "y": 16
+  },
+  {
+   "type": "flower_blue",
+   "x": 12,
+   "y": 16
+  },
+  {
+   "type": "grass_tuft",
+   "x": 15,
+   "y": 16
+  },
+  {
+   "type": "barrel",
+   "x": 29,
+   "y": 16
+  },
+  {
+   "type": "tree_pine",
+   "x": 43,
+   "y": 16
+  },
+  {
+   "type": "house_blue",
+   "x": 3,
+   "y": 17
+  },
+  {
+   "type": "flower_yellow",
+   "x": 11,
+   "y": 17
+  },
+  {
+   "type": "flower_yellow",
+   "x": 14,
+   "y": 17
+  },
+  {
+   "type": "flower_yellow",
+   "x": 16,
+   "y": 17
+  },
+  {
+   "type": "stall",
+   "x": 27,
+   "y": 17
+  },
+  {
+   "type": "stump",
+   "x": 44,
+   "y": 17
+  },
+  {
+   "type": "tree_oak",
+   "x": 0,
+   "y": 18
+  },
+  {
+   "type": "flower_red",
+   "x": 11,
+   "y": 18
+  },
+  {
+   "type": "rock",
+   "x": 35,
+   "y": 19
+  },
+  {
+   "type": "grass_tuft",
+   "x": 38,
+   "y": 19
+  },
+  {
+   "type": "grass_tuft",
+   "x": 40,
+   "y": 19
+  },
+  {
+   "type": "tree_pine",
+   "x": 43,
+   "y": 19
+  },
+  {
+   "type": "grass_tuft",
+   "x": 44,
+   "y": 20
+  },
+  {
+   "type": "rock",
+   "x": 45,
+   "y": 20
+  },
+  {
+   "type": "bush_berry",
+   "x": 30,
+   "y": 21
+  },
+  {
+   "type": "bush",
+   "x": 38,
+   "y": 21
+  },
+  {
+   "type": "tree_oak",
+   "x": 2,
+   "y": 22
+  },
+  {
+   "type": "flower_white",
+   "x": 4,
+   "y": 22
+  },
+  {
+   "type": "bush_berry",
+   "x": 7,
+   "y": 22
+  },
+  {
+   "type": "sign",
+   "x": 19,
+   "y": 22
+  },
+  {
+   "type": "flower_blue",
+   "x": 27,
+   "y": 22
+  },
+  {
+   "type": "flower_white",
+   "x": 29,
+   "y": 22
+  },
+  {
+   "type": "fence_post",
+   "x": 13,
+   "y": 23
+  },
+  {
+   "type": "fence_x",
+   "x": 14,
+   "y": 23
+  },
+  {
+   "type": "fence_x",
+   "x": 15,
+   "y": 23
+  },
+  {
+   "type": "fence_x",
+   "x": 16,
+   "y": 23
+  },
+  {
+   "type": "fence_post",
+   "x": 17,
+   "y": 23
+  },
+  {
+   "type": "fence_post",
+   "x": 19,
+   "y": 23
+  },
+  {
+   "type": "fence_x",
+   "x": 20,
+   "y": 23
+  },
+  {
+   "type": "fence_x",
+   "x": 21,
+   "y": 23
+  },
+  {
+   "type": "fence_x",
+   "x": 22,
+   "y": 23
+  },
+  {
+   "type": "fence_x",
+   "x": 23,
+   "y": 23
+  },
+  {
+   "type": "fence_post",
+   "x": 24,
+   "y": 23
+  },
+  {
+   "type": "flower_white",
+   "x": 29,
+   "y": 23
+  },
+  {
+   "type": "tree_pine",
+   "x": 43,
+   "y": 23
+  },
+  {
+   "type": "grass_tuft",
+   "x": 2,
+   "y": 24
+  },
+  {
+   "type": "fence_y",
+   "x": 13,
+   "y": 24
+  },
+  {
+   "type": "fence_y",
+   "x": 24,
+   "y": 24
+  },
+  {
+   "type": "flower_blue",
+   "x": 29,
+   "y": 24
+  },
+  {
+   "type": "grass_tuft",
+   "x": 29,
+   "y": 24
+  },
+  {
+   "type": "windmill",
+   "x": 36,
+   "y": 24
+  },
+  {
+   "type": "grass_tuft",
+   "x": 41,
+   "y": 24
+  },
+  {
+   "type": "tree_pine",
+   "x": 45,
+   "y": 24
+  },
+  {
+   "type": "flower_white",
+   "x": 3,
+   "y": 25
+  },
+  {
+   "type": "flower_red",
+   "x": 4,
+   "y": 25
+  },
+  {
+   "type": "grass_tuft",
+   "x": 4,
+   "y": 25
+  },
+  {
+   "type": "flower_white",
+   "x": 8,
+   "y": 25
+  },
+  {
+   "type": "fence_y",
+   "x": 13,
+   "y": 25
+  },
+  {
+   "type": "fence_y",
+   "x": 24,
+   "y": 25
+  },
+  {
+   "type": "flower_white",
+   "x": 29,
+   "y": 25
+  },
+  {
+   "type": "flower_blue",
+   "x": 30,
+   "y": 25
+  },
+  {
+   "type": "flower_white",
+   "x": 2,
+   "y": 26
+  },
+  {
+   "type": "flower_yellow",
+   "x": 5,
+   "y": 26
+  },
+  {
+   "type": "fence_y",
+   "x": 13,
+   "y": 26
+  },
+  {
+   "type": "fence_y",
+   "x": 24,
+   "y": 26
+  },
+  {
+   "type": "rock",
+   "x": 40,
+   "y": 26
+  },
+  {
+   "type": "grass_tuft",
+   "x": 43,
+   "y": 26
+  },
+  {
+   "type": "tree_pine",
+   "x": 45,
+   "y": 26
+  },
+  {
+   "type": "fence_y",
+   "x": 13,
+   "y": 27
+  },
+  {
+   "type": "fence_y",
+   "x": 24,
+   "y": 27
+  },
+  {
+   "type": "scarecrow",
+   "x": 26,
+   "y": 27
+  },
+  {
+   "type": "tree_oak",
+   "x": 1,
+   "y": 28
+  },
+  {
+   "type": "fence_y",
+   "x": 13,
+   "y": 28
+  },
+  {
+   "type": "fence_y",
+   "x": 24,
+   "y": 28
+  },
+  {
+   "type": "bush",
+   "x": 39,
+   "y": 28
+  },
+  {
+   "type": "flower_red",
+   "x": 3,
+   "y": 29
+  },
+  {
+   "type": "flower_white",
+   "x": 7,
+   "y": 29
+  },
+  {
+   "type": "fence_y",
+   "x": 13,
+   "y": 29
+  },
+  {
+   "type": "fence_y",
+   "x": 24,
+   "y": 29
+  },
+  {
+   "type": "grass_tuft",
+   "x": 31,
+   "y": 29
+  },
+  {
+   "type": "rock",
+   "x": 36,
+   "y": 29
+  },
+  {
+   "type": "rock",
+   "x": 42,
+   "y": 29
+  },
+  {
+   "type": "flower_yellow",
+   "x": 6,
+   "y": 30
+  },
+  {
+   "type": "flower_white",
+   "x": 8,
+   "y": 30
+  },
+  {
+   "type": "fence_post",
+   "x": 13,
+   "y": 30
+  },
+  {
+   "type": "fence_x",
+   "x": 14,
+   "y": 30
+  },
+  {
+   "type": "fence_x",
+   "x": 15,
+   "y": 30
+  },
+  {
+   "type": "fence_x",
+   "x": 16,
+   "y": 30
+  },
+  {
+   "type": "fence_x",
+   "x": 17,
+   "y": 30
+  },
+  {
+   "type": "fence_x",
+   "x": 18,
+   "y": 30
+  },
+  {
+   "type": "fence_x",
+   "x": 19,
+   "y": 30
+  },
+  {
+   "type": "fence_x",
+   "x": 20,
+   "y": 30
+  },
+  {
+   "type": "fence_x",
+   "x": 21,
+   "y": 30
+  },
+  {
+   "type": "fence_x",
+   "x": 22,
+   "y": 30
+  },
+  {
+   "type": "fence_x",
+   "x": 23,
+   "y": 30
+  },
+  {
+   "type": "fence_post",
+   "x": 24,
+   "y": 30
+  },
+  {
+   "type": "rock_big",
+   "x": 41,
+   "y": 30
+  },
+  {
+   "type": "bush_berry",
+   "x": 8,
+   "y": 31
+  },
+  {
+   "type": "stump",
+   "x": 10,
+   "y": 31
+  },
+  {
+   "type": "rock",
+   "x": 45,
+   "y": 32
+  },
+  {
+   "type": "tree_oak",
+   "x": 11,
+   "y": 33
+  },
+  {
+   "type": "bush",
+   "x": 12,
+   "y": 33
+  },
+  {
+   "type": "grass_tuft",
+   "x": 32,
+   "y": 33
+  },
+  {
+   "type": "grass_tuft",
+   "x": 41,
+   "y": 33
+  },
+  {
+   "type": "tree_oak",
+   "x": 2,
+   "y": 34
+  },
+  {
+   "type": "grass_tuft",
+   "x": 5,
+   "y": 34
+  },
+  {
+   "type": "rock_big",
+   "x": 44,
+   "y": 34
+  },
+  {
+   "type": "tree_oak",
+   "x": 8,
+   "y": 35
+  },
+  {
+   "type": "tree_oak",
+   "x": 15,
+   "y": 35
+  },
+  {
+   "type": "grass_tuft",
+   "x": 24,
+   "y": 35
+  },
+  {
+   "type": "tree_oak",
+   "x": 29,
+   "y": 35
+  },
+  {
+   "type": "rock_big",
+   "x": 39,
+   "y": 35
+  },
+  {
+   "type": "rock",
+   "x": 40,
+   "y": 35
+  },
+  {
+   "type": "grass_tuft",
+   "x": 36,
+   "y": 36
+  },
+  {
+   "type": "grass_tuft",
+   "x": 38,
+   "y": 36
+  },
+  {
+   "type": "tree_oak",
+   "x": 5,
+   "y": 37
+  },
+  {
+   "type": "tree_oak",
+   "x": 23,
+   "y": 37
+  },
+  {
+   "type": "grass_tuft",
+   "x": 44,
+   "y": 37
+  }
+ ],
+ "entities": [
+  {
+   "type": "npc",
+   "id": "wira",
+   "name": "Kakek Wira",
+   "sprite": "wira",
+   "x": 7,
+   "y": 19,
+   "facing": "down",
+   "script": "wira_talk",
+   "prompt": "Bicara"
+  },
+  {
+   "type": "npc",
+   "id": "mira",
+   "name": "Mira",
+   "sprite": "mira",
+   "x": 40,
+   "y": 8,
+   "facing": "left",
+   "script": "mira_talk",
+   "prompt": "Bicara"
+  },
+  {
+   "type": "npc",
+   "id": "darto",
+   "name": "Pak Darto",
+   "sprite": "darto",
+   "x": 26,
+   "y": 17,
+   "facing": "right",
+   "script": "darto_talk",
+   "prompt": "Belanja"
+  },
+  {
+   "type": "npc",
+   "id": "lastri",
+   "name": "Bu Lastri",
+   "sprite": "lastri",
+   "x": 36,
+   "y": 14,
+   "facing": "left",
+   "script": "lastri_talk",
+   "prompt": "Bicara"
+  },
+  {
+   "type": "npc",
+   "id": "rentenir",
+   "name": "Pak Rentenir",
+   "sprite": "rentenir",
+   "x": 23,
+   "y": 19,
+   "facing": "up",
+   "script": "rentenir_talk",
+   "prompt": "Bayar utang"
+  },
+  {
+   "type": "interact",
+   "id": "home_door",
+   "x": 9,
+   "y": 8,
+   "script": "sleep",
+   "prompt": "Tidur"
+  },
+  {
+   "type": "interact",
+   "id": "sign_farm",
+   "x": 19,
+   "y": 22,
+   "script": "sign_farm",
+   "prompt": "Baca"
+  },
+  {
+   "type": "interact",
+   "id": "noticeboard",
+   "x": 21,
+   "y": 13,
+   "script": "noticeboard",
+   "prompt": "Baca"
+  },
+  {
+   "type": "interact",
+   "id": "well",
+   "x": 12,
+   "y": 10,
+   "script": "well",
+   "prompt": "Periksa"
+  },
+  {
+   "type": "interact",
+   "id": "scarecrow",
+   "x": 26,
+   "y": 27,
+   "script": "scarecrow",
+   "prompt": "Periksa"
+  },
+  {
+   "type": "interact",
+   "id": "windmill",
+   "x": 36,
+   "y": 26,
+   "script": "windmill",
+   "prompt": "Periksa"
+  },
+  {
+   "type": "critter",
+   "kind": "chicken",
+   "x": 9,
+   "y": 26,
+   "radius": 3.0,
+   "count": 4
+  },
+  {
+   "type": "critter",
+   "kind": "chicken",
+   "x": 30,
+   "y": 21,
+   "radius": 2.5,
+   "count": 2
+  }
+ ]
+}
