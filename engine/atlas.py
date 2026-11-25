@@ -33,6 +33,16 @@ class Region:
     ay: int = 0
 
 
+def _placeholder() -> Image.Image:
+    """16x16 magenta/black checker shown in place of any sprite that has no PNG."""
+    img = Image.new("RGBA", (16, 16), (255, 0, 255, 255))
+    for y in range(16):
+        for x in range(16):
+            if (x // 4 + y // 4) % 2:
+                img.putpixel((x, y), (20, 0, 20, 255))
+    return img
+
+
 class AtlasBuilder:
     def __init__(self, pad: int = 1):
         self.pad = pad
@@ -52,6 +62,7 @@ class AtlasBuilder:
 
     def build(self) -> "Atlas":
         self.add("white", Image.new("RGBA", (2, 2), (255, 255, 255, 255)))
+        self.add("missing", _placeholder(), (8, 14))
         order = sorted(self.images, key=lambda n: (-self.images[n].height, n))
         for size in (1024, 2048, 4096):
             placed = self._pack(order, size)
@@ -100,12 +111,17 @@ class Atlas:
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE)
         glBindTexture(GL_TEXTURE_2D, 0)
         self.white = regions["white"]
+        self.missing: set[str] = set()
 
     def __getitem__(self, name: str) -> Region:
-        try:
-            return self.regions[name]
-        except KeyError:
-            raise KeyError(f"sprite '{name}' not in atlas (run tools/gen_assets.py?)") from None
+        region = self.regions.get(name)
+        if region is None:
+            # No PNG for this sprite (e.g. running with --sprites none): draw the checker instead of crashing.
+            if name not in self.missing:
+                self.missing.add(name)
+                print(f"[atlas] sprite '{name}' missing -> placeholder")
+            region = self.regions["missing"]
+        return region
 
     def __contains__(self, name: str) -> bool:
         return name in self.regions

@@ -1,12 +1,14 @@
 from OpenGL.GL import (
     GL_BLEND, GL_COLOR_BUFFER_BIT, GL_ONE_MINUS_SRC_ALPHA, GL_SRC_ALPHA,
     glBlendFunc, glClear, glClearColor, glDeleteProgram, glEnable, glGetUniformLocation,
-    glUniform1f, glUniform1i, glUniform2f, glUniform4f, glUseProgram, glViewport,
+    glUniform1f, glUniform1i, glUniform2f, glUniform3fv, glUniform4f, glUniform4fv, glUseProgram, glViewport,
 )
 
 from config import UI_VIRTUAL_HEIGHT, WORLD_VIEW_HEIGHT
 from engine.batch import SpriteBatch
 from engine.shader import create_program
+
+MAX_LIGHTS = 24             # must match the shader
 
 
 class Renderer:
@@ -25,7 +27,9 @@ class Renderer:
         self.atlas = atlas
         self.batch = SpriteBatch(atlas)
         self._loc = {n: glGetUniformLocation(self.program, n)
-                     for n in ("u_camera", "u_screen", "u_zoom", "u_tint", "u_tex")}
+                     for n in ("u_camera", "u_screen", "u_zoom", "u_tint", "u_tex", "u_light_count", "u_lights",
+                               "u_light_colors", "u_pixel")}
+        self.lights = []          # [(x, y, radius, intensity, (r, g, b))] in world pixels, set by the scene
         glEnable(GL_BLEND)
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
 
@@ -62,17 +66,30 @@ class Renderer:
         glUniform2f(self._loc["u_screen"], self.width, self.height)
         self.batch.clear()
 
-    def _set_view(self, cx, cy, zoom, tint):
+    def _set_view(self, cx, cy, zoom, tint, lights=()):
         self.batch.flush()  # anything queued belongs to the previous view
         glUniform2f(self._loc["u_camera"], cx, cy)
         glUniform1f(self._loc["u_zoom"], zoom)
         glUniform4f(self._loc["u_tint"], *tint)
+        self._upload_lights(lights)
+
+    def _upload_lights(self, lights):
+        """Point lights for the fragment shader (see engine/shader.py). Only the nearest MAX_LIGHTS count."""
+        lights = list(lights)[:MAX_LIGHTS]
+        glUniform1i(self._loc["u_light_count"], len(lights))
+        glUniform1f(self._loc["u_pixel"], 1.0)
+        if lights:
+            glUniform4fv(self._loc["u_lights"], len(lights), [v for l in lights for v in l[:4]])
+            glUniform3fv(self._loc["u_light_colors"], len(lights), [v for l in lights for v in l[4]])
 
     def view_world(self, camera, tint=(1.0, 1.0, 1.0, 1.0)):
         vw, vh = self.world_view_size
         camera.clamp(vw, vh)
         cx, cy = camera.pixel_position
-        self._set_view(cx, cy, self.world_zoom, tint)
+        vw, vh = vw / 2 + 120, vh / 2 + 120
+        near = [l for l in self.lights if abs(l[0] - cx) < vw + l[2] and abs(l[1] - cy) < vh + l[2]]
+        near.sort(key=lambda l: abs(l[0] - cx) + abs(l[1] - cy))
+        self._set_view(cx, cy, self.world_zoom, tint, near)
         return cx, cy
 
     def view_ui(self, tint=(1.0, 1.0, 1.0, 1.0)):

@@ -73,7 +73,7 @@ class Atmosphere:
         """Combine the time-of-day tint with season and weather."""
         s = SEASON_TINT.get(self.season, (1, 1, 1))
         w = {"rain": (0.80, 0.86, 0.96), "fog": (0.95, 0.96, 0.98), "snow": (0.92, 0.95, 1.0)}.get(self.weather, (1, 1, 1))
-        d = (1.07, 0.99, 0.80) if self.drought else (1, 1, 1)
+        d = (1.04, 0.93, 0.70) if self.drought else (1, 1, 1)
         return tuple(base[i] * s[i] * w[i] * d[i] for i in range(3)) + (1.0,)
 
     def update(self, dt, minutes):
@@ -103,7 +103,9 @@ class Atmosphere:
                 batch.sprite(region, round(wx), round(wy), color=(0.04, 0.08, 0.16, 0.17 * strength))
         if self.night <= 0.01 and self.act != 5:
             return
-        gfx.view_world(camera, (1.0, 1.0, 1.0, 1.0))                  # lights ignore the night tint
+        saved, gfx.lights = gfx.lights, []
+        gfx.view_world(camera, (1.0, 1.0, 1.0, 1.0))                  # halos ignore the night tint
+        gfx.lights = saved
         glow = atlas["glow"]
         n = max(self.night, 0.0)
         for i, (wx, wy, size) in enumerate(self.lights):
@@ -145,7 +147,7 @@ class Atmosphere:
                     y = (i * 173 + t * (6 + i)) % (h + 160) - 80
                     batch.rect(0, y, w, 70, (0.92, 0.95, 0.98, a * 0.5))
         if self.drought:
-            batch.rect(0, 0, w, h, (0.96, 0.78, 0.36, 0.05 + 0.02 * math.sin(t * 0.7)))
+            batch.rect(0, 0, w, h, (0.96, 0.74, 0.32, 0.09 + 0.02 * math.sin(t * 0.7)))
         wind = 2.6 if self.weather == "wind" else 1.0
         count = {"rain": 90, "snow": 80, "flake": 34, "petal": 16, "leaf": 22, "pollen": 10, "dust": 26, "confetti": 40}[mode]
         if self.weather == "wind":

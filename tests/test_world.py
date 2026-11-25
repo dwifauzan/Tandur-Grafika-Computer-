@@ -33,7 +33,7 @@ def test_chunk_caps_and_clear_trails_everywhere():
                         assert (x, y) not in blocked
                         assert gen.ground[y - oy][x - ox] not in "w"
                 for t, x, y in gen.objects:
-                    assert gen.ground[y - oy][x - ox] != "w"
+                    assert (gen.ground[y - oy][x - ox] == "w") == (DEFS[t].category == "water")   # only lily pads float
 
 
 def test_negative_coordinates_and_fields_exist_near_home():

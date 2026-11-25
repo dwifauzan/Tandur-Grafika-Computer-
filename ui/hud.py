@@ -108,7 +108,7 @@ class Hud:
         self._draw_hotbar(batch, font, atlas, ui_w, ui_h, hotbar, selected, counts, mouse)
         if hint_alpha > 0.01:
             lines = ["WASD  jalan        Shift  lari", "Klik / Spasi  pakai alat        1-5 / roda  ganti alat",
-                     "E  bicara / tidur        Tab  tas        Esc  jeda"]
+                     "E  bicara / duduk        G  tas   Q  misi   C  catatan   Esc  jeda"]
             for i, line in enumerate(lines):
                 theme.text(font, batch, line, 22, ui_h - 118 + i * 22, theme.SMALL, theme.CREAM, hint_alpha)
 
@@ -130,7 +130,7 @@ class Hud:
 
     # clock ---------------------------------------------------------------------------------------
     def _draw_clock(self, batch, font, atlas, ui_w, clock):
-        w, h = 270, 108
+        w, h = 316, 108
         x, y = ui_w - w - 20, 16
         theme.panel(batch, x, y, w, h)
         dx, dy = x + 20, y + 17
@@ -151,7 +151,8 @@ class Hud:
         theme.text(font, batch, f"Hari {clock.day_of_season}/{DAYS_PER_SEASON}", cx, y + 48, theme.SMALL, theme.GOLD)
         season_icon = atlas[f"icon_season_{clock.season.lower()}"]
         batch.quad(season_icon, cx, y + 68, season_icon.w * 2, season_icon.h * 2)
-        theme.text(font, batch, clock.season, cx + season_icon.w * 2 + 6, y + 70, theme.SMALL, theme.DIM)
+        label = clock.season + (f" | {self.weather}" if getattr(self, "weather", "") else "")
+        theme.text(font, batch, label, cx + season_icon.w * 2 + 6, y + 70, theme.SMALL, theme.DIM)
 
         # gold plate hangs under the clock
         gw, gh = 176, 54

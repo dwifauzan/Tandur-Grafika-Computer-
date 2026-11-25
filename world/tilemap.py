@@ -13,8 +13,10 @@ from pathlib import Path
 from config import TILE_HEIGHT, TILE_WIDTH
 from engine.iso import grid_to_world
 
-GROUND_LEGEND = {"g": "grass", "d": "path", "s": "sand", "w": "water", "f": "farmland", "b": "planks"}
-NOT_WALKABLE_GROUND = {"water"}
+GROUND_LEGEND = {"g": "grass", "d": "path", "s": "sand", "w": "water", "f": "farmland", "b": "planks",
+                 "c": "stone", "p": "paddy"}
+NOT_WALKABLE_GROUND = {"water", "paddy"}
+SWAY = {"tree": 1.6, "bush": 0.6, "flower": 0.9, "tuft": 1.2, "reed": 1.4}     # wind sway (art px) by category
 
 
 class MapError(ValueError):
@@ -28,12 +30,18 @@ class ObjectDef:
     category: str
     footprint: tuple
     blocking: bool
+    frames: int = 1              # animated objects: sprites <sprite>_0 .. <sprite>_{frames-1}
+    fps: float = 0.0
+    sway: float = 0.0            # how far the top leans in the wind (art px)
+    lit: str = ""                # sprite to show instead at night (lamp posts)
 
 
 def load_object_defs(path: Path) -> dict[str, ObjectDef]:
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
     return {
-        name: ObjectDef(name, d["sprite"], d["category"], tuple(d.get("footprint", (1, 1))), bool(d.get("blocking", True)))
+        name: ObjectDef(name, d["sprite"], d["category"], tuple(d.get("footprint", (1, 1))), bool(d.get("blocking", True)),
+                        int(d.get("frames", 1)), float(d.get("fps", 0.0)),
+                        float(d.get("sway", SWAY.get(d["category"], 0.0))), d.get("lit", ""))
         for name, d in raw.items()
     }
 
@@ -111,8 +119,9 @@ class TileMap:
                     if t in taken:
                         raise MapError(f"{o.definition.name} at {t} overlaps {taken[t]}")
                     taken[t] = o.definition.name
-                if self.kind_at(*t) == "water":
-                    raise MapError(f"{o.definition.name} at {t} stands in water")
+                wet = self.kind_at(*t) in ("water", "paddy")
+                if wet != (o.definition.category == "water"):
+                    raise MapError(f"{o.definition.name} at {t} " + ("stands in water" if wet else "must float on water"))
         if not self.is_walkable(*self.spawn):
             raise MapError(f"spawn {self.spawn} is not walkable")
         for e in self.entities:

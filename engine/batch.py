@@ -69,8 +69,9 @@ class SpriteBatch:
         glBindBuffer(GL_ARRAY_BUFFER, 0)
 
     # -- drawing primitives --------------------------------------------------
-    def quad(self, region, x, y, w=None, h=None, color=WHITE, flip_x=False) -> None:
-        """Draw `region` with its top-left at (x, y). w/h default to the sprite size."""
+    def quad(self, region, x, y, w=None, h=None, color=WHITE, flip_x=False, shear=0.0) -> None:
+        """Draw `region` with its top-left at (x, y). w/h default to the sprite size.
+        `shear` slides the top edge sideways (wind sway): a per-vertex transform, the bottom stays rooted."""
         if self.n + 6 > self.capacity:
             self.flush()
         w = region.w if w is None else w
@@ -80,16 +81,16 @@ class SpriteBatch:
         x1, y1 = x + w, y + h
         r, g, b, a = color
         self.data[self.n:self.n + 6] = (
-            (x, y, u0, v0, r, g, b, a), (x1, y, u1, v0, r, g, b, a), (x1, y1, u1, v1, r, g, b, a),
-            (x, y, u0, v0, r, g, b, a), (x1, y1, u1, v1, r, g, b, a), (x, y1, u0, v1, r, g, b, a),
+            (x + shear, y, u0, v0, r, g, b, a), (x1 + shear, y, u1, v0, r, g, b, a), (x1, y1, u1, v1, r, g, b, a),
+            (x + shear, y, u0, v0, r, g, b, a), (x1, y1, u1, v1, r, g, b, a), (x, y1, u0, v1, r, g, b, a),
         )
         self.n += 6
 
-    def sprite(self, region, wx, wy, color=WHITE, flip_x=False, scale=1.0) -> None:
+    def sprite(self, region, wx, wy, color=WHITE, flip_x=False, scale=1.0, shear=0.0) -> None:
         """Draw `region` so its anchor lands on (wx, wy)."""
         ax = (region.w - region.ax) if flip_x else region.ax
         self.quad(region, wx - ax * scale, wy - region.ay * scale,
-                  region.w * scale, region.h * scale, color, flip_x)
+                  region.w * scale, region.h * scale, color, flip_x, shear)
 
     def rect(self, x, y, w, h, color) -> None:
         self.quad(self.atlas.white, x, y, w, h, color)

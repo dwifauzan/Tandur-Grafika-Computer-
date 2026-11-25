@@ -53,5 +53,49 @@
    "worried",
    "surprised"
   ]
+ },
+ "bayu": {
+  "name": "Bayu",
+  "color": "#f5d442",
+  "portrait": "portrait_bayu",
+  "expressions": [
+   "neutral",
+   "happy",
+   "worried",
+   "surprised"
+  ]
+ },
+ "sari": {
+  "name": "Bu Sari",
+  "color": "#7fb3e0",
+  "portrait": "portrait_sari",
+  "expressions": [
+   "neutral",
+   "happy",
+   "worried",
+   "surprised"
+  ]
+ },
+ "joko": {
+  "name": "Pak Joko",
+  "color": "#6fc0b8",
+  "portrait": "portrait_joko",
+  "expressions": [
+   "neutral",
+   "happy",
+   "worried",
+   "surprised"
+  ]
+ },
+ "sekar": {
+  "name": "Sekar",
+  "color": "#b99ae0",
+  "portrait": "portrait_sekar",
+  "expressions": [
+   "neutral",
+   "happy",
+   "worried",
+   "surprised"
+  ]
  }
 }

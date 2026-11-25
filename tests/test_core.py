@@ -115,7 +115,7 @@ def test_map_scripts_exist():
     lib = VNLibrary(ASSETS / "vn")
     m = TileMap.load(START_MAP, DEFS, OBJECT_LIMITS)
     for e in m.entities:
-        if "script" in e:
+        if "script" in e and not e["script"].startswith("@"):      # "@sit" and friends are built-in actions
             lib.load(e["script"])
 
 

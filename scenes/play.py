@@ -18,11 +18,13 @@ from core.knowledge import Journal
 from core.quests import QuestLog
 from core.save import make_snapshot
 from core.scene import Scene
+from core.story import ACTS, DROUGHT_PRICE_BONUS, DROUGHT_WATER_COST, KEMARAU, LENTERA, Story
+from core.storyline import Storyline
 from engine.camera import Camera
 from engine.iso import grid_to_world, world_to_grid
 from engine.particles import Particles
 from minigames.logic import MiniResult
-from entities.critter import Chicken
+from entities.critter import AIRBORNE, FLOATING, Chicken, Ctx, make as make_critter
 from entities.npc import NPC, Interactable
 from entities.player import Player
 from scenes.minigame import MinigameScene
@@ -37,10 +39,30 @@ from vn.scene import VNScene
 from world.chunks import ChunkWorld
 from world.farm import CAN, HOE, FarmField, load_crops, preview, seed_tool, use_tool
 from world.tilemap import TileMap, load_object_defs
+from world.atmosphere import WEATHER_NAMES, Atmosphere
 from world.world_renderer import WorldRenderer
 
 MOUSE_IDLE_SECONDS = 3.0     # after this long without mouse movement the cursor follows the player's facing
 HINT_SECONDS = 30.0          # controls reminder fades away after this long
+WARM = (1.0, 0.72, 0.38)
+COOL = (0.62, 0.86, 1.0)
+LIGHT_SOURCES = {          # object sprite -> list of (dx, dy, radius, intensity, color) relative to its anchor
+    "house": [(-14, -18, 64, 0.85, WARM), (12, -10, 52, 0.7, WARM)],
+    "house_blue": [(-14, -18, 64, 0.85, WARM), (12, -10, 52, 0.7, WARM)],
+    "house_green": [(-14, -18, 64, 0.85, WARM), (12, -10, 52, 0.7, WARM)],
+    "stall": [(0, -16, 56, 0.75, WARM)],
+    "windmill": [(0, -20, 46, 0.55, WARM)],
+    "lantern_off": [(0, -28, 74, 0.95, (1.0, 0.84, 0.46))],
+    "well": [(0, -8, 30, 0.35, COOL)],
+    "lamp_post": [(7, -36, 72, 0.95, (1.0, 0.84, 0.50))],
+    "campfire": [(0, -8, 84, 1.0, (1.0, 0.62, 0.30))],
+    "shrine": [(0, -19, 38, 0.6, (1.0, 0.84, 0.46))],
+    "barn": [(-12, -12, 50, 0.6, WARM)],
+    "hut": [(0, -14, 44, 0.5, WARM)],
+}
+CHIMNEYS = {"house": (-8, -60), "house_blue": (-8, -60), "house_green": (-8, -60)}   # where the smoke comes out
+LOOSE_CHICKENS = ((15, 21), (12, 13), (29, 13))                                    # story event: where they ran to
+SHARE_PRICE_BONUS = 0.10          # Pak Darto's "friend price" if you shared the well in the drought
 PARTICLE_COLORS = {"till": (0.50, 0.34, 0.20), "water": (0.52, 0.78, 0.96),
                    "plant": (0.50, 0.80, 0.40), "harvest": (1.0, 0.90, 0.40)}
 
@@ -63,6 +85,16 @@ class PlayScene(Scene):
         self.journal = Journal(ASSETS / "data" / "facts.json", g.state)
         self.debt = Debt(g.state)
         self.quests = QuestLog(ASSETS / "data" / "quests.json", g.state)
+        self.story = Story(g.state)
+        self.storyline = Storyline(ASSETS / "data" / "story.json", g.state)
+        self._ctx = Ctx()
+        self._emitters = []               # (wx, wy, 'smoke'|'fire') chimneys and camp fires
+        self._smoke_t = 0.0
+        self._at_fired = None
+        self._cutscenes = []              # callables that push a VN once the player is back in control
+        self._light_key = None
+        self._static_lights = []
+        self.cinematic = False            # sitting: hide the HUD
         self._want_quests = False
         self._visit = None                # season report waiting to be told by Pak Rentenir
         g.state.vars.setdefault("mini_mode", "skip")      # 'skip': mastered crops harvest instantly; 'always': always play
@@ -102,6 +134,7 @@ class PlayScene(Scene):
         self.toasts = ToastQueue()
         self.particles = Particles()
         self.hud = Hud()
+        self.atmo = Atmosphere(g.atlas, int(g.state.get("world_seed")))
         self.hud.coin.shown = self.hud.coin.target = self.inv.gold
         self.hud.energy_trail = self.hud.energy_last = self.energy / ENERGY_MAX
         self.time = 0.0
@@ -119,6 +152,10 @@ class PlayScene(Scene):
 
         for name, handler in self._handlers().items():
             g.events.on(name, handler)
+        self._start_day(first=True)
+        beat = self.storyline.current
+        if beat and beat.get("spawn") == "chickens":              # a save made in the middle of the chase
+            self._spawn_loose(3 - int(g.state.get("chickens_caught", 0)))
         if not g.state.get("intro_done"):
             g.scenes.push(VNScene("intro"))
 
@@ -127,14 +164,35 @@ class PlayScene(Scene):
             if e["type"] == "npc":
                 npc = NPC(e)
                 self.npcs.append(npc)
-                self.interactables.append(Interactable(npc.id, npc.gx, npc.gy, npc.script, npc.prompt, npc, lift=50))
+                npc.snap(self.game.clock.minutes)
+                self.interactables.append(Interactable(npc.id, npc.gx, npc.gy, npc.script, npc.prompt, npc, lift=50, owner=npc))
             elif e["type"] == "interact":
                 self.interactables.append(Interactable(e["id"], e["x"], e["y"], e["script"], e.get("prompt", "Periksa")))
             elif e["type"] == "critter":
+                kind = e.get("kind", "chicken")
                 for _ in range(e.get("count", 1)):
-                    gx, gy = e["x"] + self._rng.uniform(-1, 1), e["y"] + self._rng.uniform(-1, 1)
-                    if self.map.is_walkable(gx, gy):
-                        self.critters.append(Chicken(gx, gy, e.get("radius", 3.0), self._rng.randint(0, 9999)))
+                    for _try in range(10):
+                        gx, gy = e["x"] + self._rng.uniform(-1, 1), e["y"] + self._rng.uniform(-1, 1)
+                        tile = (round(gx), round(gy))
+                        if kind in FLOATING:
+                            ok = self.map.kind_at(*tile) == "water" and not self.map.height_at(*tile)
+                        elif kind in AIRBORNE:
+                            ok = True
+                        else:
+                            ok = self.map.is_walkable(gx, gy) and not self.map.height_at(*tile)
+                        if ok:
+                            self._add_critter(make_critter(kind, gx, gy, e.get("radius", 3.0), self._rng.randint(0, 9999)))
+                            break
+
+    def _add_critter(self, c):
+        self.critters.append(c)
+        if c.pettable:                                            # cats, dogs and escaped chickens answer to E
+            script = "@catch" if getattr(c, "loose", False) else "@pet"
+            self.interactables.append(Interactable(f"critter_{id(c)}", c.gx, c.gy, script, c.pettable, lift=24, owner=c))
+
+    def _spawn_loose(self, n):
+        for x, y in LOOSE_CHICKENS[:max(0, n)]:
+            self._add_critter(Chicken(x, y, 2.0, self._rng.randint(0, 9999), loose=True))
 
     def _update_world(self, dt):
         g = self.game
@@ -153,7 +211,178 @@ class PlayScene(Scene):
 
     def _handlers(self):
         return {"give_item": self._on_give_item, "sell_all": self._on_sell_all, "sleep": self._on_sleep,
-                "pay_debt": self._on_pay_debt, "open_quests": self._on_open_quests}
+                "pay_debt": self._on_pay_debt, "open_quests": self._on_open_quests, "memory": self._on_memory,
+                "take_produce": self._on_take_produce}
+
+    # -- the main story (core/storyline.py) ---------------------------------------------------------
+    def _update_story(self, new_day=False):
+        sl = self.storyline
+        started = sl.begin(new_day)
+        if started:
+            self.toasts.add(f"Tujuan baru: {started['text']}", "ui_star")
+            if started.get("spawn") == "chickens":
+                self.game.state.set("chickens_caught", 0)
+                self._spawn_loose(3)
+            if started.get("intro"):
+                self._cutscenes.append(lambda s=started["intro"]: self.game.scenes.push(VNScene(s)))
+        cur = sl.current
+        if cur is None:
+            return
+        at = cur.get("at")
+        if at and self._at_fired != cur["id"]:
+            if math.hypot(self.player.gx - at["tile"][0], self.player.gy - at["tile"][1]) <= at.get("r", 2.5):
+                self._at_fired = cur["id"]
+                self._sync_debt_vars()
+                self._cutscenes.append(lambda s=at["script"]: self.game.scenes.push(VNScene(s)))
+                return
+        done = sl.finish_if_done(lambda q: self.quests.status(q) == "done")
+        if done:
+            st, r = self.game.state, done.get("reward", {})
+            self.toasts.add("Kisah berlanjut...", "ui_star")
+            if r.get("gold"):
+                st.add("gold", r["gold"])
+                self.toasts.add(f"+{fmt(r['gold'])} keping", "icon_coin")
+            for item, n in r.get("items", {}).items():
+                self.inv.add(item, n)
+                self.toasts.add(f"+{n}  {self.items.name(item)}", f"icon_{item}")
+            if done.get("outro"):
+                self._cutscenes.append(lambda s=done["outro"]: self.game.scenes.push(VNScene(s)))
+            self._update_story()                         # the next beat may begin right away
+
+    def _beat_talked(self, beat):
+        if beat.get("done", {}).get("talk"):
+            self.storyline.talked(beat["id"])
+
+    def _story_target(self):
+        """World position the compass points at: (wx, wy, lift) or None."""
+        t = self.storyline.target()
+        loose = [c for c in self.critters if getattr(c, "loose", False)]
+        if loose:                                                  # the chase: point at the nearest runaway
+            c = min(loose, key=lambda c: math.hypot(c.gx - self.player.gx, c.gy - self.player.gy))
+            wx, wy = grid_to_world(c.gx, c.gy, TILE_WIDTH, TILE_HEIGHT)
+            return wx, wy, 22
+        if not t:
+            return None
+        if t[0] == "npc":
+            npc = next((n for n in self.npcs if n.id == t[1]), None)
+            return (*npc.world_position, 46) if npc else None
+        tile = t[-1]
+        if t[0] == "script":                                       # the nearest matching thing already discovered
+            best = None
+            for it in self.interactables:
+                if it.script != t[1] or (t[1] == "@sit" and not self.map.height_at(round(it.gx), round(it.gy))):
+                    continue
+                d = math.hypot(it.gx - self.player.gx, it.gy - self.player.gy)
+                if best is None or d < best[0]:
+                    best = (d, (it.gx, it.gy))
+            if best:
+                tile = best[1]
+        wx, wy = grid_to_world(tile[0], tile[1], TILE_WIDTH, TILE_HEIGHT)
+        return wx, wy, 30 + self.map.lift_at(tile[0], tile[1])
+
+    def _on_take_produce(self, amount=5):
+        """Hand over `amount` harvested items of any kind (cheapest first). Sets gave_ok for the script."""
+        amount = int(amount)
+        kinds = sorted(self.items.produce(), key=lambda i: i.sell)
+        ok = sum(self.inv.count(i.id) for i in kinds) >= amount
+        if ok:
+            left = amount
+            for i in kinds:
+                take = min(left, self.inv.count(i.id))
+                if take:
+                    self.inv.remove(i.id, take)
+                    left -= take
+            self.toasts.add(f"Kau menyerahkan {amount} hasil panen")
+        self.game.state.set("gave_ok", ok)
+
+    def _ambient(self, dt):
+        """Chimney smoke at meal times, sparks over camp fires."""
+        self._smoke_t -= dt
+        if self._smoke_t > 0:
+            return
+        self._smoke_t = 0.3
+        m = self.game.clock.minutes
+        cooking = 360 <= m < 570 or 1020 <= m < 1320
+        px, py = self.player.world_position
+        for wx, wy, kind in self._emitters:
+            if abs(wx - px) > 420 or abs(wy - py) > 260:
+                continue
+            if kind == "fire":
+                self.particles.puff(wx + self._rng.uniform(-2, 2), wy - 8, life=1.6)
+                self.particles.burst(wx, wy - 4, (1.0, 0.72, 0.30), n=1, speed=10, life=0.7, up=34, size=1)
+            elif cooking:
+                self.particles.puff(wx + self._rng.uniform(-1, 1), wy)
+
+    # -- story, weather, light ------------------------------------------------------------------
+    def _start_day(self, first=False):
+        """Weather and world look for today. Rain waters every plot for you."""
+        g = self.game
+        weather = self.atmo.set_day(int(g.state.get("world_seed")), g.clock.day, g.clock.season, self.story.act)
+        self.world.dry = self.story.drought
+        self.world.lanterns_lit = self.story.act >= LENTERA
+        self.hud.weather = WEATHER_NAMES[weather]
+        if self.atmo.raining and self.farm.plots:
+            for plot in self.farm.plots.values():
+                plot.watered = True
+            if not first:
+                self.toasts.add("Hujan turun. Seluruh kebunmu tersiram.")
+
+    def _check_act(self, new_day=False):
+        clock = self.game.clock
+        act = self.story.advance(clock.day, lambda q: self.quests.status(q) == "done", new_day)
+        if act is None:
+            return
+        self.world.dry = self.story.drought
+        self.world.lanterns_lit = act >= LENTERA
+        self.atmo.set_day(int(self.game.state.get("world_seed")), clock.day, clock.season, act)
+        self.hud.weather = WEATHER_NAMES[self.atmo.weather]
+        head, name = ACTS[act]
+        self._cutscenes.append(lambda a=act, h=head, n=name: self._play_act(a, h, n))
+        self._process_quests(self.quests.notify("noop"))
+
+    def _play_act(self, act, head, name):
+        self.banner = (head.upper(), name, 0.0)
+        self.game.scenes.push(VNScene(f"act_{act}"))
+
+    def _on_memory(self, name):
+        if self.story.remember(str(name)):
+            n = int(self.game.state.get("memories", 0))
+            self.toasts.add(f"Kenangan Sekar ditemukan ({n}/5)")
+            self._quest("memory")
+
+    def _lights(self):
+        """World-space point lights for tonight (uploaded to the fragment shader)."""
+        key = (len(self.map.chunks), sum(1 for c in self.map.chunks.values() if c.visible), self.world.lanterns_lit)
+        if key != self._light_key:
+            self._light_key = key
+            out = []
+            self._emitters = []
+            for ch in self.map.chunks.values():
+                if not ch.visible:
+                    continue
+                for o in ch.objects:
+                    sprite = o.definition.sprite
+                    if sprite in CHIMNEYS or sprite == "campfire":
+                        ex, ey = o.world_position
+                        cx, cy = CHIMNEYS.get(sprite, (0, -6))
+                        self._emitters.append((ex + cx, ey - o.lift + cy, "fire" if sprite == "campfire" else "smoke"))
+                    src = LIGHT_SOURCES.get(sprite)
+                    if not src or (o.definition.sprite == "lantern_off" and not self.world.lanterns_lit):
+                        continue
+                    wx, wy = o.world_position
+                    for dx, dy, r, i, col in src:
+                        out.append((wx + dx, wy - o.lift + dy, r, i, col))
+            self._static_lights = out
+        n = self.atmo.night
+        if n <= 0.01:
+            self.atmo.lights = []
+            return []
+        t = self.time
+        lights = [(x, y, r, i * n * (0.93 + 0.07 * math.sin(t * 4.3 + x * 0.1)), c) for x, y, r, i, c in self._static_lights]
+        self.atmo.lights = [(x, y, r / 64.0) for x, y, r, _i, _c in lights]
+        px, py = self.player.world_position
+        lights.insert(0, (px, py - 10 - self.player.lift, 58, 0.55 * n, (1.0, 0.86, 0.6)))     # your own lantern
+        return lights
 
     def on_exit(self):
         for name, handler in self._handlers().items():
@@ -174,7 +403,17 @@ class PlayScene(Scene):
         self.toasts.add(f"+{amount}  {self.items.name(item_id)}", f"icon_{item_id}")
 
     def _on_sell_all(self):
-        total = self.inv.sell_all_produce()
+        base = total = self.inv.sell_all_produce()
+        if base and self.story.drought:                        # scarcity raises prices
+            bonus = round(base * DROUGHT_PRICE_BONUS)
+            self.game.state.add("gold", bonus)
+            total += bonus
+            self.toasts.add(f"Kemarau: harga naik, +{bonus} keping")
+        if base and self.game.state.get("shared_water"):       # a choice made at the village meeting
+            bonus = round(base * SHARE_PRICE_BONUS)
+            self.game.state.add("gold", bonus)
+            total += bonus
+            self.toasts.add(f"Harga sahabat: +{bonus} keping")
         self.game.state.set("last_sale", total)
         if total:
             self._quest("earn", total)
@@ -207,7 +446,8 @@ class PlayScene(Scene):
         st.set("t_rate", round(d.rate * 100))
         st.set("t_days", d.days_until_visit(self.game.clock.day))
         st.set("t_gold", fmt(self.inv.gold))
-        st.set("chapter", int(st.get("rings_open", 1)))     # story chapter = how far the valley has opened
+        st.set("chapter", int(st.get("rings_open", 1)))     # how far the valley has opened
+        st.set("t_drought", self.story.drought_days_left(self.game.clock.day))
 
     def _on_sleep(self):
         self._begin_sleep(forced=False)
@@ -221,8 +461,12 @@ class PlayScene(Scene):
         self._update_floaters(dt)
         w, h = g.gfx.ui_size
         self.hud.update(dt, self.inv.gold, self.energy / ENERGY_MAX, self.slot, len(self.hotbar))
+        self.atmo.update(dt, g.clock.minutes)
         if self.sleep:
             self._update_sleep(dt)
+            return
+        if self._cutscenes:
+            self._cutscenes.pop(0)()
             return
         if inp.pressed("cancel"):
             self._open_pause()
@@ -253,11 +497,31 @@ class PlayScene(Scene):
             self.banner = (t, s, age + dt) if age < 4.0 else None
 
         self.player.update(dt, inp, self.map)
+        self.player.lift = self.map.lift_at(self.player.gx, self.player.gy)
         self._update_world(dt)
+        here = self.map.chunk_at(round(self.player.gx), round(self.player.gy))
+        biome = here.biome if here else "home"
+        self.atmo.fireflies = 1.0 if biome in ("forest", "falls", "pond") else 0.35
+        for fx, fy in self.world.foam[:6]:
+            if self._rng.random() < 0.18:
+                self.particles.burst(fx + self._rng.uniform(-6, 6), fy, (0.86, 0.95, 1.0), n=2, speed=14, life=0.5, up=20)
+        minutes = g.clock.minutes
         for npc in self.npcs:
-            npc.update(dt)
+            npc.update(dt, self.map, minutes, self.player)
+        me = (round(self.player.gx), round(self.player.gy))
+        self.map.dynamic_blockers = {(round(n.gx), round(n.gy)) for n in self.npcs} - {me}
+        ctx = self._ctx
+        ctx.px, ctx.py, ctx.night, ctx.raining = self.player.gx, self.player.gy, self.atmo.night, self.atmo.raining
+        ctx.running = self.player.moving and inp.held("run")
         for critter in self.critters:
-            critter.update(dt, self.map)
+            critter.update(dt, self.map, ctx)
+        for it in self.interactables:
+            if it.owner is not None:
+                it.gx, it.gy = it.owner.gx, it.owner.gy
+        self.world.wind = 2.6 if self.atmo.weather == "wind" else 1.7 if self.atmo.raining else 1.0
+        self.world.night = self.atmo.night
+        self._ambient(dt)
+        self._update_story()
 
         mx, my = g.mouse_ui()
         over_hud = inp.cursor_seen and self.hud.over_ui(mx, my, w, h, len(self.hotbar))
@@ -333,7 +597,10 @@ class PlayScene(Scene):
     def _tool_cost(self, tool, x, y) -> int:
         if self.farm.is_ripe(x, y):
             return 0                         # picking a ripe crop is free
-        return ENERGY_COST.get(tool[0], 0)
+        extra = DROUGHT_WATER_COST if tool[0] == "can" and self.story.drought else 0
+        if extra and self.game.state.get("shared_water"):
+            extra += 1                           # the well is shared: your own ration is smaller
+        return ENERGY_COST.get(tool[0], 0) + extra
 
     def _use_tool_at(self, tile):
         x, y = tile
@@ -436,6 +703,8 @@ class PlayScene(Scene):
                 st.set("last_lesson", [q.title, q.lesson])
         for q in started:
             self.toasts.add(f"Misi baru: {q.title}")
+        if completed:
+            self._check_act()
 
     def _update_floaters(self, dt):
         for f in self.floaters:
@@ -445,8 +714,15 @@ class PlayScene(Scene):
     # -- interaction -----------------------------------------------------------------------------
     def _nearest_interactable(self):
         best, best_d = None, INTERACT_RADIUS
+        level = self.map.height_at(round(self.player.gx), round(self.player.gy))
         for it in self.interactables:
+            if self.map.height_at(round(it.gx), round(it.gy)) != level:
+                continue                     # no talking through a cliff
+            if it.owner is not None and getattr(it.owner, "hidden", False):
+                continue
             d = math.hypot(it.gx - self.player.gx, it.gy - self.player.gy)
+            if it.script == "@pet":
+                d += 0.9                     # people and things come before the cat that walked in between
             if d < best_d:
                 best, best_d = it, d
         return best
@@ -457,6 +733,33 @@ class PlayScene(Scene):
         if it.npc:
             it.npc.face_toward(*self.player.world_position)
         self._sync_debt_vars()
+        if it.script == "@sit":
+            from scenes.sit import SitScene
+            if self.map.height_at(round(it.gx), round(it.gy)):       # only a hilltop bench counts as "the view"
+                self._quest("sit")
+            self.game.scenes.push(SitScene(self))
+            return
+        if it.script == "@pet":
+            it.owner.pet()
+            wx, wy = grid_to_world(it.gx, it.gy, TILE_WIDTH, TILE_HEIGHT)
+            self.particles.burst(wx, wy - 12, (1.0, 0.55, 0.65), n=8, speed=16, life=0.7, up=26)
+            self.toasts.add("Si Belang mengibaskan ekor. Dia mau ikut!" if it.owner.kind == "dog" else "Jahe mendengkur senang.")
+            return
+        if it.script == "@catch":
+            self.critters.remove(it.owner)
+            self.interactables.remove(it)
+            n = self.game.state.add("chickens_caught", 1)
+            wx, wy = grid_to_world(it.gx, it.gy, TILE_WIDTH, TILE_HEIGHT)
+            self.particles.burst(wx, wy - 6, (1.0, 1.0, 1.0), n=14, speed=30, life=0.6, up=26)
+            self.toasts.add(f"Ayam tertangkap! ({min(n, 3)}/3)")
+            self.focus = None
+            return
+        if it.npc:
+            script = self.storyline.talk_script(it.npc.id)
+            if script:                                   # the story has something to say through this person
+                beat = self.storyline.current
+                self.game.scenes.push(VNScene(script, on_finish=lambda b=beat: self._beat_talked(b)))
+                return
         self.game.scenes.push(VNScene(it.script))
 
     # -- sleeping / day cycle ----------------------------------------------------------------------
@@ -476,7 +779,7 @@ class PlayScene(Scene):
             self.sleep = None
             self.banner = (f"HARI {self.game.clock.day_of_season}", self.game.clock.full_label, 0.0)
             if self._visit:
-                self._start_visit()
+                self._cutscenes.append(self._start_visit)
 
     def _end_day(self, s):
         grown = self.farm.end_day()
@@ -488,6 +791,13 @@ class PlayScene(Scene):
         clock = self.game.clock
         if clock.day > 1 and (clock.day - 1) % DAYS_PER_SEASON == 0:      # a new season begins
             self._visit = self.debt.new_season()
+            if self._visit and self._visit.get("missed"):
+                self.game.state.add("debt_missed_total", 1)
+        self._check_act(new_day=True)
+        self._start_day()
+        for npc in self.npcs:
+            npc.snap(self.game.clock.minutes)
+        self._update_story(new_day=True)             # event days begin when you wake up
         self.save_game(auto=True)
         s["report"] = (f"{grown} tanaman tumbuh semalam." if grown else
                        "Tanamanmu tidak tumbuh. Ingat menyiramnya sebelum tidur." if self.farm.plots_with_crops() else "")
@@ -516,9 +826,15 @@ class PlayScene(Scene):
     def draw(self, gfx):
         g = self.game
         entities = [self.player, *self.npcs, *self.critters]
-        self.world.draw(gfx, self.camera, self.time, entities, g.clock.tint(), self.cursor, self.particles)
+        gfx.lights = self._lights()
+        self.world.draw(gfx, self.camera, self.time, entities, self.atmo.tint(g.clock.tint()), self.cursor,
+                        self.particles, self.atmo)
+        gfx.lights = []
 
         gfx.view_ui()
+        self.atmo.draw_screen(gfx)
+        if self.cinematic:
+            return
         batch, font = gfx.batch, g.font
         ui_w, ui_h = gfx.ui_size
         active = g.scenes.top is self and not self.sleep
@@ -529,6 +845,7 @@ class PlayScene(Scene):
                       selected=self.slot, counts=counts, mouse=mouse, hint_alpha=hint * (1.0 if active else 0.0))
         if active:
             draw_tracker(gfx, font, g.atlas, self, g.clock.minutes)
+            self._draw_marker(gfx)
         if active and self.focus:
             self._draw_prompt(gfx, self.focus)
         self._draw_floaters(gfx)
@@ -545,6 +862,31 @@ class PlayScene(Scene):
         z = gfx.world_zoom / gfx.ui_zoom
         ui_w, ui_h = gfx.ui_size
         return ui_w / 2 + dx * z, ui_h / 2 + dy * z
+
+    def _draw_marker(self, gfx):
+        """The story compass: a bobbing '!' over the target, or an arrow on the screen edge pointing to it."""
+        tgt = self._story_target()
+        if not tgt:
+            return
+        batch, font, atlas = gfx.batch, self.game.font, self.game.atlas
+        ui_w, ui_h = gfx.ui_size
+        sx, sy = self._world_to_ui(gfx, tgt[0], tgt[1] - tgt[2])
+        if 60 < sx < ui_w - 60 and 96 < sy < ui_h - 140:
+            mark = atlas["ui_marker"]
+            bob = abs(math.sin(self.time * 3.2)) * 10
+            batch.quad(mark, sx - mark.w * 1.5, sy - mark.h * 3 - bob, mark.w * 3, mark.h * 3)
+            return
+        cx, cy = ui_w / 2, ui_h / 2
+        dx, dy = sx - cx, sy - cy
+        k = min((cx - 70) / max(abs(dx), 1e-3), (cy - 150) / max(abs(dy), 1e-3))
+        ex, ey = cx + dx * k, cy + dy * k
+        idx = round(math.degrees(math.atan2(dy, dx)) / 45.0) % 8
+        arrow = atlas[f"ui_arrow_{idx}"]
+        pulse = 3.0 + 0.25 * math.sin(self.time * 5)
+        batch.quad(arrow, ex - arrow.w * pulse / 2, ey - arrow.h * pulse / 2, arrow.w * pulse, arrow.h * pulse)
+        px, py = self.player.world_position
+        steps = int(math.hypot(tgt[0] - px, (tgt[1] - py) * 2) / 16)
+        theme.text_centered(font, batch, f"{steps} langkah", ex, ey + 34, theme.SMALL, theme.GOLD)
 
     def _draw_floaters(self, gfx):
         batch, font, atlas = gfx.batch, self.game.font, self.game.atlas

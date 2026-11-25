@@ -1,8 +1,134 @@
 {
+ "bamboo": {
+  "anchor": [
+   20,
+   66
+  ]
+ },
+ "barn": {
+  "anchor": [
+   43,
+   68
+  ]
+ },
  "barrel": {
   "anchor": [
    8,
    22
+  ]
+ },
+ "bayu_down_idle_0": {
+  "anchor": [
+   8,
+   25
+  ]
+ },
+ "bayu_down_idle_1": {
+  "anchor": [
+   8,
+   24
+  ]
+ },
+ "bayu_down_walk_0": {
+  "anchor": [
+   8,
+   25
+  ]
+ },
+ "bayu_down_walk_1": {
+  "anchor": [
+   8,
+   26
+  ]
+ },
+ "bayu_down_walk_2": {
+  "anchor": [
+   8,
+   25
+  ]
+ },
+ "bayu_down_walk_3": {
+  "anchor": [
+   8,
+   26
+  ]
+ },
+ "bayu_side_idle_0": {
+  "anchor": [
+   8,
+   25
+  ]
+ },
+ "bayu_side_idle_1": {
+  "anchor": [
+   8,
+   24
+  ]
+ },
+ "bayu_side_walk_0": {
+  "anchor": [
+   8,
+   25
+  ]
+ },
+ "bayu_side_walk_1": {
+  "anchor": [
+   8,
+   26
+  ]
+ },
+ "bayu_side_walk_2": {
+  "anchor": [
+   8,
+   25
+  ]
+ },
+ "bayu_side_walk_3": {
+  "anchor": [
+   8,
+   26
+  ]
+ },
+ "bayu_up_idle_0": {
+  "anchor": [
+   8,
+   25
+  ]
+ },
+ "bayu_up_idle_1": {
+  "anchor": [
+   8,
+   24
+  ]
+ },
+ "bayu_up_walk_0": {
+  "anchor": [
+   8,
+   25
+  ]
+ },
+ "bayu_up_walk_1": {
+  "anchor": [
+   8,
+   26
+  ]
+ },
+ "bayu_up_walk_2": {
+  "anchor": [
+   8,
+   25
+  ]
+ },
+ "bayu_up_walk_3": {
+  "anchor": [
+   8,
+   26
+  ]
+ },
+ "beehive": {
+  "anchor": [
+   9,
+   27
   ]
  },
  "bench": {
@@ -29,6 +155,36 @@
    0
   ]
  },
+ "bird_fly_0": {
+  "anchor": [
+   6,
+   7
+  ]
+ },
+ "bird_fly_1": {
+  "anchor": [
+   6,
+   3
+  ]
+ },
+ "bird_idle": {
+  "anchor": [
+   6,
+   10
+  ]
+ },
+ "bird_peck": {
+  "anchor": [
+   6,
+   8
+  ]
+ },
+ "boat": {
+  "anchor": [
+   23,
+   14
+  ]
+ },
  "bush": {
   "anchor": [
    14,
@@ -39,6 +195,66 @@
   "anchor": [
    14,
    17
+  ]
+ },
+ "butterfly_0": {
+  "anchor": [
+   4,
+   3
+  ]
+ },
+ "butterfly_1": {
+  "anchor": [
+   4,
+   3
+  ]
+ },
+ "campfire_0": {
+  "anchor": [
+   9,
+   20
+  ]
+ },
+ "campfire_1": {
+  "anchor": [
+   9,
+   21
+  ]
+ },
+ "campfire_2": {
+  "anchor": [
+   9,
+   22
+  ]
+ },
+ "cart": {
+  "anchor": [
+   23,
+   26
+  ]
+ },
+ "cat_idle": {
+  "anchor": [
+   7,
+   13
+  ]
+ },
+ "cat_sit": {
+  "anchor": [
+   7,
+   14
+  ]
+ },
+ "cat_walk_0": {
+  "anchor": [
+   7,
+   13
+  ]
+ },
+ "cat_walk_1": {
+  "anchor": [
+   7,
+   13
   ]
  },
  "chicken_idle": {
@@ -77,6 +293,12 @@
    8
   ]
  },
+ "clothesline": {
+  "anchor": [
+   16,
+   33
+  ]
+ },
  "cloud_0": {
   "anchor": [
    75,
@@ -93,6 +315,18 @@
   "anchor": [
    95,
    42
+  ]
+ },
+ "coop": {
+  "anchor": [
+   19,
+   36
+  ]
+ },
+ "crates": {
+  "anchor": [
+   13,
+   26
   ]
  },
  "crop_carrot_0": {
@@ -293,6 +527,42 @@
    31
   ]
  },
+ "dog_idle": {
+  "anchor": [
+   8,
+   14
+  ]
+ },
+ "dog_sniff": {
+  "anchor": [
+   8,
+   14
+  ]
+ },
+ "dog_walk_0": {
+  "anchor": [
+   8,
+   14
+  ]
+ },
+ "dog_walk_1": {
+  "anchor": [
+   8,
+   14
+  ]
+ },
+ "duck_0": {
+  "anchor": [
+   9,
+   10
+  ]
+ },
+ "duck_1": {
+  "anchor": [
+   8,
+   10
+  ]
+ },
  "fall_l_0": {
   "anchor": [
    16,
@@ -359,6 +629,24 @@
    17
   ]
  },
+ "fern": {
+  "anchor": [
+   9,
+   6
+  ]
+ },
+ "flag_0": {
+  "anchor": [
+   4,
+   53
+  ]
+ },
+ "flag_1": {
+  "anchor": [
+   4,
+   53
+  ]
+ },
  "flower_blue": {
   "anchor": [
    6,
@@ -383,16 +671,58 @@
    7
   ]
  },
+ "flowerbed": {
+  "anchor": [
+   13,
+   14
+  ]
+ },
  "glow": {
   "anchor": [
    32,
    32
   ]
  },
+ "goat_0": {
+  "anchor": [
+   9,
+   17
+  ]
+ },
+ "goat_1": {
+  "anchor": [
+   9,
+   15
+  ]
+ },
+ "goat_walk_0": {
+  "anchor": [
+   9,
+   17
+  ]
+ },
+ "goat_walk_1": {
+  "anchor": [
+   9,
+   17
+  ]
+ },
  "grass_tuft": {
   "anchor": [
    4,
    5
+  ]
+ },
+ "hay_bale": {
+  "anchor": [
+   12,
+   17
+  ]
+ },
+ "haystack": {
+  "anchor": [
+   14,
+   35
   ]
  },
  "house": {
@@ -411,6 +741,12 @@
   "anchor": [
    43,
    64
+  ]
+ },
+ "hut": {
+  "anchor": [
+   29,
+   54
   ]
  },
  "icon_can": {
@@ -495,6 +831,126 @@
   "anchor": [
    0,
    0
+  ]
+ },
+ "joko_down_idle_0": {
+  "anchor": [
+   8,
+   30
+  ]
+ },
+ "joko_down_idle_1": {
+  "anchor": [
+   8,
+   29
+  ]
+ },
+ "joko_down_walk_0": {
+  "anchor": [
+   8,
+   30
+  ]
+ },
+ "joko_down_walk_1": {
+  "anchor": [
+   8,
+   31
+  ]
+ },
+ "joko_down_walk_2": {
+  "anchor": [
+   8,
+   30
+  ]
+ },
+ "joko_down_walk_3": {
+  "anchor": [
+   8,
+   31
+  ]
+ },
+ "joko_side_idle_0": {
+  "anchor": [
+   8,
+   30
+  ]
+ },
+ "joko_side_idle_1": {
+  "anchor": [
+   8,
+   29
+  ]
+ },
+ "joko_side_walk_0": {
+  "anchor": [
+   8,
+   30
+  ]
+ },
+ "joko_side_walk_1": {
+  "anchor": [
+   8,
+   31
+  ]
+ },
+ "joko_side_walk_2": {
+  "anchor": [
+   8,
+   30
+  ]
+ },
+ "joko_side_walk_3": {
+  "anchor": [
+   8,
+   31
+  ]
+ },
+ "joko_up_idle_0": {
+  "anchor": [
+   8,
+   30
+  ]
+ },
+ "joko_up_idle_1": {
+  "anchor": [
+   8,
+   29
+  ]
+ },
+ "joko_up_walk_0": {
+  "anchor": [
+   8,
+   30
+  ]
+ },
+ "joko_up_walk_1": {
+  "anchor": [
+   8,
+   31
+  ]
+ },
+ "joko_up_walk_2": {
+  "anchor": [
+   8,
+   30
+  ]
+ },
+ "joko_up_walk_3": {
+  "anchor": [
+   8,
+   31
+  ]
+ },
+ "lamp_post": {
+  "anchor": [
+   5,
+   47
+  ]
+ },
+ "lamp_post_on": {
+  "anchor": [
+   5,
+   47
   ]
  },
  "lantern_off": {
@@ -615,6 +1071,24 @@
   "anchor": [
    8,
    29
+  ]
+ },
+ "lilypad_0": {
+  "anchor": [
+   8,
+   2
+  ]
+ },
+ "lilypad_1": {
+  "anchor": [
+   5,
+   3
+  ]
+ },
+ "log": {
+  "anchor": [
+   16,
+   17
   ]
  },
  "menhir": {
@@ -749,6 +1223,12 @@
    26
   ]
  },
+ "mushroom": {
+  "anchor": [
+   7,
+   9
+  ]
+ },
  "noticeboard": {
   "anchor": [
    14,
@@ -863,6 +1343,30 @@
    31
   ]
  },
+ "portrait_bayu_happy": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_bayu_neutral": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_bayu_surprised": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_bayu_worried": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
  "portrait_darto_happy": {
   "anchor": [
    24,
@@ -882,6 +1386,30 @@
   ]
  },
  "portrait_darto_worried": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_joko_happy": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_joko_neutral": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_joko_surprised": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_joko_worried": {
   "anchor": [
    24,
    63
@@ -959,6 +1487,54 @@
    63
   ]
  },
+ "portrait_sari_happy": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_sari_neutral": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_sari_surprised": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_sari_worried": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_sekar_happy": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_sekar_neutral": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_sekar_surprised": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_sekar_worried": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
  "portrait_wira_happy": {
   "anchor": [
    24,
@@ -981,6 +1557,18 @@
   "anchor": [
    24,
    63
+  ]
+ },
+ "pumpkin": {
+  "anchor": [
+   9,
+   13
+  ]
+ },
+ "reeds": {
+  "anchor": [
+   6,
+   27
   ]
  },
  "rentenir_down_idle_0": {
@@ -1103,16 +1691,262 @@
    22
   ]
  },
+ "rock_moss": {
+  "anchor": [
+   17,
+   24
+  ]
+ },
+ "ruin": {
+  "anchor": [
+   14,
+   37
+  ]
+ },
+ "sari_down_idle_0": {
+  "anchor": [
+   8,
+   30
+  ]
+ },
+ "sari_down_idle_1": {
+  "anchor": [
+   8,
+   29
+  ]
+ },
+ "sari_down_walk_0": {
+  "anchor": [
+   8,
+   30
+  ]
+ },
+ "sari_down_walk_1": {
+  "anchor": [
+   8,
+   31
+  ]
+ },
+ "sari_down_walk_2": {
+  "anchor": [
+   8,
+   30
+  ]
+ },
+ "sari_down_walk_3": {
+  "anchor": [
+   8,
+   31
+  ]
+ },
+ "sari_side_idle_0": {
+  "anchor": [
+   8,
+   30
+  ]
+ },
+ "sari_side_idle_1": {
+  "anchor": [
+   8,
+   29
+  ]
+ },
+ "sari_side_walk_0": {
+  "anchor": [
+   8,
+   30
+  ]
+ },
+ "sari_side_walk_1": {
+  "anchor": [
+   8,
+   31
+  ]
+ },
+ "sari_side_walk_2": {
+  "anchor": [
+   8,
+   30
+  ]
+ },
+ "sari_side_walk_3": {
+  "anchor": [
+   8,
+   31
+  ]
+ },
+ "sari_up_idle_0": {
+  "anchor": [
+   8,
+   30
+  ]
+ },
+ "sari_up_idle_1": {
+  "anchor": [
+   8,
+   29
+  ]
+ },
+ "sari_up_walk_0": {
+  "anchor": [
+   8,
+   30
+  ]
+ },
+ "sari_up_walk_1": {
+  "anchor": [
+   8,
+   31
+  ]
+ },
+ "sari_up_walk_2": {
+  "anchor": [
+   8,
+   30
+  ]
+ },
+ "sari_up_walk_3": {
+  "anchor": [
+   8,
+   31
+  ]
+ },
  "scarecrow": {
   "anchor": [
    17,
    53
   ]
  },
+ "sekar_down_idle_0": {
+  "anchor": [
+   8,
+   28
+  ]
+ },
+ "sekar_down_idle_1": {
+  "anchor": [
+   8,
+   27
+  ]
+ },
+ "sekar_down_walk_0": {
+  "anchor": [
+   8,
+   28
+  ]
+ },
+ "sekar_down_walk_1": {
+  "anchor": [
+   8,
+   29
+  ]
+ },
+ "sekar_down_walk_2": {
+  "anchor": [
+   8,
+   28
+  ]
+ },
+ "sekar_down_walk_3": {
+  "anchor": [
+   8,
+   29
+  ]
+ },
+ "sekar_side_idle_0": {
+  "anchor": [
+   8,
+   28
+  ]
+ },
+ "sekar_side_idle_1": {
+  "anchor": [
+   8,
+   27
+  ]
+ },
+ "sekar_side_walk_0": {
+  "anchor": [
+   8,
+   28
+  ]
+ },
+ "sekar_side_walk_1": {
+  "anchor": [
+   8,
+   29
+  ]
+ },
+ "sekar_side_walk_2": {
+  "anchor": [
+   8,
+   28
+  ]
+ },
+ "sekar_side_walk_3": {
+  "anchor": [
+   8,
+   29
+  ]
+ },
+ "sekar_up_idle_0": {
+  "anchor": [
+   8,
+   28
+  ]
+ },
+ "sekar_up_idle_1": {
+  "anchor": [
+   8,
+   27
+  ]
+ },
+ "sekar_up_walk_0": {
+  "anchor": [
+   8,
+   28
+  ]
+ },
+ "sekar_up_walk_1": {
+  "anchor": [
+   8,
+   29
+  ]
+ },
+ "sekar_up_walk_2": {
+  "anchor": [
+   8,
+   28
+  ]
+ },
+ "sekar_up_walk_3": {
+  "anchor": [
+   8,
+   29
+  ]
+ },
+ "shrine": {
+  "anchor": [
+   12,
+   34
+  ]
+ },
+ "shrine_on": {
+  "anchor": [
+   12,
+   34
+  ]
+ },
  "sign": {
   "anchor": [
    11,
    29
+  ]
+ },
+ "signpost": {
+  "anchor": [
+   15,
+   31
   ]
  },
  "stairs_l": {
@@ -1137,6 +1971,24 @@
   "anchor": [
    9,
    14
+  ]
+ },
+ "tall_grass_0": {
+  "anchor": [
+   8,
+   8
+  ]
+ },
+ "tall_grass_1": {
+  "anchor": [
+   7,
+   12
+  ]
+ },
+ "tent": {
+  "anchor": [
+   22,
+   30
   ]
  },
  "tile_dry": {
@@ -1181,6 +2033,30 @@
    8
   ]
  },
+ "tile_grass_4": {
+  "anchor": [
+   16,
+   8
+  ]
+ },
+ "tile_grass_5": {
+  "anchor": [
+   16,
+   8
+  ]
+ },
+ "tile_paddy_0": {
+  "anchor": [
+   16,
+   8
+  ]
+ },
+ "tile_paddy_1": {
+  "anchor": [
+   16,
+   8
+  ]
+ },
  "tile_path_0": {
   "anchor": [
    16,
@@ -1212,6 +2088,18 @@
   ]
  },
  "tile_sand_1": {
+  "anchor": [
+   16,
+   8
+  ]
+ },
+ "tile_stone_0": {
+  "anchor": [
+   16,
+   8
+  ]
+ },
+ "tile_stone_1": {
   "anchor": [
    16,
    8
@@ -1253,10 +2141,28 @@
    8
   ]
  },
+ "tree_banana": {
+  "anchor": [
+   20,
+   38
+  ]
+ },
  "tree_birch": {
   "anchor": [
    19,
    55
+  ]
+ },
+ "tree_dead": {
+  "anchor": [
+   17,
+   54
+  ]
+ },
+ "tree_fruit": {
+  "anchor": [
+   21,
+   54
   ]
  },
  "tree_giant": {
@@ -1265,16 +2171,88 @@
    112
   ]
  },
+ "tree_maple": {
+  "anchor": [
+   22,
+   56
+  ]
+ },
  "tree_oak": {
   "anchor": [
    23,
    56
   ]
  },
+ "tree_palm": {
+  "anchor": [
+   19,
+   54
+  ]
+ },
  "tree_pine": {
   "anchor": [
    18,
    65
+  ]
+ },
+ "tree_sakura": {
+  "anchor": [
+   21,
+   54
+  ]
+ },
+ "tree_willow": {
+  "anchor": [
+   22,
+   54
+  ]
+ },
+ "ui_arrow_0": {
+  "anchor": [
+   11,
+   11
+  ]
+ },
+ "ui_arrow_1": {
+  "anchor": [
+   11,
+   11
+  ]
+ },
+ "ui_arrow_2": {
+  "anchor": [
+   11,
+   11
+  ]
+ },
+ "ui_arrow_3": {
+  "anchor": [
+   11,
+   11
+  ]
+ },
+ "ui_arrow_4": {
+  "anchor": [
+   11,
+   11
+  ]
+ },
+ "ui_arrow_5": {
+  "anchor": [
+   11,
+   11
+  ]
+ },
+ "ui_arrow_6": {
+  "anchor": [
+   11,
+   11
+  ]
+ },
+ "ui_arrow_7": {
+  "anchor": [
+   11,
+   11
   ]
  },
  "ui_barframe": {
@@ -1325,6 +2303,18 @@
    0
   ]
  },
+ "ui_marker": {
+  "anchor": [
+   8,
+   21
+  ]
+ },
+ "ui_marker_side": {
+  "anchor": [
+   8,
+   21
+  ]
+ },
  "ui_moon": {
   "anchor": [
    0,
@@ -1357,8 +2347,8 @@
  },
  "ui_star": {
   "anchor": [
-   0,
-   0
+   8,
+   8
   ]
  },
  "ui_star_off": {
@@ -1405,8 +2395,32 @@
  },
  "windmill": {
   "anchor": [
-   43,
-   91
+   85,
+   124
+  ]
+ },
+ "windmill_0": {
+  "anchor": [
+   85,
+   124
+  ]
+ },
+ "windmill_1": {
+  "anchor": [
+   85,
+   124
+  ]
+ },
+ "windmill_2": {
+  "anchor": [
+   85,
+   124
+  ]
+ },
+ "windmill_3": {
+  "anchor": [
+   85,
+   124
   ]
  },
  "wira_down_idle_0": {
@@ -1515,6 +2529,12 @@
   "anchor": [
    8,
    31
+  ]
+ },
+ "woodpile": {
+  "anchor": [
+   14,
+   24
   ]
  }
 }

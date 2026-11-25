@@ -22,7 +22,7 @@ from vn.library import VNLibrary
 
 
 class Game:
-    def __init__(self, visible: bool = True):
+    def __init__(self, visible: bool = True, sprites: str = "default"):
         if not glfw.init():
             raise RuntimeError("GLFW initialization failed. Check your graphics driver.")
         glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 3)
@@ -40,7 +40,11 @@ class Game:
 
         # Services shared by every scene.
         builder = AtlasBuilder()
-        builder.add_directory(ASSETS / "sprites")
+        # sprites: "default" = assets/sprites, "cairo" = assets/sprites_cairo (tools/cairo_assets.py),
+        # "none" = no PNGs at all, every sprite becomes the magenta placeholder.
+        sprite_dirs = {"default": ASSETS / "sprites", "cairo": ASSETS / "sprites_cairo"}
+        if sprites in sprite_dirs:
+            builder.add_directory(sprite_dirs[sprites])
         metrics = bake(builder)
         self.atlas = builder.build()
         self.font = Font(self.atlas, metrics)

@@ -41,6 +41,17 @@ PALETTES = {
     # Bu Lastri: baker, hair in a bun, red apron.
     "lastri": pal(skin="#e8b890", hair="#4a2f26", hair_style="bun", shirt="#efe6d4", vest="#b04a3a",
                   pants="#5a4a6a", boots="#4a3022"),
+    # Bayu: the village kid, always running. Red headband, yellow shirt.
+    "bayu": pal(skin="#e9b488", hair="#3a2a20", headband="#d9453a", shirt="#f5d442", pants="#4a78a8", boots="#6a4a30"),
+    # Bu Sari: rice farmer in a wide straw hat and a blue vest.
+    "sari": pal(skin="#dca47a", hair="#2f2420", hair_style="long", hat="straw", hat_color="#e3c35e", band="#4a78a8",
+                shirt="#f1ecef", vest="#4a78a8", pants="#6a5a4a", boots="#3c2a1c"),
+    # Pak Joko: the old fisherman, grey cap and beard, teal vest.
+    "joko": pal(skin="#c9966a", hair="#8f8f95", hat="cap", hat_color="#5a6a7a", shirt="#d9e4e8", vest="#2f7f80",
+                pants="#4a4a52", boots="#2a2420", beard="#b9b9c0", blush=False),
+    # Sekar: the aunt everybody talks about. Silver bun, purple shawl.
+    "sekar": pal(skin="#e6b48c", hair="#d9d6e0", hair_style="bun", shirt="#f3ead0", vest="#7a5aa8",
+                 pants="#5a4a3a", boots="#3c2a1c"),
 }
 
 
@@ -390,11 +401,11 @@ def draw_portrait(p, expr):
 
 
 def portraits(sink: SpriteSink) -> None:
-    for cid in ("wira", "mira", "darto", "lastri", "rentenir"):
+    for cid in (c for c in PALETTES if c != "player"):
         for expr in ("neutral", "happy", "worried", "surprised"):
             c = draw_portrait(PALETTES[cid], expr)
             # Portraits share a common anchor: bottom-center of a 48x64 frame.
-            sink.save(f"portrait_{cid}_{expr}", c.img, (24, 63), crop=False)
+            sink.save(f"portrait_{cid}_{expr}", c, (24, 63), crop=False)
 
 
 def generate(sink: SpriteSink) -> None:

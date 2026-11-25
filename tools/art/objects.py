@@ -435,8 +435,8 @@ def stall(sink: SpriteSink) -> None:
     sink.save("stall", c, (ox, oy))
 
 
-def windmill(sink: SpriteSink) -> None:
-    """Static windmill, footprint 2x2. Anchor = center of the footprint."""
+def windmill(sink: SpriteSink, frame: int = 0, name: str = "windmill") -> None:
+    """Windmill, footprint 2x2. Anchor = center of the footprint. `frame` turns the sails by 22.5 degrees."""
     import math
     c = Canvas(170, 170)
     ox, oy = 85, 124
@@ -462,7 +462,7 @@ def windmill(sink: SpriteSink) -> None:
     c.poly([P(0.7, 0.7, hgt - 2), P(0.7, -0.7, hgt - 2), apex], hexc("#8f3f2e"))
     hx, hy = P(0, 0.62, hgt - 6)
     for k in range(4):
-        ang = math.radians(45 + 90 * k)
+        ang = math.radians(45 + 90 * k - frame * 22.5)
         dx, dy = math.cos(ang), -math.sin(ang)
         c.line((hx, hy), (hx + dx * 36, hy + dy * 36), hexc("#8a5d36"), 2)
         px_, py_ = -dy, dx
@@ -472,7 +472,7 @@ def windmill(sink: SpriteSink) -> None:
         c.line(a1, (a1[0] + px_ * 9, a1[1] + py_ * 9), hexc("#cdbf9a"))
     c.disc(hx, hy, 3, hexc("#5b3a22"))
     outline(c, OUT_BROWN)
-    sink.save("windmill", c, (ox, oy))
+    sink.save(name, c, (ox, oy), crop=False)
 
 
 def generate(sink: SpriteSink) -> None:
@@ -499,3 +499,5 @@ def generate(sink: SpriteSink) -> None:
     noticeboard(sink)
     stall(sink)
     windmill(sink)
+    for f in range(4):
+        windmill(sink, f, f"windmill_{f}")

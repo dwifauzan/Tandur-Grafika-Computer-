@@ -1,4 +1,4 @@
-"""Regenerate every sprite in assets/sprites from code.
+"""Regenerate every sprite in assets/sprites from code, painted with PyCairo.
 
     python tools/gen_assets.py                 # write PNGs + meta.json
     python tools/gen_assets.py --preview X.png # also write a contact sheet to inspect the art
@@ -15,13 +15,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
-from PIL import Image  # noqa: E402
-
-from art import backgrounds, characters, crops, objects, terrain, tiles, ui  # noqa: E402
+from art import backgrounds, characters, crops, objects, terrain, tiles, ui, village  # noqa: E402
 from art.common import SpriteSink  # noqa: E402
 
 
 def contact_sheet(sprite_dir: Path, out: Path, scale: int = 3) -> None:
+    from PIL import Image  # preview only; the sprites themselves are drawn by Cairo
+
     names = sorted(p for p in sprite_dir.glob("*.png") if not p.stem.startswith("bg_"))
     imgs = [Image.open(p).convert("RGBA") for p in names]
     cell_w = max(i.width for i in imgs) * scale + 8
@@ -42,10 +42,10 @@ def main() -> None:
 
     out_dir = ROOT / "assets" / "sprites"
     sink = SpriteSink(out_dir)  # overwrites same-named files; never deletes anything
-    for module in (tiles, objects, crops, characters, backgrounds, ui, terrain):
+    for module in (tiles, objects, crops, characters, backgrounds, ui, terrain, village):
         module.generate(sink)
     sink.write_meta()
-    print(f"wrote {len(sink.meta)} sprites to {out_dir}")
+    print(f"PyCairo: wrote {len(sink.meta)} sprites to {out_dir}")
     if args.preview:
         contact_sheet(out_dir, args.preview)
         print("preview:", args.preview)

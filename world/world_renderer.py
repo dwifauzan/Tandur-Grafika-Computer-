@@ -7,6 +7,8 @@ top is drawn over it.
 """
 from __future__ import annotations
 
+import math
+
 from config import TILE_HEIGHT, TILE_WIDTH
 from engine.iso import grid_to_world
 from ui.anim import clamp01, ease_out_back, ease_out_cubic
@@ -24,7 +26,8 @@ def _hash(x, y):
     return (x * 73856093) ^ (y * 19349663)
 
 
-GROUND_KIND = {"g": "grass", "d": "path", "s": "sand", "w": "water", "f": "farmland", "b": "planks"}
+GROUND_KIND = {"g": "grass", "d": "path", "s": "sand", "w": "water", "f": "farmland", "b": "planks",
+               "c": "stone", "p": "paddy"}
 
 
 class WorldRenderer:
@@ -35,13 +38,34 @@ class WorldRenderer:
         self.dry = False            # drought: waterfalls stop and the high stream bed cracks
         self.lanterns_lit = False
         self.foam = []              # world points at the foot of running waterfalls (for spray particles)
+        self.wind = 1.0             # 1 calm .. 2.6 windy day: scales how far plants lean
+        self.night = 0.0            # 0 day .. 1 night: lamp posts switch to their lit sprite
+
+    def _sway(self, amount, x, y, t):
+        """Wind as a travelling wave: neighbours lean slightly out of phase, like a gust crossing a field."""
+        phase = x * 0.37 + y * 0.23
+        return amount * self.wind * (0.7 * math.sin(t * 1.3 + phase) + 0.3 * math.sin(t * 2.9 + phase * 1.7))
+
+    def _object_sprite(self, d, t, x, y):
+        if d.frames > 1:
+            return f"{d.sprite}_{int(t * d.fps * (self.wind if d.sprite == 'windmill' else 1.0) + (x * 3 + y)) % d.frames}"
+        if d.sprite == "lantern_off" and self.lanterns_lit:
+            return "lantern_on"
+        if d.lit and self.night > 0.25:
+            return d.lit
+        return d.sprite
 
     # -- sprites ------------------------------------------------------------------------------
     @staticmethod
     def _tile_sprite(kind, x, y):
         h = _hash(x, y) & 0x7FFFFFFF
         if kind == "grass":
-            return f"tile_grass_{h % GRASS_VARIANTS}"
+            v = h % 23                               # mostly plain grass, now and then a flowery patch
+            return f"tile_grass_{v if v < 6 else v % GRASS_VARIANTS}"
+        if kind == "stone":
+            return f"tile_stone_{h % 2}"
+        if kind == "paddy":
+            return f"tile_paddy_{h % 2}"
         if kind == "path":
             return f"tile_path_{h % PATH_VARIANTS}"
         if kind == "sand":
@@ -116,7 +140,7 @@ class WorldRenderer:
                     face = "wall"
                     if drop and kind == "water" and ground(nx, ny) in "wb":
                         face = "fall"
-                    elif drop and (lx, ly) in ch.ramps:
+                    elif drop and ch.ramps.get((lx, ly)) == ((0, 1) if side == "l" else (1, 0)):
                         face = "stairs"
                     faces.append((drop, face))
                 out.append((ox + lx, oy + ly, lx, ly, h, kind, faces[0][0], faces[1][0], faces[0][1], faces[1][1]))
@@ -142,7 +166,8 @@ class WorldRenderer:
             name = "tile_dry" if self.dry else f"tile_water_{(frame + (_hash(x, y) & 3)) % WATER_FRAMES}"
         else:
             name = self._tile_sprite(kind, x, y)
-        batch.sprite(atlas[name], wx, top, color=col)
+        lit = 1.0 + 0.05 * h                                 # higher ground catches more sun
+        batch.sprite(atlas[name], wx, top, color=(lit, lit, lit * 0.97, alpha))
 
     # -- reveal animation ---------------------------------------------------------------------
     @staticmethod
@@ -199,9 +224,11 @@ class WorldRenderer:
                 if ch.dirty or ch.mesh is None:
                     self._bake(ch, batch)
                 gfx.draw_mesh(ch.mesh)
+                river_dry = self.dry and ch.biome in ("falls", "pond")      # the drought empties rivers and ponds
                 for wx, wy, phase in ch.water:
                     if left - 16 < wx < right + 16 and top - 16 < wy < bottom + 16:
-                        batch.sprite(atlas[f"tile_water_{(frame + phase) % WATER_FRAMES}"], wx, wy)
+                        name = "tile_dry" if river_dry and phase != 0 else f"tile_water_{(frame + phase) % WATER_FRAMES}"
+                        batch.sprite(atlas[name], wx, wy)
             else:
                 self._draw_revealing(ch, batch)
             if ch.raised:
@@ -221,19 +248,21 @@ class WorldRenderer:
             for o in ch.objects:
                 wx, wy = o.world_position
                 wy -= o.lift
-                name = o.definition.sprite
-                if name == "lantern_off" and self.lanterns_lit:
-                    name = "lantern_on"
+                d = o.definition
+                name = self._object_sprite(d, t, o.x, o.y)
                 if settled:
                     if left - 60 < wx < right + 60 and top < wy < bottom + 130:
-                        items.append((o.depth, 1, "s", name, wx, wy, 1.0))
+                        if d.category == "water":                       # lily pads and boats bob on the surface
+                            wy += round(math.sin(t * 1.6 + o.x * 1.3 + o.y) * 0.8)
+                        shear = self._sway(d.sway, o.x, o.y, t) if d.sway else 0.0
+                        items.append((o.depth, 1, "s", name, wx, wy, 1.0, shear))
                     continue
                 ox_, oy_ = o.center
                 lx, ly = int(round(ox_)) - ch.cx * CHUNK, int(round(oy_)) - ch.cy * CHUNK
                 delay = (2 * CHUNK - 2 - (lx + ly)) / (2 * CHUNK - 2) * TILE_SPAN + OBJECT_LAG
                 p = clamp01((ch.t - delay) / OBJECT_TIME)
                 if p > 0:
-                    items.append((o.depth, 1, "s", name, wx, wy + (1 - ease_out_back(p)) * OBJECT_RISE, clamp01(p * 2.0)))
+                    items.append((o.depth, 1, "s", name, wx, wy + (1 - ease_out_back(p)) * OBJECT_RISE, clamp01(p * 2.0), 0.0))
 
         if self.farm:
             for (x, y), plot in self.farm.plots.items():
@@ -242,7 +271,8 @@ class WorldRenderer:
                     continue
                 batch.sprite(atlas["tile_tilled_wet" if plot.watered else "tile_tilled"], wx, wy)
                 if plot.crop:
-                    items.append((x + y, 1, "s", f"crop_{plot.crop}_{plot.stage}", wx, wy, 1.0))
+                    items.append((x + y, 1, "s", f"crop_{plot.crop}_{plot.stage}", wx, wy, 1.0,
+                                  self._sway(0.7, x, y, t) if plot.stage else 0.0))
 
         for e in entities:
             depth = e.depth
@@ -264,7 +294,7 @@ class WorldRenderer:
             if kind == "e":
                 it[3].draw(batch, atlas)
             elif kind == "s":
-                batch.sprite(atlas[it[3]], it[4], it[5], color=(1, 1, 1, it[6]))
+                batch.sprite(atlas[it[3]], it[4], it[5], color=(1, 1, 1, it[6]), shear=it[7])
             else:
                 self._draw_block(batch, it[3], fall_frame, it[4], it[5])
                 if cursor_block and it[0] == cursor_block[0] and (it[3][0], it[3][1]) == (cursor[0], cursor[1]):

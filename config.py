@@ -34,13 +34,15 @@ DAY_REAL_SECONDS = 240.0     # one in-game day (06:00-24:00) lasts this many rea
 # Hard caps on decorative objects per category (enforced when a map loads).
 # This keeps the map curated instead of cluttered; raise deliberately.
 OBJECT_LIMITS = {
-    "tree": 46,
-    "bush": 16,
-    "rock": 12,
-    "flower": 40,
-    "tuft": 30,
-    "decor": 22,
-    "building": 10,
+    "tree": 110,
+    "bush": 20,
+    "rock": 16,
+    "flower": 70,
+    "tuft": 90,
+    "reed": 26,
+    "water": 14,
+    "decor": 80,
+    "building": 12,
 }
 
 START_MAP = ASSETS / "maps" / "farm.json"

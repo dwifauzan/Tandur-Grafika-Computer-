@@ -18,12 +18,12 @@ from world.tilemap import GROUND_LEGEND, NOT_WALKABLE_GROUND, PlacedObject
 CHUNK = 16
 REVEAL_RADIUS = 9            # tiles: a hidden chunk starts rising when the player is this close
 REVEAL_SECONDS = 1.8
-LEVEL_PX = 12                # art pixels per height level (same as the wall sprites)
+LEVEL_PX = 16                # art pixels per height level (same as the wall sprites)
 MAX_LEVEL = 2
 ANCHOR_BLOCK = (0, 0, 2, 2)  # chunk rectangle covered by the starting map (x0, y0, x1, y1)
 
 # Per chunk caps (the old global OBJECT_LIMITS, applied locally so an endless world stays light).
-CHUNK_CAPS = {"tree": 28, "bush": 8, "rock": 14, "flower": 24, "tuft": 18, "decor": 8}
+CHUNK_CAPS = {"tree": 34, "bush": 8, "rock": 18, "flower": 24, "tuft": 46, "decor": 14, "reed": 12, "water": 6}
 BIOME_NAMES = {"home": "Desa Sekar", "meadow": "Padang Rumput", "forest": "Hutan Kecil", "pond": "Telaga",
                "rocky": "Bukit Batu", "fields": "Lahan Terbuka", "falls": "Air Terjun Lentera"}
 FORCED_BIOMES = {(3, 1): "fields", (1, 3): "fields", (-1, 1): "fields", (1, -1): "meadow", (3, 3): "pond",
@@ -62,7 +62,7 @@ class GenChunk:
     objects: list = field(default_factory=list)    # (type, x, y) in absolute tile coords
     entities: list = field(default_factory=list)
     height: list = field(default_factory=list)     # 16 rows of 16 ints (0 = ground level)
-    ramps: set = field(default_factory=set)        # local (x, y) of stair tiles: the only way up or down
+    ramps: dict = field(default_factory=dict)      # local (x, y) -> (dx, dy) the stair faces (down that way)
 
 
 def generate_chunk(seed, cx, cy, biome=None, anchor_rect=None) -> GenChunk:
@@ -72,18 +72,24 @@ def generate_chunk(seed, cx, cy, biome=None, anchor_rect=None) -> GenChunk:
     ox, oy = cx * CHUNK, cy * CHUNK
     g = [["g"] * CHUNK for _ in range(CHUNK)]
     hgt = [[0] * CHUNK for _ in range(CHUNK)]
-    ramps: set = set()
+    ramps: dict = {}
     reserved = {(x, y) for x in range(CHUNK) for y in range(CHUNK) if x in (7, 8) or y in (7, 8)}
     placed: list = []
     taken: set = set()
     entities: list = []
 
-    def scatter(kinds, count, gap=2, blocking=True):
+    def scatter(kinds, count, gap=2, blocking=True, on="g", near=None):
+        """near='w': only on tiles that touch water (reeds on a shore)."""
         done, tries = 0, 0
         while done < count and tries < 400:
             tries += 1
             x, y = rng.randint(0, CHUNK - 1), rng.randint(0, CHUNK - 1)
-            if g[y][x] != "g" or (x, y) in reserved or (x, y) in taken or (x, y) in ramps:
+            if g[y][x] not in on or (x, y) in taken or (x, y) in ramps:
+                continue
+            if near is None and on != "w" and (x, y) in reserved:
+                continue
+            if near and not any(0 <= x + a < CHUNK and 0 <= y + b < CHUNK and g[y + b][x + a] == near
+                                for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 continue
             if blocking and any(max(abs(x - a), abs(y - b)) < gap for a, b in taken):
                 continue
@@ -106,20 +112,30 @@ def generate_chunk(seed, cx, cy, biome=None, anchor_rect=None) -> GenChunk:
                          if x in (qx, qx + 6) or y in (qy, qy + 6)})       # keep a walkway around the hill
         side = ramp_side or rng.choice("lr")                 # l: stairs face +y, r: stairs face +x
         k = rng.randint(2, 3)
-        r1 = (qx + k, qy + 5) if side == "l" else (qx + 5, qy + k)
-        land1 = (r1[0], r1[1] + 1) if side == "l" else (r1[0] + 1, r1[1])
-        ramps.add(r1)
-        reserved.update({r1, land1})
+
+        def stair(tiles, face):
+            for x, y in tiles:                               # two tiles wide, so a diagonal walk still fits
+                hgt[y][x] = max(hgt[y][x], 1)
+                ramps[(x, y)] = face
+                reserved.update({(x, y), (x + face[0], y + face[1])})
+
+        if side == "l":
+            stair([(qx + k, qy + 5), (qx + k + 1, qy + 5)], (0, 1))
+        else:
+            stair([(qx + 5, qy + k), (qx + 5, qy + k + 1)], (1, 0))
         if not top:
             return [(x, y) for y in range(qy + 1, qy + 6) for x in range(qx + 1, qx + 6) if hgt[y][x] == 1]
         for y in range(qy + 1, qy + 4):
             for x in range(qx + 1, qx + 4):
                 hgt[y][x] = 2
-        r2 = (qx + 2, qy + 3) if side == "r" else (qx + 3, qy + 2)       # the other face: the stairs zig-zag
-        land2 = (r2[0], r2[1] + 1) if side == "r" else (r2[0] + 1, r2[1])
-        ramps.add(r2)
-        reserved.update({r2, land2})
+        if side == "r":                                      # the other face: the stairs zig-zag
+            stair([(qx + 2, qy + 3), (qx + 3, qy + 3)], (0, 1))
+        else:
+            stair([(qx + 3, qy + 1), (qx + 3, qy + 2)], (1, 0))
         return [(x, y) for y in range(qy + 1, qy + 4) for x in range(qx + 1, qx + 4)]
+
+    def critters(kind, x, y, count, radius=3.0):
+        entities.append({"type": "critter", "kind": kind, "x": ox + x, "y": oy + y, "count": count, "radius": radius})
 
     def landmark(kind, x, y, script=None, prompt="Periksa", ident=None):
         placed.append((kind, ox + x, oy + y))
@@ -181,10 +197,20 @@ def generate_chunk(seed, cx, cy, biome=None, anchor_rect=None) -> GenChunk:
             entities.append({"type": "interact", "id": f"stones_{cx}_{cy}", "x": ox + 12, "y": oy + 4,
                              "script": "stones", "prompt": "Periksa"})
             reserved.update({(a, b) for a in range(10, 15) for b in range(2, 7)})
+        if rng.random() < 0.45:                                          # a traveller's camp
+            landmark("campfire", 3, 12, "@sit", "Duduk di dekat api", f"camp_{cx}_{cy}")
+            landmark("tent", 2, 10)
+            landmark("log", 5, 13)
+            reserved.update({(a, b) for a in range(1, 7) for b in range(9, 15)})
         scatter(["tree_oak", "tree_birch"], rng.randint(3, 6), 3)
         scatter(["bush", "bush_berry"], rng.randint(2, 4))
         scatter(flowers, rng.randint(14, 22), blocking=False)
         scatter(["grass_tuft"], rng.randint(10, 16), blocking=False)
+        scatter(["tree_sakura", "tree_maple", "tree_fruit"], rng.randint(1, 3), 3)
+        scatter(["tall_grass_0", "tall_grass_1"], rng.randint(14, 22), blocking=False)
+        critters("butterfly", 4, 4, rng.randint(2, 4))
+        critters("butterfly", 12, 11, rng.randint(1, 3))
+        critters("bird", 10, 5, rng.randint(1, 3), 4.0)
     elif biome == "forest":
         if (cx, cy) == (-1, -1) or rng.random() < 0.3:                   # the old hollow tree
             landmark("tree_giant", 11, 11, "tree_giant", "Periksa", f"giant_{cx}_{cy}")
@@ -194,23 +220,41 @@ def generate_chunk(seed, cx, cy, biome=None, anchor_rect=None) -> GenChunk:
         scatter(["stump"], rng.randint(1, 3), 3)
         scatter(flowers, rng.randint(3, 6), blocking=False)
         scatter(["grass_tuft"], rng.randint(6, 10), blocking=False)
+        scatter(["log", "tree_dead", "rock_moss"], rng.randint(2, 4), 2)
+        scatter(["mushroom", "fern", "fern"], rng.randint(12, 18), blocking=False)
+        critters("bird", 5, 9, rng.randint(2, 3), 4.0)
+        critters("bird", 11, 4, rng.randint(1, 2), 3.0)
     elif biome == "pond":
         scatter(["tree_oak", "tree_birch"], rng.randint(2, 4), 3)
         scatter(["rock"], rng.randint(1, 3))
         scatter(flowers, rng.randint(8, 14), blocking=False)
         scatter(["grass_tuft"], rng.randint(6, 10), blocking=False)
+        scatter(["tree_palm", "tree_willow"], rng.randint(2, 4), 3, on="gs")
+        scatter(["reeds"], rng.randint(8, 12), blocking=False, on="s", near="w")
+        scatter(["lilypad_0", "lilypad_1"], rng.randint(3, 5), blocking=False, on="w")
+        scatter(["tall_grass_0", "tall_grass_1"], rng.randint(6, 10), blocking=False)
+        critters("duck", pcx, pcy, rng.randint(2, 3), 2.0)
+        critters("butterfly", 8, 8, rng.randint(1, 3))
     elif biome == "rocky":
         scatter(["rock", "rock_big", "rock"], rng.randint(7, 10), 2)
         scatter(["bush"], rng.randint(2, 3))
         scatter(["tree_pine"], rng.randint(3, 5), 3)
         scatter(flowers, rng.randint(4, 8), blocking=False)
         scatter(["grass_tuft"], rng.randint(8, 12), blocking=False)
+        scatter(["ruin", "rock_moss", "tree_dead"], rng.randint(2, 4), 2)
+        scatter(["fern", "tall_grass_1"], rng.randint(6, 10), blocking=False)
+        critters("bird", 8, 12, rng.randint(1, 2), 3.0)
     elif biome == "falls":
         scatter(["tree_pine", "tree_birch"], rng.randint(5, 8), 2)
         scatter(["rock", "rock_big"], rng.randint(3, 5), 2)
         scatter(["bush"], rng.randint(2, 3))
         scatter(flowers, rng.randint(8, 12), blocking=False)
         scatter(["grass_tuft"], rng.randint(8, 12), blocking=False)
+        scatter(["bamboo", "tree_willow"], rng.randint(3, 5), 2)
+        scatter(["rock_moss"], rng.randint(1, 2), 2)
+        scatter(["fern", "mushroom", "tall_grass_0"], rng.randint(10, 16), blocking=False)
+        critters("butterfly", 9, 11, rng.randint(2, 3))
+        critters("duck", 2, 9, 2, 1.5)
     elif biome == "fields":
         placed.append(("scarecrow", ox + 9, oy + 6))
         taken.add((9, 6))
@@ -218,6 +262,9 @@ def generate_chunk(seed, cx, cy, biome=None, anchor_rect=None) -> GenChunk:
         scatter(["rock"], rng.randint(1, 2))
         scatter(flowers, rng.randint(8, 12), blocking=False)
         scatter(["grass_tuft"], rng.randint(8, 12), blocking=False)
+        scatter(["haystack", "hay_bale", "tree_banana"], rng.randint(2, 4), 2)
+        scatter(["tall_grass_0", "tall_grass_1"], rng.randint(8, 14), blocking=False)
+        critters("bird", 4, 4, rng.randint(2, 3), 3.0)
     elif biome == "home":
         scatter(["tree_oak", "tree_birch"], rng.randint(2, 4), 3)
         scatter(flowers, rng.randint(8, 12), blocking=False)
@@ -236,11 +283,11 @@ def generate_chunk(seed, cx, cy, biome=None, anchor_rect=None) -> GenChunk:
 
 # ---------------------------------------------------------------- the world
 class Chunk:
-    def __init__(self, cx, cy, biome, ground, objects, entities, anchor=False, height=None, ramps=()):
+    def __init__(self, cx, cy, biome, ground, objects, entities, anchor=False, height=None, ramps=None):
         self.cx, self.cy, self.biome = cx, cy, biome
         self.ground = ground                       # list[str] 16 rows
         self.height = height or [[0] * CHUNK for _ in range(CHUNK)]
-        self.ramps = set(ramps)
+        self.ramps = dict(ramps or {})
         self.raised = any(any(r) for r in self.height)
         self.objects = sorted(objects, key=lambda o: o.depth)
         self.entities = entities
@@ -328,9 +375,9 @@ class ChunkWorld:
         ch = self.chunks.get((x // CHUNK, y // CHUNK))
         return ch.height[y % CHUNK][x % CHUNK] if ch and ch.state != "hidden" else 0
 
-    def is_ramp(self, x, y) -> bool:
+    def ramp_dir(self, x, y):
         ch = self.chunks.get((x // CHUNK, y // CHUNK))
-        return bool(ch) and (x % CHUNK, y % CHUNK) in ch.ramps
+        return ch.ramps.get((x % CHUNK, y % CHUNK)) if ch else None
 
     def passable(self, a, b) -> bool:
         """Can you step from tile a to tile b? Same level: always. One level up or down: only by a stair
@@ -341,7 +388,7 @@ class ChunkWorld:
         if ha == hb:
             return True
         hi, lo = (a, b) if ha > hb else (b, a)
-        return abs(ha - hb) == 1 and self.is_ramp(*hi) and (lo[0] - hi[0], lo[1] - hi[1]) in ((1, 0), (0, 1))
+        return abs(ha - hb) == 1 and self.ramp_dir(*hi) == (lo[0] - hi[0], lo[1] - hi[1])
 
     def lift_at(self, gx, gy) -> float:
         return self.height_at(round(gx), round(gy)) * LEVEL_PX

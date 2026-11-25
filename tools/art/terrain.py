@@ -7,7 +7,7 @@ from .common import Canvas, SpriteSink, blob_shaded, hexc, mix, outline, rng_for
 from .objects import BARK, OUT_BROWN, OUT_GRAY, OUT_GREEN, _trunk
 
 TW, TH = 32, 16
-LEVEL = 12          # art pixels per height level (must match world.chunks.LEVEL_PX)
+LEVEL = 16          # art pixels per height level (must match world.chunks.LEVEL_PX)
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
 
@@ -35,7 +35,9 @@ def walls(sink: SpriteSink) -> None:
 
         def paint(x, k, u, ramp=ramp, cracks=cracks):
             if k == 0:
-                return shade(ramp[3], 0.75)                     # shadow line under the grass lip
+                return hexc("#7dbb5c")                          # sunlit grass lip
+            if k == 1:
+                return hexc("#3f7a33")                          # overhang shadow under it
             band = (k + (u // 5) % 2 * 2) // 4                 # staggered strata
             col = ramp[min(3, band % 3 + (1 if k > LEVEL - 4 else 0))]
             if (u, k) in cracks:

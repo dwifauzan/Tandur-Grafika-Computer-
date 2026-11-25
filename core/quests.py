@@ -5,7 +5,11 @@ Objective types (all counters except paid_total):
     harvest    crop (optional), min_stars (optional)  (counts crops harvested)
     earn       gold earned by selling produce
     discover   biome (optional)                       (new regions rising from the fog)
+    memory     one of Sekar's memories found          (old objects in act 2+)
+    sit        sat down on a viewpoint bench
     paid_total total debt repaid so far (read from GameState)
+
+A quest may also wait for a story act ("min_act", see core/story.py).
 
 Progress lives in GameState.vars["quests"], so it is saved with everything else.
 """
@@ -38,6 +42,7 @@ class QuestDef:
     objectives: tuple
     reward: dict = field(default_factory=dict)
     lesson: str = ""
+    min_act: int = 0
 
 
 def load_quests(path) -> dict:
@@ -47,7 +52,8 @@ def load_quests(path) -> dict:
         objs = tuple(Objective(o["type"], int(o["n"]), o.get("kind"), o.get("crop"), o.get("biome"),
                                int(o.get("min_stars", 0)), o.get("label", "")) for o in q["objectives"])
         out[q["id"]] = QuestDef(q["id"], q["title"], q["desc"], q.get("giver", "Papan Desa"), int(q.get("chapter", 1)),
-                                tuple(q.get("requires", ())), objs, q.get("reward", {}), q.get("lesson", ""))
+                                tuple(q.get("requires", ())), objs, q.get("reward", {}), q.get("lesson", ""),
+                                int(q.get("min_act", 0)))
     for q in out.values():
         for r in q.requires:
             if r not in out:
@@ -76,8 +82,9 @@ class QuestLog:
     def refresh(self):
         """Start every quest whose prerequisites are done. Returns the newly started definitions."""
         started = []
+        act = int(self.state.get("act", 0))
         for q in self.defs.values():
-            if q.id not in self.entries and all(self.status(r) == "done" for r in q.requires):
+            if q.id not in self.entries and act >= q.min_act and all(self.status(r) == "done" for r in q.requires):
                 self.entries[q.id] = {"status": "active", "p": [0] * len(q.objectives)}
                 started.append(q)
         return started

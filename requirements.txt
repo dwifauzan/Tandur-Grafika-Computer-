@@ -3,3 +3,4 @@ PyOpenGL-accelerate==3.1.10
 glfw==2.11.0
 numpy==2.4.6
 Pillow==13.0.0
+pycairo==1.29.2

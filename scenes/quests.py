@@ -69,6 +69,9 @@ class QuestScene(_Overlay):
 
     def _draw_debt(self, batch, font, x, y, play):
         d = play.debt
+        story = getattr(play, "story", None)
+        if story:
+            theme.ink(font, batch, story.title, x, y - 22, theme.SMALL + 2, (0.55, 0.36, 0.12))
         theme.ink(font, batch, "Utang Warisan", x, y, theme.BODY, theme.INK)
         if d.free:
             theme.ink(font, batch, "LUNAS!", x, y + 64, theme.TITLE, (0.30, 0.55, 0.22))

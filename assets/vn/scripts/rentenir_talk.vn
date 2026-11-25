@@ -59,10 +59,7 @@ goto pay_menu
 label lunas_now
 rentenir(surprised): ...Lunas? Seluruh utang Sekar sudah kau bayar?
 rentenir(happy): Aku tidak menyangka. Kebanyakan orang menyerah di musim kedua.
-rentenir(neutral): Ada satu hal yang belum kuceritakan. Sekar tidak pernah telat membayar bunga, sampai hari dia pergi.
-rentenir: Dia pergi ke kota membawa hasil panen lembah untuk dijual langsung. Dan kemarin, kabar dari sana sampai kepadaku.
-rentenir(happy): Pasar tetap itu berhasil. Sekar pulang saat Festival Panen, bawa pembeli dari tiga kota.
-set story_end = true
+rentenir(neutral): Datanglah ke gerbang desa dalam beberapa hari. Ada seseorang yang ingin bertemu denganmu.
 goto lunas_end
 
 label lunas
@@ -72,15 +69,6 @@ rentenir(happy): Utangmu sudah lunas, {player_name}. Aku tidak akan datang menag
 label lunas_end
 rentenir(neutral): Satu nasihat dariku: catat pemasukan dan pengeluaranmu, dan jangan berutang untuk hal yang tak menghasilkan.
 rentenir(happy): Kebun ini sekarang benar-benar milikmu. Kerja bagus.
-if story_end goto festival
-goto leave
-
-label festival
-: Beberapa hari kemudian, lembah dipenuhi lentera. Sekar berdiri di gerbang ladang, tersenyum seperti di surat-suratnya.
-: Sekar berkata pelan, "Kau menjaga ladangnya. Kau juga menjaga janjinya. Terima kasih, {player_name}."
-: TAMAT. Tapi ladangmu masih menunggu, tanam, panen, dan teruslah tumbuh.
-
-label leave
 hide rentenir
 end
 
