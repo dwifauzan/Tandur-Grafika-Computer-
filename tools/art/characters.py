@@ -49,6 +49,9 @@ PALETTES = {
     # Pak Joko: the old fisherman, grey cap and beard, teal vest.
     "joko": pal(skin="#c9966a", hair="#8f8f95", hat="cap", hat_color="#5a6a7a", shirt="#d9e4e8", vest="#2f7f80",
                 pants="#4a4a52", boots="#2a2420", beard="#b9b9c0", blush=False),
+    # Bu Naya: river fish buyer with a teal apron and auburn bun.
+    "naya": pal(skin="#dcaa84", hair="#713b32", hair_style="bun", shirt="#f0dfc4", vest="#2f7f80",
+                pants="#384d5a", boots="#4a3022", scarf="#e58b63"),
     # Sekar: the aunt everybody talks about. Silver bun, purple shawl.
     "sekar": pal(skin="#e6b48c", hair="#d9d6e0", hair_style="bun", shirt="#f3ead0", vest="#7a5aa8",
                  pants="#5a4a3a", boots="#3c2a1c"),

@@ -7,7 +7,7 @@
 
   {"id": "q_harvest", "chapter": 1, "title": "Panen Pertama", "giver": "Pak Darto", "requires": ["q_water"], "desc": "Panen 4 tanaman apa saja lewat minigame.", "objectives": [{"type": "harvest", "n": 4, "label": "Panen tanaman"}], "reward": {"gold": 60}, "lesson": "Panen yang hati-hati menjaga mutu. Mutu yang baik dijual dengan harga lebih tinggi."},
 
-  {"id": "q_sell", "chapter": 1, "title": "Pedagang Muda", "giver": "Pak Darto", "requires": ["q_harvest"], "desc": "Jual hasil panen sampai kamu mendapat 150 keping.", "objectives": [{"type": "earn", "n": 150, "label": "Keping dari penjualan"}], "reward": {"gold": 50}, "lesson": "Untung = harga jual dikurangi modal benih. Hitung dulu sebelum menanam."},
+  {"id": "q_sell", "chapter": 1, "title": "Pedagang Muda", "giver": "Pak Darto", "requires": ["q_harvest"], "desc": "Jual hasil panen sampai kamu mendapat 150 keping.", "objectives": [{"type": "earn", "kind": "produce", "n": 150, "label": "Keping dari penjualan"}], "reward": {"gold": 50}, "lesson": "Untung = harga jual dikurangi modal benih. Hitung dulu sebelum menanam."},
 
   {"id": "q_first_pay", "chapter": 2, "title": "Cicilan Pertama", "giver": "Pak Rentenir", "requires": ["q_sell"], "desc": "Bayar utang ke Pak Rentenir sampai total 300 keping.", "objectives": [{"type": "paid_total", "n": 300, "label": "Total utang terbayar"}], "reward": {"gold": 80, "rings": 2}, "lesson": "Utang berbunga tiap musim. Makin cepat dicicil, makin sedikit bunga yang harus ditanggung. Kabut di tepi desa mulai menipis."},
 

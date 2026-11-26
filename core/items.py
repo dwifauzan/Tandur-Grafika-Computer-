@@ -10,7 +10,7 @@ from pathlib import Path
 class ItemDef:
     id: str
     name: str
-    kind: str            # seed | produce
+    kind: str            # seed | produce | fish
     buy: int = 0
     sell: int = 0
     desc: str = ""
@@ -76,13 +76,21 @@ class Inventory:
     def gold(self) -> int:
         return int(self.state.get("gold", 0))
 
-    def sell_all_produce(self) -> int:
-        """Sell every produce item (better quality sells for more); returns the gold earned."""
+    def sell_all(self, kind: str) -> int:
+        """Sell all items of one kind; higher quality earns more."""
         total = 0
-        for item in self.db.produce():
+        for item in self.db.items.values():
+            if item.kind != kind:
+                continue
             for s, n in self.breakdown(item.id).items():
                 if n:
                     total += n * round(item.sell * STAR_MULT[s])
                     self.state.set(self._key(item.id, s), 0)
         self.state.add("gold", total)
         return total
+
+    def sell_all_produce(self) -> int:
+        return self.sell_all("produce")
+
+    def sell_all_fish(self) -> int:
+        return self.sell_all("fish")

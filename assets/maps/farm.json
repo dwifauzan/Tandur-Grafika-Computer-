@@ -1854,6 +1854,17 @@
  "entities": [
   {
    "type": "npc",
+   "id": "naya",
+   "name": "Bu Naya",
+   "sprite": "naya",
+   "x": 17,
+   "y": 13,
+   "facing": "down",
+   "script": "naya_talk",
+   "prompt": "Jual ikan"
+  },
+  {
+   "type": "npc",
    "id": "wira",
    "name": "Kakek Wira",
    "sprite": "wira",

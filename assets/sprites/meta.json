@@ -185,6 +185,12 @@
    14
   ]
  },
+ "bobber": {
+  "anchor": [
+   4,
+   6
+  ]
+ },
  "bush": {
   "anchor": [
    14,
@@ -635,6 +641,24 @@
    6
   ]
  },
+ "fish_lele": {
+  "anchor": [
+   8,
+   4
+  ]
+ },
+ "fish_mas": {
+  "anchor": [
+   8,
+   8
+  ]
+ },
+ "fish_nila": {
+  "anchor": [
+   8,
+   7
+  ]
+ },
  "flag_0": {
   "anchor": [
    4,
@@ -779,7 +803,31 @@
    0
   ]
  },
+ "icon_fish_lele": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "icon_fish_mas": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "icon_fish_nila": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
  "icon_hoe": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "icon_rod": {
   "anchor": [
    0,
    0
@@ -1229,6 +1277,114 @@
    9
   ]
  },
+ "naya_down_idle_0": {
+  "anchor": [
+   8,
+   28
+  ]
+ },
+ "naya_down_idle_1": {
+  "anchor": [
+   8,
+   27
+  ]
+ },
+ "naya_down_walk_0": {
+  "anchor": [
+   8,
+   28
+  ]
+ },
+ "naya_down_walk_1": {
+  "anchor": [
+   8,
+   29
+  ]
+ },
+ "naya_down_walk_2": {
+  "anchor": [
+   8,
+   28
+  ]
+ },
+ "naya_down_walk_3": {
+  "anchor": [
+   8,
+   29
+  ]
+ },
+ "naya_side_idle_0": {
+  "anchor": [
+   8,
+   28
+  ]
+ },
+ "naya_side_idle_1": {
+  "anchor": [
+   8,
+   27
+  ]
+ },
+ "naya_side_walk_0": {
+  "anchor": [
+   8,
+   28
+  ]
+ },
+ "naya_side_walk_1": {
+  "anchor": [
+   8,
+   29
+  ]
+ },
+ "naya_side_walk_2": {
+  "anchor": [
+   8,
+   28
+  ]
+ },
+ "naya_side_walk_3": {
+  "anchor": [
+   8,
+   29
+  ]
+ },
+ "naya_up_idle_0": {
+  "anchor": [
+   8,
+   28
+  ]
+ },
+ "naya_up_idle_1": {
+  "anchor": [
+   8,
+   27
+  ]
+ },
+ "naya_up_walk_0": {
+  "anchor": [
+   8,
+   28
+  ]
+ },
+ "naya_up_walk_1": {
+  "anchor": [
+   8,
+   29
+  ]
+ },
+ "naya_up_walk_2": {
+  "anchor": [
+   8,
+   28
+  ]
+ },
+ "naya_up_walk_3": {
+  "anchor": [
+   8,
+   29
+  ]
+ },
  "noticeboard": {
   "anchor": [
    14,
@@ -1469,6 +1625,30 @@
    63
   ]
  },
+ "portrait_naya_happy": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_naya_neutral": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_naya_surprised": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_naya_worried": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
  "portrait_rentenir_happy": {
   "anchor": [
    24,
@@ -1701,6 +1881,12 @@
   "anchor": [
    17,
    24
+  ]
+ },
+ "rod_cast": {
+  "anchor": [
+   3,
+   23
   ]
  },
  "ruin": {

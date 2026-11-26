@@ -65,6 +65,7 @@ LOOSE_CHICKENS = ((15, 21), (12, 13), (29, 13))                                 
 SHARE_PRICE_BONUS = 0.10          # Pak Darto's "friend price" if you shared the well in the drought
 PARTICLE_COLORS = {"till": (0.50, 0.34, 0.20), "water": (0.52, 0.78, 0.96),
                    "plant": (0.50, 0.80, 0.40), "harvest": (1.0, 0.90, 0.40)}
+FISH = ("fish_nila", "fish_mas", "fish_lele")
 
 
 class PlayScene(Scene):
@@ -127,7 +128,10 @@ class PlayScene(Scene):
                 seed_tool(cid), f"icon_{cdef.seed}", f"Benih {cdef.name}",
                 f"Tanam di tanah yang sudah dicangkul.\nSiap panen setelah {days} malam disiram.{extra}\nEnergi -{ENERGY_COST['seed']}",
                 cdef.seed))
+        self.hotbar.append(HotbarEntry(("rod", None), "icon_rod", "Pancing",
+                                       f"Lempar ke air, tunggu ikan menggigit, lalu tekan Spasi / klik.\nEnergi -{ENERGY_COST['rod']}"))
         self.slot = 0
+        self.fishing = None            # tile, elapsed time, bite time
 
         self.camera = Camera()
         self.camera.bounds = None                 # the world has no edge
@@ -212,7 +216,8 @@ class PlayScene(Scene):
             self.toasts.add("Kabut tebal menghalangi jalan. Selesaikan misi di papan desa.")
 
     def _handlers(self):
-        return {"give_item": self._on_give_item, "sell_all": self._on_sell_all, "sleep": self._on_sleep,
+        return {"give_item": self._on_give_item, "sell_all": self._on_sell_all,
+                "sell_fish": self._on_sell_fish, "sleep": self._on_sleep,
                 "pay_debt": self._on_pay_debt, "open_quests": self._on_open_quests, "memory": self._on_memory,
                 "take_produce": self._on_take_produce}
 
@@ -419,8 +424,16 @@ class PlayScene(Scene):
             self.toasts.add(f"Harga sahabat: +{bonus} keping")
         self.game.state.set("last_sale", total)
         if total:
-            self._quest("earn", total)
+            self._quest("earn", total, kind="produce")
         self.toasts.add(f"Terjual! +{total} keping" if total else "Belum ada hasil panen untuk dijual",
+                        "icon_coin" if total else None)
+
+    def _on_sell_fish(self):
+        total = self.inv.sell_all_fish()
+        self.game.state.set("last_fish_sale", total)
+        if total:
+            self._quest("earn", total, kind="fish")
+        self.toasts.add(f"Ikan terjual! +{total} keping" if total else "Belum ada ikan untuk dijual",
                         "icon_coin" if total else None)
 
     def _on_open_quests(self):
@@ -499,7 +512,7 @@ class PlayScene(Scene):
             t, s, age = self.banner
             self.banner = (t, s, age + dt) if age < 4.0 else None
 
-        self.player.update(dt, inp, self.map)
+        self.player.update(dt, inp, self.map, frozen=bool(self.fishing))
         self.player.lift = self.map.lift_at(self.player.gx, self.player.gy)
         self._update_world(dt)
         here = self.map.chunk_at(round(self.player.gx), round(self.player.gy))
@@ -535,7 +548,9 @@ class PlayScene(Scene):
         if fid != self._prompt_id:
             self._prompt_id, self._prompt_t = fid, 0.0
         self._prompt_t += dt
-        if self.focus and inp.pressed("interact"):
+        if self.fishing:
+            self._update_fishing(dt, inp, over_hud)
+        elif self.focus and inp.pressed("interact"):
             self._interact(self.focus)
         elif not self.player.acting:
             if inp.clicked and not over_hud and self._mouse_active() and self.cursor:
@@ -576,7 +591,7 @@ class PlayScene(Scene):
             self.cursor = None
             return
         tool = self.hotbar[self.slot].tool
-        color = preview(self.farm, self.inv, tool, *tile)
+        color = ("ok" if self._fishable(*tile) else "bad") if tool[0] == "rod" else preview(self.farm, self.inv, tool, *tile)
         if math.hypot(tile[0] - self.player.gx, tile[1] - self.player.gy) > TOOL_REACH and color != "info":
             color = "bad"
         self.cursor = (tile[0], tile[1], color)
@@ -605,6 +620,33 @@ class PlayScene(Scene):
             extra += 1                           # the well is shared: your own ration is smaller
         return ENERGY_COST.get(tool[0], 0) + extra
 
+    def _fishable(self, x, y):
+        ch = self.map.chunk_at(x, y)
+        return (self.map.kind_at(x, y) == "water" and
+                not (self.world.dry and ch and ch.biome in ("falls", "pond")))
+
+    def _update_fishing(self, dt, inp, over_hud):
+        cast = self.fishing
+        cast[1] += dt
+        if self.hotbar[self.slot].tool[0] != "rod":
+            self.fishing = None
+            return
+        if cast[1] - dt < cast[2] <= cast[1]:
+            self.toasts.add("Ikan menggigit! Tekan Spasi atau klik sekarang!", "icon_rod")
+        if inp.pressed("use") or (inp.clicked and not over_hud):
+            if cast[2] <= cast[1] <= cast[2] + 2.5:
+                fish = self._rng.choice(FISH)
+                self.inv.add(fish)
+                self.toasts.add(f"Dapat {self.items.name(fish)}!", f"icon_{fish}")
+                wx, wy = grid_to_world(*cast[0], TILE_WIDTH, TILE_HEIGHT)
+                self.particles.burst(wx, wy - self.map.lift_at(*cast[0]), (0.70, 0.88, 1.0), n=12, speed=24, life=0.6)
+            else:
+                self.toasts.add("Ikan lepas. Coba lagi.")
+            self.fishing = None
+        elif cast[1] > cast[2] + 2.5:
+            self.fishing = None
+            self.toasts.add("Ikan lepas. Coba lagi.")
+
     def _use_tool_at(self, tile):
         x, y = tile
         if not self.map.in_bounds(x, y):
@@ -616,6 +658,21 @@ class PlayScene(Scene):
             self._begin_harvest(x, y)
             return
         entry = self.hotbar[self.slot]
+        if entry.tool[0] == "rod":
+            if not self._fishable(x, y):
+                self.toasts.add("Lempar pancing ke air.")
+                return
+            if self.energy < ENERGY_COST["rod"]:
+                self.hud.exhausted()
+                self.toasts.add("Terlalu lelah. Tidurlah dulu.", "icon_energy")
+                return
+            wx, wy = grid_to_world(x, y, TILE_WIDTH, TILE_HEIGHT)
+            self.player.face_toward(wx, wy)
+            self.player.moving = False
+            self.energy -= ENERGY_COST["rod"]
+            self.fishing = [(x, y), 0.0, self._rng.uniform(1.5, 3.0)]
+            self.toasts.add("Menunggu ikan... Tekan Spasi / klik saat menggigit.", "icon_rod")
+            return
         cost = self._tool_cost(entry.tool, x, y)
         if cost and preview(self.farm, self.inv, entry.tool, x, y) == "ok" and self.energy < cost:
             self.hud.exhausted()
@@ -768,6 +825,7 @@ class PlayScene(Scene):
     # -- sleeping / day cycle ----------------------------------------------------------------------
     def _begin_sleep(self, forced):
         if not self.sleep:
+            self.fishing = None
             self.sleep = {"phase": "out", "t": 0.0, "forced": forced, "report": ""}
 
     def _update_sleep(self, dt):
@@ -832,6 +890,8 @@ class PlayScene(Scene):
         gfx.lights = self._lights()
         self.world.draw(gfx, self.camera, self.time, entities, self.atmo.tint(g.clock.tint()), self.cursor,
                         self.particles, self.atmo, player=self.player)
+        if self.fishing:
+            self._draw_fishing(gfx)
         gfx.lights = []
 
         gfx.view_ui()
@@ -848,6 +908,10 @@ class PlayScene(Scene):
                       selected=self.slot, counts=counts, mouse=mouse, hint_alpha=hint * (1.0 if active else 0.0))
         if active:
             draw_tracker(gfx, font, g.atlas, self, g.clock.minutes)
+            if self.fishing:
+                waiting = self.fishing[1] < self.fishing[2]
+                theme.text_centered(font, batch, "Menunggu ikan..." if waiting else "Ikan menggigit! Spasi / klik!",
+                                    ui_w / 2, ui_h / 2 + 65, theme.UI, theme.CREAM if waiting else theme.GOLD)
             self._draw_marker(gfx)
         if active and self.focus:
             self._draw_prompt(gfx, self.focus)
@@ -859,6 +923,22 @@ class PlayScene(Scene):
             self.hud.tooltip(gfx, font, self.hotbar, counts, mouse, self.energy, ENERGY_MAX)
         if self.sleep:
             self._draw_sleep(batch, font, ui_w, ui_h)
+
+    def _draw_fishing(self, gfx):
+        batch, atlas = gfx.batch, self.game.atlas
+        wx, wy = self.player.world_position
+        wy -= self.player.lift
+        bx, by = grid_to_world(*self.fishing[0], TILE_WIDTH, TILE_HEIGHT)
+        by -= self.map.lift_at(*self.fishing[0])
+        left = bx < wx
+        hand_x, hand_y = wx + (-5 if left else 5), wy - 12
+        tip_x, tip_y = hand_x + (-18 if left else 18), hand_y - 22
+        bob_y = by - 3 + math.sin(self.time * 5) * (2 if self.fishing[1] >= self.fishing[2] else 1)
+        top, bottom = ((tip_x, tip_y), (bx, bob_y)) if tip_y < bob_y else ((bx, bob_y), (tip_x, tip_y))
+        batch.quad(atlas.white, bottom[0], top[1], 1, max(1, bottom[1] - top[1]), (0.94, 0.93, 0.83, 0.75),
+                   shear=top[0] - bottom[0])
+        batch.sprite(atlas["rod_cast"], round(hand_x), round(hand_y), flip_x=left)
+        batch.sprite(atlas["bobber"], round(bx), round(bob_y))
 
     def _world_to_ui(self, gfx, wx, wy):
         dx, dy = self.camera.world_to_view(wx, wy)

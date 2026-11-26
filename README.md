@@ -22,8 +22,8 @@ python -m pytest -q       # tes
 | Tombol | Fungsi |
 |---|---|
 | `WASD` / panah, `Shift` | Jalan, lari. Tangga batu dinaiki secara diagonal (misal `W`+`D`). |
-| Klik / `Spasi` | Pakai alat pada petak (cangkul, siram, tanam, panen) |
-| `1`-`5`, roda mouse | Ganti alat |
+| Klik / `Spasi` | Pakai alat pada petak (cangkul, siram, tanam, panen, pancing) |
+| `1`-`6`, roda mouse | Ganti alat |
 | `E` | Bicara, periksa, duduk di bangku atau dekat api unggun, elus kucing dan anjing, tangkap ayam lepas |
 | `G` (atau `Tab` / `I`) | Tas |
 | `Q` | Misi & Utang |
@@ -32,6 +32,8 @@ python -m pytest -q       # tes
 | `Esc` | Jeda (Lanjutkan, volume musik, mode minigame, Simpan & ke judul) |
 | `A` / `D` saat Musik dipilih di menu jeda | Atur volume musik 0-100%; klik / Enter menambah 10% |
 | `Ctrl` | Percepat dialog; tahan saat panen untuk tetap main minigame |
+
+Untuk memancing, pilih pancing (`6`), klik air dalam jangkauan atau arahkan badan ke air dan tekan `Spasi`. Tunggu tanda ikan menggigit, lalu tekan `Spasi` atau klik lagi dalam 2,5 detik. Ikan nila, mas, dan lele masuk ke tas dan bisa dijual ke Bu Naya di tepi sungai dekat jembatan.
 
 ---
 

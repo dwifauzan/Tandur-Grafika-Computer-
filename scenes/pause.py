@@ -159,5 +159,5 @@ class InventoryScene(_Overlay):
         self.close_btn.place(w / 2, py + ph - 100)
         self.close_btn.draw(g, batch, font)
         if hovered:
-            price = f"Jual: {hovered.sell} keping" if hovered.kind == "produce" else f"Beli: {hovered.buy} keping"
+            price = f"Jual: {hovered.sell} keping" if hovered.kind in ("produce", "fish") else f"Beli: {hovered.buy} keping"
             draw_tooltip(batch, font, mx, my, w, h, hovered.name, f"{hovered.desc}\n\n{price}")

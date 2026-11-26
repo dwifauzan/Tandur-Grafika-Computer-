@@ -1,0 +1,33 @@
+# Bu Naya buys only fish at the river crossing.
+label start
+show naya at=center expr=neutral
+if naya_met goto shop
+set naya_met = true
+naya: Aku Naya. Bawa ikan tangkapanmu kemari, kubayar langsung.
+naya(happy): Nila, mas, atau lele, semuanya bisa kujual lagi ke warga desa.
+
+label shop
+menu
+* Jual semua ikan -> sell
+* Bagaimana cara memancing? -> tip
+* Sampai nanti -> bye
+
+label sell
+emit sell_fish
+if last_fish_sale > 0 goto sold
+naya(neutral): Tasmu belum berisi ikan. Coba lempar pancing ke air sungai.
+goto shop
+
+label sold
+naya(happy): Tangkapan bagus! Ini {last_fish_sale} keping untukmu.
+goto shop
+
+label tip
+naya(neutral): Pilih pancing di slot 6, lempar ke air, lalu tunggu ikan menggigit.
+naya(happy): Saat pelampung bergerak, tekan Spasi atau klik sebelum ikannya lepas.
+goto shop
+
+label bye
+naya(happy): Semoga dapat tangkapan besar!
+hide naya
+end

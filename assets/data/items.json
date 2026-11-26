@@ -29,6 +29,24 @@
   "sell": 32,
   "desc": "Hasil panenmu. Jual ke Pak Darto di alun-alun."
  },
+ "fish_nila": {
+  "name": "Ikan Nila",
+  "kind": "fish",
+  "sell": 18,
+  "desc": "Ikan sungai berwarna biru kehijauan. Jual ke Bu Naya."
+ },
+ "fish_mas": {
+  "name": "Ikan Mas",
+  "kind": "fish",
+  "sell": 26,
+  "desc": "Ikan bulat berwarna emas. Jual ke Bu Naya."
+ },
+ "fish_lele": {
+  "name": "Ikan Lele",
+  "kind": "fish",
+  "sell": 34,
+  "desc": "Ikan berkumis dari dasar sungai. Jual ke Bu Naya."
+ },
  "tomato": {
   "name": "Tomat",
   "kind": "produce",

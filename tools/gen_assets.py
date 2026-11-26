@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
-from art import backgrounds, characters, crops, objects, terrain, tiles, ui, village  # noqa: E402
+from art import backgrounds, characters, crops, fishing, objects, terrain, tiles, ui, village  # noqa: E402
 from art.common import SpriteSink  # noqa: E402
 
 
@@ -42,7 +42,7 @@ def main() -> None:
 
     out_dir = ROOT / "assets" / "sprites"
     sink = SpriteSink(out_dir)  # overwrites same-named files; never deletes anything
-    for module in (tiles, objects, crops, characters, backgrounds, ui, terrain, village):
+    for module in (tiles, objects, crops, fishing, characters, backgrounds, ui, terrain, village):
         module.generate(sink)
     sink.write_meta()
     print(f"PyCairo: wrote {len(sink.meta)} sprites to {out_dir}")

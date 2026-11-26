@@ -3,7 +3,7 @@
 Objective types (all counters except paid_total):
     action     kind = till | water | plant            (PlayScene reports each farm action)
     harvest    crop (optional), min_stars (optional)  (counts crops harvested)
-    earn       gold earned by selling produce
+    earn       gold earned by selling produce or fish
     discover   biome (optional)                       (new regions rising from the fog)
     memory     one of Sekar's memories found          (old objects in act 2+)
     sit        sat down on a viewpoint bench

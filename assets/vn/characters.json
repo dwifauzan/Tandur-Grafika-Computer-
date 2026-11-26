@@ -87,6 +87,17 @@
    "surprised"
   ]
  },
+ "naya": {
+  "name": "Bu Naya",
+  "color": "#6fc0b8",
+  "portrait": "portrait_naya",
+  "expressions": [
+   "neutral",
+   "happy",
+   "worried",
+   "surprised"
+  ]
+ },
  "sekar": {
   "name": "Sekar",
   "color": "#b99ae0",
