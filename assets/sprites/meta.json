@@ -1307,6 +1307,12 @@
    31
   ]
  },
+ "player_sit": {
+  "anchor": [
+   9,
+   31
+  ]
+ },
  "player_up_idle_0": {
   "anchor": [
    8,

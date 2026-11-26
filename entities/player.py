@@ -14,6 +14,10 @@ class Player(Character):
         super().__init__("player", gx, gy)
         self.action_t = 0.0
         self.action_icon = None
+        self.sitting = False
+
+    def frame_name(self) -> str:
+        return "player_sit" if self.sitting else super().frame_name()
 
     @property
     def acting(self) -> bool:

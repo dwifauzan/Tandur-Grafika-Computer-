@@ -740,7 +740,7 @@ class PlayScene(Scene):
             from scenes.sit import SitScene
             if self.map.height_at(round(it.gx), round(it.gy)):       # only a hilltop bench counts as "the view"
                 self._quest("sit")
-            self.game.scenes.push(SitScene(self))
+            self.game.scenes.push(SitScene(self, it))
             return
         if it.script == "@pet":
             it.owner.pet()

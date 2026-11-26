@@ -16,9 +16,10 @@ BAR = 78                    # letterbox height (virtual UI px)
 class SitScene(Scene):
     transparent = True
 
-    def __init__(self, play):
+    def __init__(self, play, target):
         super().__init__()
         self.play = play
+        self.target = target
         self.t = 0.0
         self.closing = False
         self.ct = 0.0
@@ -26,14 +27,24 @@ class SitScene(Scene):
     def on_enter(self):
         p = self.play
         p.cinematic = True
+        self.old_pose = (p.player.gx, p.player.gy, p.player.lift, p.player.facing)
+        if self.target.id.startswith("bench"):
+            p.player.gx, p.player.gy = self.target.gx, self.target.gy
+            p.player.lift = p.map.lift_at(self.target.gx, self.target.gy)
+            p.player.facing = "down"
         p.player.moving = False
-        p.player.facing = "down"
+        p.player.action_t = 0.0
+        p.player.action_icon = None
+        p.player.sitting = True
         rng = random.Random(int(self.game.clock.day * 977 + self.game.clock.minutes))
         self.thought = p.story.thought(self.game.clock.minutes, rng)
         self.lines = self.game.font.wrap(self.thought, theme.UI, 860)
 
     def on_exit(self):
         self.play.cinematic = False
+        player = self.play.player
+        player.gx, player.gy, player.lift, player.facing = self.old_pose
+        player.sitting = False
 
     def update(self, dt):
         g, inp, p = self.game, self.game.input, self.play

@@ -280,6 +280,27 @@ def walkers(sink: SpriteSink) -> None:
                 sink.save(f"{cid}_{direction}_walk_{f}", c, anchor)
 
 
+def sitter(sink: SpriteSink) -> None:
+    p = PALETTES["player"]
+    standing, anchor = draw_walker(p, "down", "idle", 0)
+    c = Canvas(28, 36)
+    c.ctx.save()
+    c.ctx.rectangle(0, 0, 28, 23)       # keep the familiar hat, face, and upper body
+    c.ctx.clip()
+    c.ctx.set_source_surface(standing.surface, 0, 0)
+    c.ctx.paint()
+    c.ctx.restore()
+    trousers = p["overalls"] or p["pants"]
+    c.rect(7, 23, 12, 26, trousers)       # thighs extend across the seat
+    c.rect(15, 23, 20, 26, shade(trousers, 0.85))
+    c.rect(8, 27, 11, 29, shade(trousers, 0.75))
+    c.rect(16, 27, 19, 29, shade(trousers, 0.7))
+    c.rect(7, 30, 12, 31, p["boots"])
+    c.rect(16, 30, 21, 31, p["boots"])
+    outline(c, SKIN_OUTLINE)
+    sink.save("player_sit", c, anchor)
+
+
 # ---------------------------------------------------------------- VN portraits (48x64)
 def draw_portrait(p, expr):
     c = Canvas(48, 64)
@@ -410,4 +431,5 @@ def portraits(sink: SpriteSink) -> None:
 
 def generate(sink: SpriteSink) -> None:
     walkers(sink)
+    sitter(sink)
     portraits(sink)
