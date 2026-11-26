@@ -98,6 +98,7 @@ class PlayScene(Scene):
         self._want_quests = False
         self._visit = None                # season report waiting to be told by Pak Rentenir
         g.state.vars.setdefault("mini_mode", "skip")      # 'skip': mastered crops harvest instantly; 'always': always play
+        g.state.vars.setdefault("music_volume", 0.6)
 
         self.player = Player(*self.map.spawn)
         self.npcs, self.interactables, self.critters = [], [], []
@@ -153,6 +154,7 @@ class PlayScene(Scene):
         for name, handler in self._handlers().items():
             g.events.on(name, handler)
         self._start_day(first=True)
+        g.music.play(g.state.get("music_volume"))
         beat = self.storyline.current
         if beat and beat.get("spawn") == "chickens":              # a save made in the middle of the chase
             self._spawn_loose(3 - int(g.state.get("chickens_caught", 0)))
@@ -385,6 +387,7 @@ class PlayScene(Scene):
         return lights
 
     def on_exit(self):
+        self.game.music.stop()
         for name, handler in self._handlers().items():
             self.game.events.off(name, handler)
 
@@ -828,7 +831,7 @@ class PlayScene(Scene):
         entities = [self.player, *self.npcs, *self.critters]
         gfx.lights = self._lights()
         self.world.draw(gfx, self.camera, self.time, entities, self.atmo.tint(g.clock.tint()), self.cursor,
-                        self.particles, self.atmo)
+                        self.particles, self.atmo, player=self.player)
         gfx.lights = []
 
         gfx.view_ui()

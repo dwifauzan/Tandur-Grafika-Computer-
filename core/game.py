@@ -10,6 +10,7 @@ from config import (
     ASSETS, DAY_REAL_SECONDS, FIXED_DT, FPS_TITLE, WINDOW_HEIGHT, WINDOW_TITLE, WINDOW_WIDTH,
 )
 from core.events import EventBus
+from core.audio import Music
 from core.scene import SceneStack
 from core.state import GameState
 from engine.atlas import AtlasBuilder
@@ -55,6 +56,7 @@ class Game:
         glfw.set_input_mode(self.window, glfw.CURSOR, glfw.CURSOR_HIDDEN)   # we draw our own hand cursor
         self.state = GameState()
         self.saves = SaveManager()
+        self.music = Music(ASSETS / "audio" / "valley.wav")
         self.pending_load = None          # save data waiting for the next PlayScene to apply
         self.events = EventBus()
         self.clock = GameClock(DAY_REAL_SECONDS)
@@ -80,7 +82,7 @@ class Game:
 
     def new_game(self):
         """Fresh progress with a new random world seed."""
-        self.state = GameState()
+        self.state = GameState({"music_volume": self.state.get("music_volume", 0.6)})
         self.state.set("world_seed", random.randrange(1, 1 << 30))
         self.clock = GameClock(DAY_REAL_SECONDS)
         self.pending_load = None
@@ -148,6 +150,7 @@ class Game:
         img.convert("RGB").save(path)
 
     def shutdown(self):
+        self.music.shutdown()
         self.gfx.destroy()
         self.atlas.destroy()
         glfw.destroy_window(self.window)

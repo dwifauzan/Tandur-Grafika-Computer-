@@ -29,7 +29,8 @@ python -m pytest -q       # tes
 | `Q` | Misi & Utang |
 | `C` | Catatan Tani |
 | `F5` | Simpan |
-| `Esc` | Jeda (Lanjutkan, mode minigame, Simpan & ke judul) |
+| `Esc` | Jeda (Lanjutkan, volume musik, mode minigame, Simpan & ke judul) |
+| `A` / `D` saat Musik dipilih di menu jeda | Atur volume musik 0-100%; klik / Enter menambah 10% |
 | `Ctrl` | Percepat dialog; tahan saat panen untuk tetap main minigame |
 
 ---
@@ -271,13 +272,15 @@ tepi layar beserta jaraknya bila sasaran di luar layar. Di luar itu pemain tetap
   menentukan harga. Blok 2x2 dipanen sekaligus dengan bonus; tiga kali bintang 3 berturut-turut membuat panen otomatis.
 - **Save** (`core/save.py`): satu slot JSON di `%APPDATA%/TANDUR/slot1.json`, ditulis atomik dengan cadangan `.bak`.
   Autosave saat tidur dan keluar, manual dengan `F5`. `TANDUR_SAVE_DIR` memindahkan lokasinya.
+- **Musik** (`core/audio.py`): instrumental orisinal 40 detik diputar berulang selama bermain. Volume di menu jeda
+  tersimpan bersama progres permainan. `python tools/gen_music.py` membuat ulang `assets/audio/valley.wav`.
 
 ## Struktur
 
 ```text
 main.py            entry point
 config.py          konstanta (ukuran tile, kecepatan, energi, durasi hari)
-core/              Game (loop), SceneStack, GameState, EventBus, clock, debt, quests, story (babak),
+core/              Game (loop), SceneStack, GameState, EventBus, audio, clock, debt, quests, story (babak),
                    storyline (kisah utama), save
 engine/            renderer, shader, batch (VAO/VBO), atlas, font, kamera, input, partikel, iso
 world/             chunks (dunia + ketinggian), world_renderer, atmosphere (cuaca, awan, lampu), farm, tilemap,
@@ -287,8 +290,8 @@ minigames/         logika minigame (murni, teruji)
 vn/                visual novel: parser, runtime, scene
 scenes/            title, play, pause, quests, journal, minigame, sit
 ui/                theme, hud, toast, tracker, widgets, anim
-assets/            sprites (hasil generate), maps, data (crops, items, quests, facts), vn (script + karakter)
-tools/             gen_assets.py, gen_map.py, snap.py, art/ (generator pixel art)
+assets/            sprites (hasil generate), audio (musik), maps, data (crops, items, quests, facts), vn (script + karakter)
+tools/             gen_assets.py, gen_map.py, gen_music.py, snap.py, art/ (generator pixel art)
 tests/             pytest
 ```
 

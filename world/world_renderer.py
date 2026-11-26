@@ -26,6 +26,12 @@ def _hash(x, y):
     return (x * 73856093) ^ (y * 19349663)
 
 
+def _occludes_player(depth, player_depth, region, wx, wy, px, py, shear):
+    return (depth > player_depth
+            and wx - region.ax + min(0, shear) <= px <= wx + region.w - region.ax + max(0, shear)
+            and wy - region.ay <= py <= wy + region.h - region.ay)
+
+
 GROUND_KIND = {"g": "grass", "d": "path", "s": "sand", "w": "water", "f": "farmland", "b": "planks",
                "c": "stone", "p": "paddy"}
 
@@ -193,7 +199,7 @@ class WorldRenderer:
                 batch.sprite(atlas[name], wx, wy + (1 - ease_out_cubic(p)) * RISE_PIXELS, color=(1, 1, 1, clamp01(p * 2.2)))
 
     # -- per frame ----------------------------------------------------------------------------
-    def draw(self, gfx, camera, t, entities, tint=(1, 1, 1, 1), cursor=None, particles=None, atmosphere=None):
+    def draw(self, gfx, camera, t, entities, tint=(1, 1, 1, 1), cursor=None, particles=None, atmosphere=None, player=None):
         """entities: objects with .depth and .draw(batch, atlas).
         cursor: (x, y, 'ok'|'bad'|'info') tile highlight, or None."""
         cx, cy = gfx.view_world(camera, tint)
@@ -201,6 +207,9 @@ class WorldRenderer:
         left, right = cx - vw / 2, cx + vw / 2
         top, bottom = cy - vh / 2, cy + vh / 2
         batch, atlas, world = gfx.batch, self.atlas, self.world
+        if player:
+            player_x, player_y = player.world_position
+            player_y -= player.lift + atlas[player.frame_name()].ay / 2
 
         chunks = []
         for ch in world.chunks.values():
@@ -255,7 +264,10 @@ class WorldRenderer:
                         if d.category == "water":                       # lily pads and boats bob on the surface
                             wy += round(math.sin(t * 1.6 + o.x * 1.3 + o.y) * 0.8)
                         shear = self._sway(d.sway, o.x, o.y, t) if d.sway else 0.0
-                        items.append((o.depth, 1, "s", name, wx, wy, 1.0, shear))
+                        alpha = (0.35 if player and d.blocking and
+                                 _occludes_player(o.depth, player.depth, atlas[name], wx, wy, player_x, player_y, shear)
+                                 else 1.0)
+                        items.append((o.depth, 1, "s", name, wx, wy, alpha, shear))
                     continue
                 ox_, oy_ = o.center
                 lx, ly = int(round(ox_)) - ch.cx * CHUNK, int(round(oy_)) - ch.cy * CHUNK

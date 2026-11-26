@@ -1,8 +1,10 @@
 from collections import Counter
+from types import SimpleNamespace
 
 from config import ASSETS, OBJECT_LIMITS, START_MAP
 from world.chunks import (CHUNK, CHUNK_CAPS, REVEAL_SECONDS, ChunkWorld, biome_for, generate_chunk, ring_of)
 from world.tilemap import TileMap, load_object_defs
+from world.world_renderer import _occludes_player
 
 DEFS = load_object_defs(ASSETS / "data" / "objects.json")
 
@@ -81,3 +83,12 @@ def test_world_save_roundtrip():
 def test_biome_choice_is_stable():
     assert biome_for(5, 4, 4) == biome_for(5, 4, 4)
     assert biome_for(5, 1, 1) == "home"
+
+
+def test_object_fades_only_when_in_front_of_player_and_covering_them():
+    house = SimpleNamespace(w=86, h=87, ax=43, ay=64)
+    assert _occludes_player(16, 15, house, 100, 100, 100, 85, 0)
+    assert not _occludes_player(15, 16, house, 100, 100, 100, 85, 0)
+    assert not _occludes_player(16, 15, house, 100, 100, 150, 85, 0)
+    assert not _occludes_player(16, 15, house, 100, 100, 100, 130, 0)
+    assert _occludes_player(16, 15, house, 100, 100, 146, 85, 5)

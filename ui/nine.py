@@ -5,6 +5,7 @@ Sprites are authored at 1 art px; the UI draws them at SCALE UI px per art px.
 from __future__ import annotations
 
 from dataclasses import replace
+from functools import lru_cache
 
 SCALE = 3
 
@@ -13,6 +14,7 @@ BORDERS = {"ui_wood": 6, "ui_paper": 6, "ui_slot": 3, "ui_slot_sel": 3, "ui_btn"
            "ui_btn_down": 6, "ui_barframe": 4, "ui_keycap": 4}
 
 
+@lru_cache(maxsize=256)
 def _sub(region, sx, sy, sw, sh):
     """Sub-rectangle of a region, in art pixels relative to the region's top-left."""
     du, dv = (region.u1 - region.u0) / region.w, (region.v1 - region.v0) / region.h

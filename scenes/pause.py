@@ -23,14 +23,25 @@ class _Overlay(Scene):
 
 
 class PauseScene(_Overlay):
-    PH = 350
+    PH = 420
+
+    def _volume_label(self):
+        return f"Musik: {round(self.game.state.get('music_volume', 0.6) * 100)}%  A/D"
+
+    def _change_volume(self, step):
+        g = self.game
+        volume = max(0, min(10, round(g.state.get("music_volume", 0.6) * 10) + step)) / 10
+        g.state.set("music_volume", volume)
+        g.music.set_volume(volume)
+        self.menu.labels[1] = self._volume_label()
 
     def _mode_label(self):
         return "Minigame: selalu main" if self.game.state.get("mini_mode", "skip") == "always" else "Minigame: lewati jika ahli"
 
     def on_enter(self):
         self._open()
-        self.menu = ButtonStack(["Lanjutkan", self._mode_label(), "Simpan & ke judul"], width=400, height=54, gap=10)
+        self.menu = ButtonStack(["Lanjutkan", self._volume_label(), self._mode_label(), "Simpan & ke judul"],
+                                width=400, height=54, gap=10)
         self.menu.intro(0.05)
 
     def update(self, dt):
@@ -46,13 +57,19 @@ class PauseScene(_Overlay):
             self.closing, self.t = True, 0.0
             return
         choice = self.menu.update(g, dt)
+        if self.menu.sel == 1:
+            step = int(g.input.pressed("right")) - int(g.input.pressed("left"))
+            if step:
+                self._change_volume(step)
         if choice == 0:
             self.closing, self.t = True, 0.0
         elif choice == 1:
+            self._change_volume(1)
+        elif choice == 2:
             mode = "always" if g.state.get("mini_mode", "skip") == "skip" else "skip"
             g.state.set("mini_mode", mode)
-            self.menu.labels[1] = self._mode_label()
-        elif choice == 2:
+            self.menu.labels[2] = self._mode_label()
+        elif choice == 3:
             self.play.save_game(auto=True)
             from scenes.title import TitleScene
             g.scenes.replace(TitleScene())
@@ -71,7 +88,8 @@ class PauseScene(_Overlay):
         theme.text_centered(font, batch, "Jeda", w / 2, py + 34, theme.BODY, theme.CREAM)
         batch.rect(w / 2 - 70, py + 80, 140, 3, (*theme.GOLD, 1))
         self.menu.draw(g, batch, font, a)
-        theme.text_centered(font, batch, "G Tas   Q Misi   C Catatan   F5 Simpan", w / 2, py + ph - 50, theme.SMALL + 4, theme.CREAM)
+        theme.text_centered(font, batch, "Pilih Musik, A/D atur volume", w / 2, py + ph - 57, theme.SMALL, theme.CREAM)
+        theme.text_centered(font, batch, "G Tas   Q Misi   C Catatan   F5 Simpan", w / 2, py + ph - 32, theme.SMALL, theme.CREAM)
 
 
 class InventoryScene(_Overlay):
