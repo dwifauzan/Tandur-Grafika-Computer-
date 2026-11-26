@@ -267,24 +267,25 @@ class WorldRenderer:
                         alpha = (0.35 if player and d.blocking and
                                  _occludes_player(o.depth, player.depth, atlas[name], wx, wy, player_x, player_y, shear)
                                  else 1.0)
-                        items.append((o.depth, 1, "s", name, wx, wy, alpha, shear))
+                        items.append((o.depth, 1, "s", name, wx, wy, alpha, shear, 1.0))
                     continue
                 ox_, oy_ = o.center
                 lx, ly = int(round(ox_)) - ch.cx * CHUNK, int(round(oy_)) - ch.cy * CHUNK
                 delay = (2 * CHUNK - 2 - (lx + ly)) / (2 * CHUNK - 2) * TILE_SPAN + OBJECT_LAG
                 p = clamp01((ch.t - delay) / OBJECT_TIME)
                 if p > 0:
-                    items.append((o.depth, 1, "s", name, wx, wy + (1 - ease_out_back(p)) * OBJECT_RISE, clamp01(p * 2.0), 0.0))
+                    items.append((o.depth, 1, "s", name, wx, wy + (1 - ease_out_back(p)) * OBJECT_RISE, clamp01(p * 2.0), 0.0, 1.0))
 
         if self.farm:
             for (x, y), plot in self.farm.plots.items():
                 wx, wy = grid_to_world(x, y, TILE_WIDTH, TILE_HEIGHT)
-                if not (left - 16 < wx < right + 16 and top - 16 < wy < bottom + 16):
+                if not (left - 32 < wx < right + 32 and top - 36 < wy < bottom + 32):
                     continue
                 batch.sprite(atlas["tile_tilled_wet" if plot.watered else "tile_tilled"], wx, wy)
                 if plot.crop:
                     items.append((x + y, 1, "s", f"crop_{plot.crop}_{plot.stage}", wx, wy, 1.0,
-                                  self._sway(0.7, x, y, t) if plot.stage else 0.0))
+                                  self._sway(0.7, x, y, t) if plot.stage else 0.0,
+                                  2.0 if plot.giant and plot.stage >= 2 else 1.0))
 
         for e in entities:
             depth = e.depth
@@ -306,7 +307,7 @@ class WorldRenderer:
             if kind == "e":
                 it[3].draw(batch, atlas)
             elif kind == "s":
-                batch.sprite(atlas[it[3]], it[4], it[5], color=(1, 1, 1, it[6]), shear=it[7])
+                batch.sprite(atlas[it[3]], it[4], it[5], color=(1, 1, 1, it[6]), shear=it[7], scale=it[8])
             else:
                 self._draw_block(batch, it[3], fall_frame, it[4], it[5])
                 if cursor_block and it[0] == cursor_block[0] and (it[3][0], it[3][1]) == (cursor[0], cursor[1]):

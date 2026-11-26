@@ -272,6 +272,8 @@ tepi layar beserta jaraknya bila sasaran di luar layar. Di luar itu pemain tetap
   tertentu. Setiap misi selesai membuka satu pelajaran bertani atau keuangan.
 - **Minigame panen**: lobak (tarik dan jaga tegangan), wortel (ritme), tomat (petik yang merah). Hasil 1-3 bintang
   menentukan harga. Blok 2x2 dipanen sekaligus dengan bonus; tiga kali bintang 3 berturut-turut membuat panen otomatis.
+- **Panen raksasa**: setiap benih punya peluang 10% tumbuh dua kali lebih besar. Hasilnya dijual dengan harga 2×
+  pada kualitas bintang yang sama. Energi maksimum 200, pulih saat tidur.
 - **Save** (`core/save.py`): satu slot JSON di `%APPDATA%/TANDUR/slot1.json`, ditulis atomik dengan cadangan `.bak`.
   Autosave saat tidur dan keluar, manual dengan `F5`. `TANDUR_SAVE_DIR` memindahkan lokasinya.
 - **Musik** (`core/audio.py`): instrumental orisinal 40 detik diputar berulang selama bermain. Volume di menu jeda

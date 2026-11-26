@@ -82,6 +82,9 @@ class PlayScene(Scene):
         self.world = WorldRenderer(g.gfx, g.atlas, self.map, self.farm)
         g.state.vars.setdefault("gold", 150)
         g.state.vars.setdefault("energy", ENERGY_MAX)
+        if not g.state.get("energy_capacity_v2"):
+            g.state.set("energy", min(ENERGY_MAX, int(g.state.get("energy")) * 2))
+            g.state.set("energy_capacity_v2", True)
         self.inv = Inventory(g.state, self.items)
         self.journal = Journal(ASSETS / "data" / "facts.json", g.state)
         self.debt = Debt(g.state)
@@ -710,15 +713,17 @@ class PlayScene(Scene):
         g = self.game
         cdef = self.crops[crop]
         got = 0
+        giant_got = False
         for tx, ty in tiles:
             r = self.farm.harvest(tx, ty)
             if not r.ok:
                 continue
-            self.inv.add(r.item, 1, res.stars)
+            self.inv.add(r.item, 1, res.stars, giant=r.giant)
             got += 1
+            giant_got |= r.giant
             wx, wy = grid_to_world(tx, ty, TILE_WIDTH, TILE_HEIGHT)
             self.particles.burst(wx, wy, PARTICLE_COLORS["harvest"], n=14, up=18, life=0.55)
-            self.floaters.append([wx, wy - 18, "+1", f"icon_{r.item}", 0.0, theme.GOLD])
+            self.floaters.append([wx, wy - 18, "2x" if r.giant else "+1", f"icon_{r.item}", 0.0, theme.GOLD])
         if not got:
             return
         self._quest("harvest", got, crop=crop, stars=res.stars)
@@ -728,6 +733,8 @@ class PlayScene(Scene):
         name = self.items.name(cdef.produce)
         label = f"+{got}  {name}  ({res.stars} bintang)"
         self.toasts.add(label, f"icon_{cdef.produce}")
+        if giant_got:
+            self.toasts.add("Panen raksasa! Harga jual 2x.", f"icon_{cdef.produce}")
         if res.bonus:
             self.toasts.add("Bonus panen blok!", "icon_coin")
         self.player.start_action(None)

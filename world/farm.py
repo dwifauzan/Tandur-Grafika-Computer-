@@ -9,8 +9,11 @@ Crop life cycle
 from __future__ import annotations
 
 import json
+import random
 from dataclasses import dataclass
 from pathlib import Path
+
+GIANT_CHANCE = 0.10
 
 
 @dataclass(frozen=True)
@@ -39,6 +42,7 @@ class Plot:
     crop: str | None = None
     stage: int = 0
     progress: int = 0
+    giant: bool = False
 
 
 @dataclass(frozen=True)
@@ -47,6 +51,7 @@ class ActionResult:
     ok: bool
     message: str = ""
     item: str | None = None
+    giant: bool = False
 
 
 class FarmField:
@@ -105,6 +110,7 @@ class FarmField:
         if not has_seed:
             return ActionResult("plant", False, "Benihnya habis. Beli di Lapak Darto.")
         plot.crop, plot.stage, plot.progress = crop_id, 0, 0
+        plot.giant = random.random() < GIANT_CHANCE
         return ActionResult("plant", True, item=self.crops[crop_id].seed)
 
     def harvest(self, x, y) -> ActionResult:
@@ -112,12 +118,14 @@ class FarmField:
             return ActionResult("harvest", False)
         plot = self.plots[(x, y)]
         cdef = self.crops[plot.crop]
+        giant = plot.giant
         if cdef.regrow_days:
             plot.stage = cdef.final_stage - 1
             plot.progress = cdef.stage_days[-1] - cdef.regrow_days
         else:
             plot.crop, plot.stage, plot.progress = None, 0, 0
-        return ActionResult("harvest", True, item=cdef.produce)
+            plot.giant = False
+        return ActionResult("harvest", True, item=cdef.produce, giant=giant)
 
     # -- time ------------------------------------------------------------------------------
     def end_day(self) -> int:
@@ -137,10 +145,11 @@ class FarmField:
 
     # -- persistence -----------------------------------------------------------------------
     def to_dict(self):
-        return [[x, y, p.watered, p.crop, p.stage, p.progress] for (x, y), p in self.plots.items()]
+        return [[x, y, p.watered, p.crop, p.stage, p.progress, p.giant] for (x, y), p in self.plots.items()]
 
     def load_dict(self, data):
-        self.plots = {(x, y): Plot(w, c, s, pr) for x, y, w, c, s, pr in data}
+        self.plots = {(x, y): Plot(w, c, s, pr, bool(extra[0]) if extra else False)
+                      for x, y, w, c, s, pr, *extra in data}
 
 
 # ---------------------------------------------------------------- hotbar tools
@@ -155,7 +164,7 @@ def use_tool(field: FarmField, inventory, tool, x, y) -> ActionResult:
     """Apply a hotbar tool to a tile. Any tool harvests a ripe crop first (click to pick)."""
     if field.is_ripe(x, y):
         res = field.harvest(x, y)
-        inventory.add(res.item, 1)
+        inventory.add(res.item, 1, giant=res.giant)
         return res
     kind, arg = tool
     if kind == "hoe":

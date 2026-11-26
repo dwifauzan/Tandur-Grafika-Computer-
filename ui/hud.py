@@ -126,7 +126,7 @@ class Hud:
         ex, ey, ew, eh = self.energy_geometry(ui_w, ui_h)
         if ex - 6 <= mx <= ex + ew + 6 and ey - 40 <= my <= ey + eh + 6:
             draw_tooltip(gfx.batch, font, mx, my, ui_w, ui_h, "Energi",
-                         f"{int(energy)} / {energy_max}\nCangkul, siram, dan menanam menguras tenaga. Tidur memulihkannya.")
+                         f"{int(energy)} / {energy_max}\nCangkul, siram, tanam, dan memancing menguras tenaga. Tidur memulihkannya.")
 
     # clock ---------------------------------------------------------------------------------------
     def _draw_clock(self, batch, font, atlas, ui_w, clock):

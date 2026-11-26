@@ -25,9 +25,9 @@ PLAYER_RUN_MULT = 1.7
 CAMERA_SMOOTHING = 7.0
 INTERACT_RADIUS = 1.9        # in tiles
 TOOL_REACH = 2.8             # how far (tiles) the player can reach with a tool
-ENERGY_MAX = 100             # stamina; each tool use costs some, sleeping refills
+ENERGY_MAX = 200             # stamina; each tool use costs some, sleeping refills
 ENERGY_COST = {"hoe": 3, "can": 2, "seed": 1, "rod": 3}
-FAINT_ENERGY = 60            # energy you wake up with after collapsing at midnight
+FAINT_ENERGY = 120           # energy you wake up with after collapsing at midnight
 MASTERY_STREAK = 3           # consecutive 3-star harvests that make a crop 'mastered'
 DAY_REAL_SECONDS = 240.0     # one in-game day (06:00-24:00) lasts this many real seconds
 

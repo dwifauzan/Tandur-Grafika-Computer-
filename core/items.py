@@ -39,36 +39,42 @@ STAR_MULT = {1: 1.0, 2: 1.25, 3: 1.5}       # sell price multiplier by harvest q
 
 
 class Inventory:
-    """Item counts over GameState. Produce is tracked per quality (1-3 stars); seeds are always 1 star."""
+    """Item counts over GameState. Produce keeps its star quality and giant size; seeds are always 1 star."""
     PREFIX = "item_"
 
     def __init__(self, state, db: ItemDB):
         self.state = state
         self.db = db
 
-    def _key(self, item_id, stars=1):
-        return self.PREFIX + item_id + ("" if stars == 1 else f"#{stars}")
+    def _key(self, item_id, stars=1, giant=False):
+        return self.PREFIX + item_id + ("" if stars == 1 else f"#{stars}") + ("#giant" if giant else "")
 
     def count(self, item_id: str) -> int:
-        return sum(int(self.state.get(self._key(item_id, s), 0)) for s in (1, 2, 3))
+        return sum(int(self.state.get(self._key(item_id, s, giant), 0))
+                   for giant in (False, True) for s in (1, 2, 3))
 
     def breakdown(self, item_id: str) -> dict:
-        return {s: int(self.state.get(self._key(item_id, s), 0)) for s in (1, 2, 3)}
+        return {s: sum(int(self.state.get(self._key(item_id, s, giant), 0)) for giant in (False, True))
+                for s in (1, 2, 3)}
 
-    def add(self, item_id: str, amount: int = 1, stars: int = 1) -> int:
-        return self.state.add(self._key(item_id, stars), amount)
+    def giant_count(self, item_id: str) -> int:
+        return sum(int(self.state.get(self._key(item_id, s, True), 0)) for s in (1, 2, 3))
+
+    def add(self, item_id: str, amount: int = 1, stars: int = 1, giant: bool = False) -> int:
+        return self.state.add(self._key(item_id, stars, giant), amount)
 
     def remove(self, item_id: str, amount: int = 1) -> bool:
         if self.count(item_id) < amount:
             return False
-        for s in (1, 2, 3):                      # use the lowest quality first
-            have = int(self.state.get(self._key(item_id, s), 0))
-            take = min(have, amount)
-            if take:
-                self.state.add(self._key(item_id, s), -take)
-                amount -= take
-            if not amount:
-                break
+        for giant in (False, True):               # keep the valuable giant crops until last
+            for s in (1, 2, 3):
+                key = self._key(item_id, s, giant)
+                take = min(int(self.state.get(key, 0)), amount)
+                if take:
+                    self.state.add(key, -take)
+                    amount -= take
+                if not amount:
+                    return True
         return True
 
     # -- money ---------------------------------------------------------------------
@@ -82,10 +88,13 @@ class Inventory:
         for item in self.db.items.values():
             if item.kind != kind:
                 continue
-            for s, n in self.breakdown(item.id).items():
-                if n:
-                    total += n * round(item.sell * STAR_MULT[s])
-                    self.state.set(self._key(item.id, s), 0)
+            for giant in (False, True):
+                for s in (1, 2, 3):
+                    key = self._key(item.id, s, giant)
+                    n = int(self.state.get(key, 0))
+                    if n:
+                        total += n * round(item.sell * STAR_MULT[s]) * (2 if giant else 1)
+                        self.state.set(key, 0)
         self.state.add("gold", total)
         return total
 
