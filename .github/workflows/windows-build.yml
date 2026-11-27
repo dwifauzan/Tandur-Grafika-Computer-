@@ -1,0 +1,29 @@
+name: Windows game build
+
+on:
+  push:
+    branches: [windows-build]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Install packaging dependencies
+        run: python -m pip install -r requirements-build.txt
+      - name: Build Windows executable
+        run: python tools/build.py
+      - name: Check packaged executable and assets
+        shell: pwsh
+        run: |
+          .\dist\Tandur\Tandur.exe --help
+          python -c "from pathlib import Path; import zipfile; p=next(Path('dist').glob('Tandur-Windows-*.zip')); z=zipfile.ZipFile(p); names=z.namelist(); assert any(n.endswith('Tandur.exe') for n in names); assert any(n.endswith('assets/data/items.json') for n in names); print(p)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tandur-Windows
+          path: dist/Tandur-Windows-*.zip
+          if-no-files-found: error

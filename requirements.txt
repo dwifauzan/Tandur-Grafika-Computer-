@@ -1,7 +1,2 @@
-PyOpenGL==3.1.10
-PyOpenGL-accelerate==3.1.10
-glfw==2.11.0
-numpy==2.4.6
-Pillow==13.0.0
+-r requirements-runtime.txt
 pycairo==1.29.2
-pygame-ce==2.5.8

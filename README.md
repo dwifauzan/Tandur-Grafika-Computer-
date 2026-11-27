@@ -17,6 +17,22 @@ python main.py            # main
 python -m pytest -q       # tes
 ```
 
+## Paket untuk pemain
+
+Di macOS Apple Silicon, jalankan `python tools/build.py` setelah memasang `requirements-build.txt`.
+Hasilnya `dist/Tandur-macOS-arm64.dmg`: buka DMG, lalu tarik `Tandur.app` ke Applications.
+Pemain tidak perlu memasang Python. Karena build lokal ini belum ditandatangani dengan Developer ID dan
+dinotarisasi Apple, macOS mungkin meminta pembuka pertama memilih **System Settings → Privacy & Security → Open Anyway**.
+
+Untuk membuat paket di Windows atau Linux, jalankan perintah yang sama pada komputer dengan sistem operasi tersebut.
+Hasilnya ZIP Windows atau TAR.GZ Linux di `dist/`; ekstrak lalu jalankan `Tandur.exe` atau `Tandur`.
+PyInstaller membuat executable untuk sistem operasi tempat build dijalankan.
+
+```text
+python -m pip install -r requirements-build.txt
+python tools/build.py
+```
+
 ## Kontrol
 
 | Tombol | Fungsi |
