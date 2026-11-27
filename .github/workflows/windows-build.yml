@@ -3,11 +3,14 @@ name: Windows game build
 on:
   push:
     branches: [windows-build]
+    tags: ['v*']
   workflow_dispatch:
 
 jobs:
   windows:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v6
@@ -22,8 +25,30 @@ jobs:
         run: |
           .\dist\Tandur\Tandur.exe --help
           python -c "from pathlib import Path; import zipfile; p=next(Path('dist').glob('Tandur-Windows-*.zip')); z=zipfile.ZipFile(p); names=z.namelist(); assert any(n.endswith('Tandur.exe') for n in names); assert any(n.endswith('assets/data/items.json') for n in names); print(p)"
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.1.0' }
+          & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' "/DGameVersion=$version" installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Test install and uninstall
+        shell: pwsh
+        run: |
+          $install = Join-Path $env:RUNNER_TEMP 'TandurInstallTest'
+          $setup = Start-Process -FilePath 'dist\Tandur-Setup-Windows-x64.exe' -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$install") -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "Installer exited with $($setup.ExitCode)" }
+          if (!(Test-Path "$install\Tandur.exe")) { throw 'Installed game executable is missing' }
+          if (!(Test-Path "$install\_internal\assets\data\items.json")) { throw 'Installed game assets are missing' }
+          $uninstall = Start-Process -FilePath "$install\unins000.exe" -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait -PassThru
+          if ($uninstall.ExitCode -ne 0) { throw "Uninstaller exited with $($uninstall.ExitCode)" }
+          if (Test-Path "$install\Tandur.exe") { throw 'Uninstall left the game executable behind' }
       - uses: actions/upload-artifact@v4
         with:
-          name: Tandur-Windows
-          path: dist/Tandur-Windows-*.zip
+          name: Tandur-Windows-Installer
+          path: dist/Tandur-Setup-Windows-x64.exe
           if-no-files-found: error
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" "dist/Tandur-Setup-Windows-x64.exe" --verify-tag --generate-notes --title "Tandur ${{ github.ref_name }}"

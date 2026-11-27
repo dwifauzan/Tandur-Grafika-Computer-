@@ -24,7 +24,9 @@ Hasilnya `dist/Tandur-macOS-arm64.dmg`: buka DMG, lalu tarik `Tandur.app` ke App
 Pemain tidak perlu memasang Python. Karena build lokal ini belum ditandatangani dengan Developer ID dan
 dinotarisasi Apple, macOS mungkin meminta pembuka pertama memilih **System Settings → Privacy & Security → Open Anyway**.
 
-Untuk membuat paket di Windows atau Linux, jalankan perintah yang sama pada komputer dengan sistem operasi tersebut.
+Di Windows, unduh `Tandur-Setup-Windows-x64.exe` dari [GitHub Releases](https://github.com/dwifauzan/Tandur-Grafika-Computer-/releases/latest), lalu jalankan installer. Installer membuat shortcut Start Menu dan menyediakan uninstaller. Tidak perlu memasang Python atau mengekstrak ZIP.
+
+Untuk membuat paket portable di Windows atau Linux, jalankan perintah yang sama pada komputer dengan sistem operasi tersebut.
 Hasilnya ZIP Windows atau TAR.GZ Linux di `dist/`; ekstrak lalu jalankan `Tandur.exe` atau `Tandur`.
 PyInstaller membuat executable untuk sistem operasi tempat build dijalankan.
 
