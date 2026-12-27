@@ -109,6 +109,8 @@ flat in float v_mat;
 #define MAT_WATER 2
 #define MAT_FOLIAGE 3
 #define MAT_EMISSIVE 4
+#define MAT_CROP 5
+#define MAT_SOLID 6
 uniform sampler2D u_tex;
 uniform vec4 u_tint;                    // ambient light: time of day x season x weather (also UI fades)
 uniform int  u_light_count;             // 0 in the UI view
@@ -120,6 +122,9 @@ uniform float u_time;
 uniform vec4  u_sun;                    // linear sun colour, strength
 uniform float u_sss;                    // backlit foliage (strong when the sun is low)
 uniform float u_emissive;               // how far past white self-lit pixels go (feeds bloom)
+uniform vec4  u_leaf;                   // season: colour green leaves turn toward (rgb), how far (a)
+uniform vec3  u_ground_a, u_ground_b;   // season: tint of the two kinds of ground patches
+uniform float u_snow;                   // winter: snow lying on the ground, trees and roofs (0..1)
 
 layout (location = 0) out vec4 FragColor;
 layout (location = 1) out vec4 GBuffer;  // height, ground y, material, write mask (as alpha: 1 overwrites, 0 keeps)
@@ -140,10 +145,39 @@ void main()
     int mat = int(v_mat + 0.5);
     vec2 p = floor(v_world / u_pixel) * u_pixel;          // snap to the art grid: no smooth gradients
     vec3 albedo = to_linear(tex.rgb);
+    if (mat == MAT_GROUND || mat == MAT_FOLIAGE) {
+        // Season: green pixels drift toward the season's leaf colour (keeping their brightness), more on some
+        // trees than others; grass follows at a third. Petals, bark, paths and sand are not green, so stay.
+        float green = clamp((tex.g - max(tex.r, tex.b)) * 4.0, 0.0, 1.0);
+        float amount = u_leaf.a * (mat == MAT_GROUND ? 0.3 : 0.5 + fbm(p * 0.03 + 5.0));
+        vec3 leaf = to_linear(u_leaf.rgb);
+        vec3 target = leaf * dot(albedo, vec3(0.2126, 0.7152, 0.0722)) / max(dot(leaf, vec3(0.2126, 0.7152, 0.0722)), 1e-3);
+        albedo = mix(albedo, target, clamp(green * amount, 0.0, 1.0));
+    }
     if (mat == MAT_GROUND) {
         // Procedural noise: big soft patches of drier / lusher ground break up the tile repetition.
         float n = floor(fbm(p * vec2(0.010, 0.020)) * 5.0 + 0.5) / 5.0;
-        albedo *= mix(vec3(0.88, 0.93, 1.03), vec3(1.08, 1.05, 0.90), n);
+        albedo *= mix(u_ground_a, u_ground_b, n);
+    }
+    if (u_snow > 0.001) {
+        vec3 snow = to_linear(vec3(0.93, 0.95, 0.99)) * (0.93 + 0.07 * hash12(p));     // a little sparkle
+        float cover = 0.0;
+        if (mat == MAT_GROUND) {
+            // Snow blanket from fbm: grass and path poke through in patches as it thins.
+            float n = fbm(p * vec2(0.035, 0.07) + 11.0);
+            cover = floor(smoothstep(0.95 - u_snow, 1.1 - u_snow, n) * 3.0 + 0.5) / 3.0;
+        } else if (mat == MAT_WATER) {
+            albedo = mix(albedo, to_linear(vec3(0.72, 0.85, 0.95)), 0.5 * u_snow);   // thin ice
+        } else if (mat == MAT_FOLIAGE || mat == MAT_SOLID) {
+            // Snow caps: a 2-px layer on every edge that faces up (nothing drawn just above the pixel).
+            vec2 ts = 1.0 / vec2(textureSize(u_tex, 0));
+            float above = texture(u_tex, v_uv - vec2(0.0, ts.y)).a * texture(u_tex, v_uv - vec2(0.0, 2.0 * ts.y)).a;
+            cover = above < 0.5 ? 1.0 : 0.0;
+            if (mat == MAT_FOLIAGE)                                                    // clumps resting on leaves
+                cover = max(cover, step(0.78 - 0.2 * u_snow, vnoise(p * 0.5)) * step(0.3, dot(tex.rgb, vec3(0.3, 0.59, 0.11))));
+            cover *= smoothstep(0.2, 0.6, u_snow);
+        }
+        albedo = mix(albedo, snow, cover);
     }
     vec3 light = u_tint.rgb;
     if (u_light_count > 0) {
@@ -168,7 +202,7 @@ void main()
         float c = 1.0 - smoothstep(0.03, 0.18, e);
         c = floor(c * 3.0 + 0.5) / 3.0;
         color += u_sun.rgb * u_sun.a * c * (0.12 + 0.35 * albedo);
-    } else if (mat == MAT_FOLIAGE && u_sss > 0.001) {
+    } else if ((mat == MAT_FOLIAGE || mat == MAT_CROP) && u_sss > 0.001) {
         // Subsurface scattering: sunlight leaking through thin leaves. Thin = near the silhouette edge
         // (low alpha coverage around the pixel) or a light-coloured leaf.
         vec2 ts = 1.0 / vec2(textureSize(u_tex, 0));
@@ -282,7 +316,7 @@ void main()
     vec3 P = s.xyz;
     float jitter = bayer4(gl_FragCoord.xy);
     float ao = 1.0, sun = 1.0;
-    if (s.w >= 0.0 && s.w < 3.5) {                                     // emissive pixels are never darkened
+    if (s.w >= 0.0 && abs(s.w - 4.0) > 0.5) {                           // emissive pixels are never darkened
         bool upright = !is_flat(s.w);
         vec3 n = upright ? normalize(vec3(0.0, 1.0, 0.8)) : vec3(0.0, 0.0, 1.0);
         ao = ambient_occlusion(P, n, world, jitter);
@@ -372,6 +406,7 @@ uniform sampler2D u_fog_tex;
 uniform sampler2D u_bloom;
 uniform float u_bloom_strength;
 uniform float u_exposure;
+uniform float u_filmic;   // 1 = full ACES, 0 = plain clamp; in between keeps the art's darks
 out vec4 Out;
 
 //VIEW
@@ -391,10 +426,11 @@ void main()
     vec4 F = texelFetch(u_fog_tex, lt, 0);
     vec3 c = texelFetch(u_scene, fc, 0).rgb;
     c *= L.r * L.g;
+    c *= mix(vec3(1.0), vec3(0.88, 0.95, 1.12), clamp((1.0 - L.g) * 1.7, 0.0, 1.0));   // shade is lit by blue sky
     c = c * F.a + F.rgb;
     c += texture(u_bloom, v_uv).rgb * u_bloom_strength;
-    c = aces(c * u_exposure);
-    c = pow(c, vec3(1.0 / 2.2));
+    c *= u_exposure;
+    c = mix(pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)), pow(aces(c), vec3(1.0 / 2.2)), u_filmic);
     c += (bayer4(gl_FragCoord.xy) - 0.5) / 255.0;                    // dither away 8-bit banding in fog and bloom
     Out = vec4(c, 1.0);
 }

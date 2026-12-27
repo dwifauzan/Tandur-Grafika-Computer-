@@ -24,3 +24,15 @@ def test_low_sun_glows_through_leaves_more_than_noon_and_fog_weather_is_foggier(
     assert _env(17 * 60 + 30)["sss"] > _env(12 * 60)["sss"]
     assert _env(8 * 60, "fog")["fog"][0] > 3 * _env(12 * 60)["fog"][0]
     assert _env(12 * 60, "rain")["shadow"] < _env(12 * 60)["shadow"]
+
+
+def test_each_season_has_its_own_look():
+    looks = {}
+    for season in ("Semi", "Panas", "Gugur", "Dingin"):
+        a = Atmosphere(atlas=None)
+        a.season = season
+        a.update(0.0, 12 * 60)
+        looks[season] = a.environment()
+    assert max(looks, key=lambda s: looks[s]["leaf"][3]) == "Gugur"           # autumn leaves turn the most
+    assert looks["Dingin"]["snow"] > 0 and all(looks[s]["snow"] == 0 for s in ("Semi", "Panas", "Gugur"))
+    assert looks["Panas"]["sun_dir"][2] > looks["Semi"]["sun_dir"][2] > looks["Dingin"]["sun_dir"][2]

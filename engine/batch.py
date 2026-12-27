@@ -22,7 +22,7 @@ FLOATS = 11
 STRIDE = FLOATS * 4
 WHITE = (1.0, 1.0, 1.0, 1.0)
 # Materials (must match the shader): how the world shader lights a pixel.
-MAT_DEFAULT, MAT_GROUND, MAT_WATER, MAT_FOLIAGE, MAT_EMISSIVE = 0, 1, 2, 3, 4
+MAT_DEFAULT, MAT_GROUND, MAT_WATER, MAT_FOLIAGE, MAT_EMISSIVE, MAT_CROP, MAT_SOLID = 0, 1, 2, 3, 4, 5, 6
 
 
 def _setup_attribs():

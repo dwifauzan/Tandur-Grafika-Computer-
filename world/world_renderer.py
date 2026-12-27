@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 
 from config import TILE_HEIGHT, TILE_WIDTH
-from engine.batch import MAT_EMISSIVE, MAT_FOLIAGE, MAT_GROUND, MAT_WATER
+from engine.batch import MAT_CROP, MAT_EMISSIVE, MAT_FOLIAGE, MAT_SOLID, MAT_GROUND, MAT_WATER
 from engine.iso import grid_to_world
 from ui.anim import clamp01, ease_out_back, ease_out_cubic
 from world.chunks import CHUNK, LEVEL_PX
@@ -274,7 +274,8 @@ class WorldRenderer:
                                  _occludes_player(o.depth, player.depth, atlas[name], wx, wy, player_x, player_y, shear)
                                  else 1.0)
                         mat = (MAT_FOLIAGE if d.category in FOLIAGE else
-                               MAT_EMISSIVE if name in (d.lit, "lantern_on") else 0)
+                               MAT_EMISSIVE if name in (d.lit, "lantern_on") else
+                               0 if d.category == "water" else MAT_SOLID)          # solid: gets snow caps
                         items.append((o.depth, 1, "s", name, wx, wy, alpha, shear, 1.0, o.lift, mat))
                     continue
                 ox_, oy_ = o.center
@@ -294,7 +295,7 @@ class WorldRenderer:
                 if plot.crop:
                     items.append((x + y, 1, "s", f"crop_{plot.crop}_{plot.stage}", wx, wy, 1.0,
                                   self._sway(0.7, x, y, t) if plot.stage else 0.0,
-                                  2.0 if plot.giant and plot.stage >= 2 else 1.0, 0.0, MAT_FOLIAGE))
+                                  2.0 if plot.giant and plot.stage >= 2 else 1.0, 0.0, MAT_CROP))
 
         for e in entities:
             depth = e.depth

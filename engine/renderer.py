@@ -75,9 +75,11 @@ class Renderer:
         self.clear_color = (0.09, 0.14, 0.17, 1.0)
         # Lighting environment for the world, set by the scene each frame (see Atmosphere.environment).
         self.env = {"sun_dir": (0.0, 0.0, 1.0), "sun_color": (1.0, 1.0, 1.0), "sun": 0.0, "shadow": 0.0, "soft": 0.08,
-                    "sss": 0.0, "fog": (0.0, 28.0, 0.0, 0.0), "fog_color": (0.8, 0.85, 0.9), "time": 0.0}
+                    "sss": 0.0, "fog": (0.0, 28.0, 0.0, 0.0), "fog_color": (0.8, 0.85, 0.9), "time": 0.0,
+                    "leaf": (0.5, 0.8, 0.4, 0.0), "ground": ((0.88, 0.93, 1.03), (1.08, 1.05, 0.90)), "snow": 0.0}
         self.ao_strength = 0.75
-        self.exposure = 0.8
+        self.exposure = 1.0
+        self.filmic = 0.5           # ACES blended with a plain curve: softer contrast, art's darks kept
         self.bloom_strength = 0.5
         self.bloom_threshold = 1.1
         self.emissive = 3.0
@@ -90,7 +92,8 @@ class Renderer:
         self._uloc = {}
         self._loc = {n: glGetUniformLocation(self.program, n)
                      for n in ("u_camera", "u_screen", "u_zoom", "u_tint", "u_tex", "u_light_count", "u_lights",
-                               "u_light_colors", "u_pixel", "u_world", "u_time", "u_sun", "u_sss", "u_emissive")}
+                               "u_light_colors", "u_pixel", "u_world", "u_time", "u_sun", "u_sss", "u_emissive", "u_leaf", "u_ground_a",
+                               "u_ground_b", "u_snow")}
         self.lights = []          # [(x, y, radius, intensity, (r, g, b))] in world pixels, set by the scene
         self._empty_vao = glGenVertexArrays(1)
         self._targets = None
@@ -204,6 +207,10 @@ class Renderer:
         glUniform4f(self._loc["u_sun"], *_linear(e["sun_color"]), e["sun"])
         glUniform1f(self._loc["u_sss"], e["sss"])
         glUniform1f(self._loc["u_emissive"], self.emissive)
+        glUniform4f(self._loc["u_leaf"], *e["leaf"])
+        glUniform3f(self._loc["u_ground_a"], *e["ground"][0])
+        glUniform3f(self._loc["u_ground_b"], *e["ground"][1])
+        glUniform1f(self._loc["u_snow"], e["snow"])
 
     def view_ui(self, tint=(1.0, 1.0, 1.0, 1.0)):
         if self._world_open:
@@ -283,7 +290,7 @@ class Renderer:
         ao_fog = light.textures
         self._pass("final", None, {"u_scene": scene_color, "u_light": ao_fog[0],
                                    "u_fog_tex": ao_fog[1], "u_bloom": a.textures[0]}, **view,
-                   u_bloom_strength=float(self.bloom_strength), u_exposure=float(self.exposure))
+                   u_bloom_strength=float(self.bloom_strength), u_exposure=float(self.exposure), u_filmic=float(self.filmic))
         glEnable(GL_BLEND)
         self._use_sprites()
         glUniform2f(self._loc["u_screen"], self.width, self.height)
