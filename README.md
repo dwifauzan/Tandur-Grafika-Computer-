@@ -37,6 +37,15 @@ python -m pip install -r requirements-build.txt
 python tools/build.py
 ```
 
+Untuk merilis versi baru ke GitHub Releases, commit semua perubahan lalu jalankan (ganti nomor versinya):
+
+```text
+python tools/release.py 0.3.0
+```
+
+Skrip ini mendorong `main`, membuat tag `v0.3.0`, lalu GitHub Actions membuat installer Windows dan macOS
+(sekitar 10 menit) dan menaruhnya di halaman Releases. Tambahkan `--dry-run` untuk mengecek tanpa mendorong apa pun.
+
 ## Kontrol
 
 | Tombol | Fungsi |
