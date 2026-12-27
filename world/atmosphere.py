@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 import random
 
+from engine.batch import MAT_EMISSIVE
 from ui.anim import clamp01
 
 WEATHER_NAMES = {"clear": "Cerah", "rain": "Hujan", "wind": "Berangin", "fog": "Berkabut", "snow": "Salju"}
@@ -76,6 +77,30 @@ class Atmosphere:
         d = (1.04, 0.93, 0.70) if self.drought else (1, 1, 1)
         return tuple(base[i] * s[i] * w[i] * d[i] for i in range(3)) + (1.0,)
 
+    def environment(self):
+        """Lighting for the renderer's post chain (Renderer.env): sun path, shadows, foliage glow, fog."""
+        m = self.minutes
+        day = clamp01((m - 6 * 60) / (12 * 60))                 # 06:00 sunrise .. 18:00 sunset
+        up = math.sin(math.pi * day)
+        elev = math.radians(14 + 50 * up)
+        # The sun crosses the sky behind the valley, so shadows fall toward the viewer (left in the evening).
+        hx, hy = -math.cos(math.pi * day), -0.65
+        n = math.hypot(hx, hy)
+        sun_dir = (hx / n * math.cos(elev), hy / n * math.cos(elev), math.sin(elev))
+        cloudy = {"rain": 0.25, "snow": 0.4, "fog": 0.45}.get(self.weather, 1.0)
+        sun = (1.0 - self.night) * cloudy
+        warm = 1.0 - up
+        sun_color = (1.0, 0.96 - 0.34 * warm, 0.88 - 0.55 * warm)
+        if self.weather == "fog":
+            fog = 0.9 if self.act == 0 else 0.25 + 0.65 * clamp01((11.5 * 60 - m) / 150.0)
+        else:
+            fog = max(0.04, 0.2 * clamp01((9 * 60 - m) / 120.0), 0.12 * self.night,
+                      0.3 if self.weather in ("rain", "snow") else 0.0)
+        wind = 2.4 if self.weather == "wind" else 1.0
+        return {"sun_dir": sun_dir, "sun_color": sun_color, "sun": sun, "shadow": 0.6 * sun,
+                "soft": 0.06 + 0.18 * (1.0 - cloudy), "sss": sun * (0.25 + 0.55 * warm),
+                "fog": (fog, 30.0, 0.6 * wind, 0.25 * wind), "fog_color": (0.82, 0.87, 0.93), "time": self.t}
+
     def update(self, dt, minutes):
         self.t += dt
         self.minutes = minutes
@@ -100,7 +125,7 @@ class Atmosphere:
                 region = atlas[f"cloud_{variant}"]
                 wx = cx + ((x - cx) % WRAP_W) - WRAP_W / 2
                 wy = cy + ((y - cy) % WRAP_H) - WRAP_H / 2
-                batch.sprite(region, round(wx), round(wy), color=(0.04, 0.08, 0.16, 0.17 * strength))
+                batch.sprite(region, round(wx), round(wy), color=(0.04, 0.08, 0.16, 0.17 * strength), flat=True)
         if self.night <= 0.01 and self.act != 5:
             return
         saved, gfx.lights = gfx.lights, []
@@ -112,16 +137,17 @@ class Atmosphere:
             if not (left - 80 < wx < right + 80 and top - 80 < wy < bottom + 80):
                 continue
             flick = 0.9 + 0.1 * math.sin(self.t * 5.0 + i * 1.7)
-            batch.sprite(glow, round(wx), round(wy), color=(1.0, 0.80, 0.42, 0.50 * n * flick), scale=size)
-            batch.sprite(glow, round(wx), round(wy), color=(1.0, 0.93, 0.66, 0.55 * n * flick), scale=size * 0.42)
+            batch.sprite(glow, round(wx), round(wy), color=(1.0, 0.80, 0.42, 0.50 * n * flick), scale=size, mat=MAT_EMISSIVE)
+            batch.sprite(glow, round(wx), round(wy), color=(1.0, 0.93, 0.66, 0.55 * n * flick), scale=size * 0.42,
+                         mat=MAT_EMISSIVE)
         if self.fireflies > 0.01 and n > 0.2:
             for x, y, phase, _s in self.flies:
                 wx = cx + ((x - cx) % WRAP_W) - WRAP_W / 2
                 wy = cy + ((y - cy) % WRAP_H) - WRAP_H / 2
                 a = (0.5 + 0.5 * math.sin(phase * 2.3)) * n * self.fireflies
                 if a > 0.08:
-                    batch.sprite(glow, round(wx), round(wy), color=(0.78, 1.0, 0.45, 0.35 * a), scale=0.22)
-                    batch.rect(round(wx), round(wy), 1, 1, (0.92, 1.0, 0.62, a))
+                    batch.sprite(glow, round(wx), round(wy), color=(0.78, 1.0, 0.45, 0.35 * a), scale=0.22, mat=MAT_EMISSIVE)
+                    batch.quad(atlas.white, round(wx), round(wy), 1, 1, (0.92, 1.0, 0.62, a), mat=MAT_EMISSIVE)
 
     # -- screen space (virtual UI pixels) -------------------------------------------------------
     def _mode(self):
@@ -139,13 +165,6 @@ class Atmosphere:
         t, mode = self.t, self._mode()
         if self.weather == "rain":
             batch.rect(0, 0, w, h, (0.10, 0.14, 0.24, 0.16))
-        if self.weather == "fog":
-            a = 0.22 if self.act == 0 else 0.20 * clamp01((11.5 * 60 - self.minutes) / 150.0)
-            if a > 0.01:
-                batch.rect(0, 0, w, h, (0.86, 0.90, 0.94, a))
-                for i in range(5):                                 # slow bands of thicker mist
-                    y = (i * 173 + t * (6 + i)) % (h + 160) - 80
-                    batch.rect(0, y, w, 70, (0.92, 0.95, 0.98, a * 0.5))
         if self.drought:
             batch.rect(0, 0, w, h, (0.96, 0.74, 0.32, 0.09 + 0.02 * math.sin(t * 0.7)))
         wind = 2.6 if self.weather == "wind" else 1.0

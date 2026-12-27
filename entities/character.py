@@ -50,4 +50,5 @@ class Character:
 
     def draw(self, batch, atlas):
         wx, wy = self.world_position
-        batch.sprite(atlas[self.frame_name()], round(wx), round(wy - self.lift), flip_x=self.facing == "left")
+        batch.sprite(atlas[self.frame_name()], round(wx), round(wy - self.lift), flip_x=self.facing == "left",
+                     lift=self.lift)

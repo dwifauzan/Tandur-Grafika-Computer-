@@ -1,6 +1,10 @@
 """SpriteBatch: collects textured quads and draws them in one call.
 
-Vertex layout: x, y, u, v, r, g, b, a  (8 floats). Quads are two triangles (6 vertices).
+Vertex layout: x, y, u, v, r, g, b, a, base, lift, material  (11 floats). Quads are two triangles (6 vertices).
+
+base/lift/material feed the world G-buffer (see engine/shader.py): an upright sprite stands on the ground line
+`base` (its anchor y, world px) lifted `lift` px by terrain; a flat sprite (ground tile) lies on the ground, so
+its base is each vertex's own y.
 """
 from __future__ import annotations
 
@@ -14,9 +18,11 @@ from OpenGL.GL import (
     glGenVertexArrays, glVertexAttribPointer,
 )
 
-FLOATS = 8
+FLOATS = 11
 STRIDE = FLOATS * 4
 WHITE = (1.0, 1.0, 1.0, 1.0)
+# Materials (must match the shader): how the world shader lights a pixel.
+MAT_DEFAULT, MAT_GROUND, MAT_WATER, MAT_FOLIAGE, MAT_EMISSIVE = 0, 1, 2, 3, 4
 
 
 def _setup_attribs():
@@ -26,6 +32,8 @@ def _setup_attribs():
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, STRIDE, ctypes.c_void_p(8))
     glEnableVertexAttribArray(2)
     glVertexAttribPointer(2, 4, GL_FLOAT, GL_FALSE, STRIDE, ctypes.c_void_p(16))
+    glEnableVertexAttribArray(3)
+    glVertexAttribPointer(3, 3, GL_FLOAT, GL_FALSE, STRIDE, ctypes.c_void_p(32))
 
 
 class StaticMesh:
@@ -69,9 +77,11 @@ class SpriteBatch:
         glBindBuffer(GL_ARRAY_BUFFER, 0)
 
     # -- drawing primitives --------------------------------------------------
-    def quad(self, region, x, y, w=None, h=None, color=WHITE, flip_x=False, shear=0.0) -> None:
+    def quad(self, region, x, y, w=None, h=None, color=WHITE, flip_x=False, shear=0.0,
+             base=None, lift=0.0, mat=MAT_DEFAULT, flat=False) -> None:
         """Draw `region` with its top-left at (x, y). w/h default to the sprite size.
-        `shear` slides the top edge sideways (wind sway): a per-vertex transform, the bottom stays rooted."""
+        `shear` slides the top edge sideways (wind sway): a per-vertex transform, the bottom stays rooted.
+        base/lift/mat/flat: G-buffer data (module docstring); base defaults to the quad's bottom edge."""
         if self.n + 6 > self.capacity:
             self.flush()
         w = region.w if w is None else w
@@ -80,17 +90,21 @@ class SpriteBatch:
         v0, v1 = region.v0, region.v1
         x1, y1 = x + w, y + h
         r, g, b, a = color
+        bt, bb = (y, y1) if flat else ((y1, y1) if base is None else (base, base))
         self.data[self.n:self.n + 6] = (
-            (x + shear, y, u0, v0, r, g, b, a), (x1 + shear, y, u1, v0, r, g, b, a), (x1, y1, u1, v1, r, g, b, a),
-            (x + shear, y, u0, v0, r, g, b, a), (x1, y1, u1, v1, r, g, b, a), (x, y1, u0, v1, r, g, b, a),
+            (x + shear, y, u0, v0, r, g, b, a, bt, lift, mat), (x1 + shear, y, u1, v0, r, g, b, a, bt, lift, mat),
+            (x1, y1, u1, v1, r, g, b, a, bb, lift, mat),
+            (x + shear, y, u0, v0, r, g, b, a, bt, lift, mat), (x1, y1, u1, v1, r, g, b, a, bb, lift, mat),
+            (x, y1, u0, v1, r, g, b, a, bb, lift, mat),
         )
         self.n += 6
 
-    def sprite(self, region, wx, wy, color=WHITE, flip_x=False, scale=1.0, shear=0.0) -> None:
-        """Draw `region` so its anchor lands on (wx, wy)."""
+    def sprite(self, region, wx, wy, color=WHITE, flip_x=False, scale=1.0, shear=0.0,
+               lift=0.0, mat=MAT_DEFAULT, flat=False) -> None:
+        """Draw `region` so its anchor lands on (wx, wy), which is also its ground line."""
         ax = (region.w - region.ax) if flip_x else region.ax
         self.quad(region, wx - ax * scale, wy - region.ay * scale,
-                  region.w * scale, region.h * scale, color, flip_x, shear)
+                  region.w * scale, region.h * scale, color, flip_x, shear, wy, lift, mat, flat)
 
     def rect(self, x, y, w, h, color) -> None:
         self.quad(self.atlas.white, x, y, w, h, color)

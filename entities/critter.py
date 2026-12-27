@@ -146,7 +146,7 @@ class Butterfly(Critter):
         if self.hidden:
             return
         wx, wy = self._place()
-        batch.sprite(atlas[f"butterfly_{int(self.t * 9) % 2}"], round(wx), round(wy - self.h), color=(*self.color, 1.0))
+        batch.sprite(atlas[f"butterfly_{int(self.t * 9) % 2}"], round(wx), round(wy - self.h), color=(*self.color, 1.0), lift=self.h)
 
 
 class Bird(Critter):
@@ -211,7 +211,7 @@ class Bird(Critter):
             name = f"bird_fly_{int(self.t * 10) % 2}"
         else:
             name = "bird_peck" if self.state == "peck" and int(self.t * 5) % 2 == 0 else "bird_idle"
-        batch.sprite(atlas[name], round(wx), round(wy - self.h), flip_x=self.facing_left)
+        batch.sprite(atlas[name], round(wx), round(wy - self.h), flip_x=self.facing_left, lift=self.h)
 
 
 class Duck(Critter):

@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 
 from config import TILE_HEIGHT, TILE_WIDTH
+from engine.batch import MAT_EMISSIVE, MAT_FOLIAGE, MAT_GROUND, MAT_WATER
 from engine.iso import grid_to_world
 from ui.anim import clamp01, ease_out_back, ease_out_cubic
 from world.chunks import CHUNK, LEVEL_PX
@@ -20,6 +21,7 @@ OBJECT_RISE = 70
 TILE_SPAN, TILE_TIME = 0.75, 0.55     # sweep bottom -> top takes TILE_SPAN; each tile then takes TILE_TIME
 OBJECT_LAG, OBJECT_TIME = 0.4, 0.5
 CHUNK_PAD_X, CHUNK_PAD_TOP, CHUNK_PAD_BOTTOM = 40, 120, 140
+FOLIAGE = {"tree", "bush", "flower", "tuft", "reed"}     # lit with subsurface scattering
 
 
 def _hash(x, y):
@@ -99,9 +101,9 @@ class WorldRenderer:
                 wx, wy = grid_to_world(x, y, TILE_WIDTH, TILE_HEIGHT)
                 if kind == "water":
                     ch.water.append((wx, wy, _hash(x, y) & 3))
-                    batch.sprite(atlas["tile_water_0"], wx, wy)
+                    batch.sprite(atlas["tile_water_0"], wx, wy, flat=True, mat=MAT_WATER)
                     continue
-                batch.sprite(atlas[self._tile_sprite(kind, x, y)], wx, wy)
+                batch.sprite(atlas[self._tile_sprite(kind, x, y)], wx, wy, flat=True, mat=MAT_GROUND)
         south_open = not self._settled(ch.cx, ch.cy + 1)
         east_open = not self._settled(ch.cx + 1, ch.cy)
         if south_open:
@@ -167,13 +169,15 @@ class WorldRenderer:
                     name = f"stairs_{side}"
                 else:
                     name = f"wall_{side}"
-                batch.sprite(atlas[name], wx, top + j * LEVEL_PX, color=col)
+                batch.sprite(atlas[name], wx, top + j * LEVEL_PX, color=col, lift=wy + rise - (top + j * LEVEL_PX))
+        mat = MAT_GROUND
         if kind == "water":
             name = "tile_dry" if self.dry else f"tile_water_{(frame + (_hash(x, y) & 3)) % WATER_FRAMES}"
+            mat = MAT_GROUND if self.dry else MAT_WATER
         else:
             name = self._tile_sprite(kind, x, y)
         lit = 1.0 + 0.05 * h                                 # higher ground catches more sun
-        batch.sprite(atlas[name], wx, top, color=(lit, lit, lit * 0.97, alpha))
+        batch.sprite(atlas[name], wx, top, color=(lit, lit, lit * 0.97, alpha), lift=h * LEVEL_PX, flat=True, mat=mat)
 
     # -- reveal animation ---------------------------------------------------------------------
     @staticmethod
@@ -196,7 +200,8 @@ class WorldRenderer:
                 kind = GROUND_KIND[ch.ground[ly][lx]]
                 wx, wy = grid_to_world(x, y, TILE_WIDTH, TILE_HEIGHT)
                 name = "tile_water_0" if kind == "water" else self._tile_sprite(kind, x, y)
-                batch.sprite(atlas[name], wx, wy + (1 - ease_out_cubic(p)) * RISE_PIXELS, color=(1, 1, 1, clamp01(p * 2.2)))
+                batch.sprite(atlas[name], wx, wy + (1 - ease_out_cubic(p)) * RISE_PIXELS, color=(1, 1, 1, clamp01(p * 2.2)),
+                             flat=True, mat=MAT_WATER if kind == "water" else MAT_GROUND)
 
     # -- per frame ----------------------------------------------------------------------------
     def draw(self, gfx, camera, t, entities, tint=(1, 1, 1, 1), cursor=None, particles=None, atmosphere=None, player=None):
@@ -236,8 +241,9 @@ class WorldRenderer:
                 river_dry = self.dry and ch.biome in ("falls", "pond")      # the drought empties rivers and ponds
                 for wx, wy, phase in ch.water:
                     if left - 16 < wx < right + 16 and top - 16 < wy < bottom + 16:
-                        name = "tile_dry" if river_dry and phase != 0 else f"tile_water_{(frame + phase) % WATER_FRAMES}"
-                        batch.sprite(atlas[name], wx, wy)
+                        dry = river_dry and phase != 0
+                        name = "tile_dry" if dry else f"tile_water_{(frame + phase) % WATER_FRAMES}"
+                        batch.sprite(atlas[name], wx, wy, flat=True, mat=MAT_GROUND if dry else MAT_WATER)
             else:
                 self._draw_revealing(ch, batch)
             if ch.raised:
@@ -267,25 +273,28 @@ class WorldRenderer:
                         alpha = (0.35 if player and d.blocking and
                                  _occludes_player(o.depth, player.depth, atlas[name], wx, wy, player_x, player_y, shear)
                                  else 1.0)
-                        items.append((o.depth, 1, "s", name, wx, wy, alpha, shear, 1.0))
+                        mat = (MAT_FOLIAGE if d.category in FOLIAGE else
+                               MAT_EMISSIVE if name in (d.lit, "lantern_on") else 0)
+                        items.append((o.depth, 1, "s", name, wx, wy, alpha, shear, 1.0, o.lift, mat))
                     continue
                 ox_, oy_ = o.center
                 lx, ly = int(round(ox_)) - ch.cx * CHUNK, int(round(oy_)) - ch.cy * CHUNK
                 delay = (2 * CHUNK - 2 - (lx + ly)) / (2 * CHUNK - 2) * TILE_SPAN + OBJECT_LAG
                 p = clamp01((ch.t - delay) / OBJECT_TIME)
                 if p > 0:
-                    items.append((o.depth, 1, "s", name, wx, wy + (1 - ease_out_back(p)) * OBJECT_RISE, clamp01(p * 2.0), 0.0, 1.0))
+                    items.append((o.depth, 1, "s", name, wx, wy + (1 - ease_out_back(p)) * OBJECT_RISE, clamp01(p * 2.0), 0.0, 1.0,
+                                  o.lift, 0))
 
         if self.farm:
             for (x, y), plot in self.farm.plots.items():
                 wx, wy = grid_to_world(x, y, TILE_WIDTH, TILE_HEIGHT)
                 if not (left - 32 < wx < right + 32 and top - 36 < wy < bottom + 32):
                     continue
-                batch.sprite(atlas["tile_tilled_wet" if plot.watered else "tile_tilled"], wx, wy)
+                batch.sprite(atlas["tile_tilled_wet" if plot.watered else "tile_tilled"], wx, wy, flat=True)
                 if plot.crop:
                     items.append((x + y, 1, "s", f"crop_{plot.crop}_{plot.stage}", wx, wy, 1.0,
                                   self._sway(0.7, x, y, t) if plot.stage else 0.0,
-                                  2.0 if plot.giant and plot.stage >= 2 else 1.0))
+                                  2.0 if plot.giant and plot.stage >= 2 else 1.0, 0.0, MAT_FOLIAGE))
 
         for e in entities:
             depth = e.depth
@@ -301,17 +310,17 @@ class WorldRenderer:
             if ch_lift:
                 cursor_block = (cursor[0] + cursor[1], wx, wy - ch_lift)
             else:
-                batch.sprite(atlas[f"cursor_{cursor[2]}"], wx, wy)
+                batch.sprite(atlas[f"cursor_{cursor[2]}"], wx, wy, flat=True)
         for it in items:
             kind = it[2]
             if kind == "e":
                 it[3].draw(batch, atlas)
             elif kind == "s":
-                batch.sprite(atlas[it[3]], it[4], it[5], color=(1, 1, 1, it[6]), shear=it[7], scale=it[8])
+                batch.sprite(atlas[it[3]], it[4], it[5], color=(1, 1, 1, it[6]), shear=it[7], scale=it[8], lift=it[9], mat=it[10])
             else:
                 self._draw_block(batch, it[3], fall_frame, it[4], it[5])
                 if cursor_block and it[0] == cursor_block[0] and (it[3][0], it[3][1]) == (cursor[0], cursor[1]):
-                    batch.sprite(atlas[f"cursor_{cursor[2]}"], cursor_block[1], cursor_block[2])
+                    batch.sprite(atlas[f"cursor_{cursor[2]}"], cursor_block[1], cursor_block[2], lift=ch_lift, flat=True)
         if particles:
             particles.draw(batch)
         if atmosphere:

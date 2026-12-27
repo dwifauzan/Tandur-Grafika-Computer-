@@ -895,6 +895,7 @@ class PlayScene(Scene):
         g = self.game
         entities = [self.player, *self.npcs, *self.critters]
         gfx.lights = self._lights()
+        gfx.env = self.atmo.environment()
         self.world.draw(gfx, self.camera, self.time, entities, self.atmo.tint(g.clock.tint()), self.cursor,
                         self.particles, self.atmo, player=self.player)
         if self.fishing:
