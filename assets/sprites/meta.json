@@ -11,6 +11,12 @@
    68
   ]
  },
+ "barn_snow": {
+  "anchor": [
+   42,
+   70
+  ]
+ },
  "barrel": {
   "anchor": [
    8,
@@ -327,6 +333,12 @@
   "anchor": [
    19,
    36
+  ]
+ },
+ "coop_snow": {
+  "anchor": [
+   19,
+   38
   ]
  },
  "crates": {
@@ -761,16 +773,40 @@
    64
   ]
  },
+ "house_blue_snow": {
+  "anchor": [
+   41,
+   59
+  ]
+ },
  "house_green": {
   "anchor": [
    43,
    64
   ]
  },
+ "house_green_snow": {
+  "anchor": [
+   41,
+   59
+  ]
+ },
+ "house_snow": {
+  "anchor": [
+   41,
+   59
+  ]
+ },
  "hut": {
   "anchor": [
    29,
    54
+  ]
+ },
+ "hut_snow": {
+  "anchor": [
+   28,
+   56
   ]
  },
  "icon_can": {
@@ -2580,6 +2616,12 @@
   ]
  },
  "well": {
+  "anchor": [
+   16,
+   44
+  ]
+ },
+ "well_snow": {
   "anchor": [
    16,
    44

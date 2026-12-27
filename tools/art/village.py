@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import math
 
-from .common import Canvas, SpriteSink, blob_shaded, hexc, mix, outline, rng_for, shade
+from .common import Canvas, SpriteSink, blob_shaded, hexc, mix, outline, rng_for, shade, snow_roof
 from .objects import BARK, OUT_BROWN, OUT_GRAY, OUT_GREEN, _trunk
 from .tiles import DIAMOND, DIAMOND_SET, TH, TW, _base_tile
 
@@ -276,6 +276,8 @@ def coop(sink: SpriteSink) -> None:
     c.line(P(-0.6, 0.55, 18), P(0.6, 0.55, 18), hexc("#7e3322"), 2)
     outline(c, OUT_BROWN)
     sink.save("coop", c, (ax, ay))
+    snow_roof(sink, "coop", (c.w, c.h), (ax, ay), [P(-0.6, 0.55, 18), P(0.6, 0.55, 18), P(0.6, 0, 30), P(-0.6, 0, 30)],
+              side=[P(0.6, 0.55, 18), P(0.6, 0, 30), P(0.6, -0.55, 18)], eaves=[(P(-0.6, 0.55, 18), P(0.6, 0.55, 18))])
 
 
 def barn(sink: SpriteSink) -> None:
@@ -312,6 +314,9 @@ def barn(sink: SpriteSink) -> None:
     c.line(P(ru0, 0, ridge_h + 3), P(ru1, 0, ridge_h + 3), hexc("#8a8d99"))
     outline(c, OUT_BROWN)
     sink.save("barn", c, (ox, oy))
+    snow_roof(sink, "barn", (c.w, c.h), (ox, oy), [P(ru0, rv, eave), P(ru1, rv, eave), P(ru1, 0, ridge_h + 3), P(ru0, 0, ridge_h + 3)],
+              side=[P(ru1, rv, eave), P(ru1, 0, ridge_h + 3), P(ru1 + 0.12, 0, ridge_h + 3), P(ru1 + 0.12, rv, eave)],
+              eaves=[(P(ru0, rv, eave), P(ru1, rv, eave))], rows=6)
 
 
 def hut(sink: SpriteSink) -> None:
@@ -346,6 +351,8 @@ def hut(sink: SpriteSink) -> None:
         c.rect(x, y, x, y + (2 if i % 2 else 3), th_d)
     outline(c, OUT_BROWN)
     sink.save("hut", c, (ox, oy))
+    snow_roof(sink, "hut", (c.w, c.h), (ox, oy), [P(-1.1, 0.6, 26), P(1.1, 0.6, 26), P(1.1, 0, 44), P(-1.1, 0, 44)],
+              side=[P(1.1, 0.6, 26), P(1.1, 0, 44), P(1.1, -0.6, 26)], eaves=[(P(-1.1, 0.6, 26), P(1.1, 0.6, 26))], rows=5)
 
 
 def tent(sink: SpriteSink) -> None:

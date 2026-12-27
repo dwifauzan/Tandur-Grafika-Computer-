@@ -312,12 +312,16 @@ class WorldRenderer:
                 cursor_block = (cursor[0] + cursor[1], wx, wy - ch_lift)
             else:
                 batch.sprite(atlas[f"cursor_{cursor[2]}"], wx, wy, flat=True)
+        roof_snow = clamp01((gfx.env.get("snow", 0.0) - 0.2) / 0.3)      # winter: roofs fully white from snow 0.5
         for it in items:
             kind = it[2]
             if kind == "e":
                 it[3].draw(batch, atlas)
             elif kind == "s":
                 batch.sprite(atlas[it[3]], it[4], it[5], color=(1, 1, 1, it[6]), shear=it[7], scale=it[8], lift=it[9], mat=it[10])
+                if roof_snow and f"{it[3]}_snow" in atlas:
+                    batch.sprite(atlas[f"{it[3]}_snow"], it[4], it[5], color=(1, 1, 1, it[6] * roof_snow), shear=it[7],
+                                 scale=it[8], lift=it[9], mat=MAT_SOLID)
             else:
                 self._draw_block(batch, it[3], fall_frame, it[4], it[5])
                 if cursor_block and it[0] == cursor_block[0] and (it[3][0], it[3][1]) == (cursor[0], cursor[1]):

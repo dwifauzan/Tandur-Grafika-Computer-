@@ -1,7 +1,7 @@
 """World objects: trees, rocks, flowers, fences, the house, ... All anchored at ground level."""
 from __future__ import annotations
 
-from .common import Canvas, SpriteSink, blob_shaded, hexc, outline, rng_for, shade, mix
+from .common import Canvas, SpriteSink, blob_shaded, hexc, outline, rng_for, shade, mix, snow_roof
 
 OUT_GREEN = hexc("#1d4a2a")
 OUT_BROWN = hexc("#3b2616")
@@ -222,6 +222,9 @@ def well(sink: SpriteSink) -> None:
     c.line((ax, ay - 28), (ax, ay - 17), hexc("#d8caa0"))
     outline(c, OUT_BROWN)
     sink.save("well", c, (ax, ay))
+    snow_roof(sink, "well", (c.w, c.h), (ax, ay), [(ax - 15, ay - 32), (ax, ay - 46), (ax + 15, ay - 32), (ax, ay - 28)],
+              side=[(ax, ay - 46), (ax + 15, ay - 32), (ax, ay - 28)],
+              eaves=[((ax - 15, ay - 32), (ax, ay - 28)), ((ax, ay - 28), (ax + 15, ay - 32))])
 
 
 def sign(sink: SpriteSink) -> None:
@@ -389,6 +392,10 @@ def house(sink: SpriteSink, name: str = "house") -> None:
 
     outline(c, hexc("#3b2616"))
     sink.save(name, c, (ox, oy))
+    snow_roof(sink, name, (W, H), (ox, oy),
+              [P(ru0, rv, eave_z), P(ru1, rv, eave_z), P(ru1, 0, ridge_h + 3), P(ru0, 0, ridge_h + 3)],
+              side=[P(ru1, rv, eave_z), P(ru1, 0, ridge_h + 3), P(ru1 + 0.12, 0, ridge_h + 3), P(ru1 + 0.12, rv, eave_z)],
+              eaves=[(P(ru0, rv, eave_z), P(ru1, rv, eave_z))], rows=5)
 
 
 def noticeboard(sink: SpriteSink) -> None:

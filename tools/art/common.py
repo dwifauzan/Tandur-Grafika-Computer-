@@ -241,3 +241,43 @@ class SpriteSink:
 def rng_for(*parts) -> random.Random:
     """Deterministic RNG so regenerated art is byte-identical."""
     return random.Random("|".join(str(p) for p in parts))
+
+
+SNOW = [hexc("#f4f7fb"), hexc("#dfe6f0"), hexc("#b9c6da"), hexc("#7f8ca6")]   # lit, row seam, shaded, outline
+ICE = hexc("#cfe3f4")
+
+
+def snow_roof(sink: SpriteSink, name: str, size, anchor, slope, side=None, eaves=(), rows: int = 0, lift: int = 2) -> None:
+    """A roof-only snow layer saved as '<name>_snow' (same canvas and anchor as '<name>').
+
+    The game draws it over '<name>' in winter. slope: the lit roof polygon; rows > 0 treats it as the quad
+    [eave_l, eave_r, ridge_r, ridge_l] and adds faint seams; side: the shaded hip / rake polygon; eaves: front
+    edges that get the snow's thickness and icicles. lift: how many px the snow piles above the roof.
+    """
+    c = Canvas(*size)
+
+    def up(pts):
+        return [(x, y - lift) for x, y in pts]
+
+    for pts in (slope, up(slope)):
+        c.poly(pts, SNOW[0])
+    if rows:
+        e0, e1, r1, r0 = up(slope)
+        for k in range(1, rows + 1):
+            t = k / (rows + 1)
+            c.line((e0[0] + (r0[0] - e0[0]) * t, e0[1] + (r0[1] - e0[1]) * t),
+                   (e1[0] + (r1[0] - e1[0]) * t, e1[1] + (r1[1] - e1[1]) * t), SNOW[1])
+    if side:
+        for pts in (side, up(side)):
+            c.poly(pts, SNOW[2])
+    for a, b in eaves:
+        c.line(a, b, SNOW[2], 2)
+    outline(c, SNOW[3])
+    rng = rng_for(name, "snow")
+    for a, b in eaves:                                   # icicles hanging off the eaves
+        n = max(abs(b[0] - a[0]), 1)
+        for i in range(0, int(n) + 1, 3):
+            if rng.random() < 0.55:
+                x, y = a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n
+                c.rect(x, y + 2, x, y + 1 + rng.choice((2, 2, 3, 4)), ICE)
+    sink.save(f"{name}_snow", c, anchor)
