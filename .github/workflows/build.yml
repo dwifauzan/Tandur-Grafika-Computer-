@@ -1,4 +1,4 @@
-name: Windows game build
+name: Game build
 
 on:
   push:
@@ -9,8 +9,6 @@ on:
 jobs:
   windows:
     runs-on: windows-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v6
@@ -47,8 +45,47 @@ jobs:
           name: Tandur-Windows-Installer
           path: dist/Tandur-Setup-Windows-x64.exe
           if-no-files-found: error
+
+  macos:
+    strategy:
+      matrix:
+        runner: [macos-latest, macos-15-intel]   # Apple Silicon (arm64) and Intel (x86_64)
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Install packaging dependencies
+        run: python -m pip install -r requirements-build.txt
+      - name: Build macOS app and disk image
+        run: python tools/build.py
+      - name: Check app and disk image
+        run: |
+          dist/Tandur.app/Contents/MacOS/Tandur --help
+          dmg=$(ls dist/Tandur-macOS-*.dmg)
+          hdiutil attach -nobrowse -mountpoint /tmp/tandur "$dmg"
+          test -x /tmp/tandur/Tandur.app/Contents/MacOS/Tandur
+          test -f /tmp/tandur/Tandur.app/Contents/Resources/assets/data/items.json
+          hdiutil detach /tmp/tandur
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tandur-macOS-${{ runner.arch }}
+          path: dist/Tandur-macOS-*.dmg
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" "dist/Tandur-Setup-Windows-x64.exe" --verify-tag --generate-notes --title "Tandur ${{ github.ref_name }}"
+        run: gh release create "${{ github.ref_name }}" installers/* --repo "${{ github.repository }}" --verify-tag --generate-notes --title "Tandur ${{ github.ref_name }}"

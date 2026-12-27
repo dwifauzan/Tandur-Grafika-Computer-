@@ -19,10 +19,12 @@ python -m pytest -q       # tes
 
 ## Paket untuk pemain
 
-Di macOS Apple Silicon, jalankan `python tools/build.py` setelah memasang `requirements-build.txt`.
-Hasilnya `dist/Tandur-macOS-arm64.dmg`: buka DMG, lalu tarik `Tandur.app` ke Applications.
-Pemain tidak perlu memasang Python. Karena build lokal ini belum ditandatangani dengan Developer ID dan
-dinotarisasi Apple, macOS mungkin meminta pembuka pertama memilih **System Settings → Privacy & Security → Open Anyway**.
+Di macOS, unduh `Tandur-macOS-arm64.dmg` (Apple Silicon, M1/M2/M3/...) atau `Tandur-macOS-x86_64.dmg` (Mac Intel)
+dari [GitHub Releases](https://github.com/dwifauzan/Tandur-Grafika-Computer-/releases/latest), buka DMG, lalu tarik
+`Tandur.app` ke Applications. Pemain tidak perlu memasang Python. Karena aplikasi ini belum ditandatangani dengan
+Developer ID dan dinotarisasi Apple, macOS mungkin meminta pembuka pertama memilih
+**System Settings → Privacy & Security → Open Anyway**. Untuk membuat DMG sendiri, jalankan `python tools/build.py`
+di Mac setelah memasang `requirements-build.txt`; hasilnya ada di `dist/`.
 
 Di Windows, unduh `Tandur-Setup-Windows-x64.exe` dari [GitHub Releases](https://github.com/dwifauzan/Tandur-Grafika-Computer-/releases/latest), lalu jalankan installer. Installer membuat shortcut Start Menu dan menyediakan uninstaller. Tidak perlu memasang Python atau mengekstrak ZIP.
 
