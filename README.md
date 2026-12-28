@@ -322,7 +322,8 @@ tepi layar beserta jaraknya bila sasaran di luar layar. Di luar itu pemain tetap
 - **Kedekatan dengan warga**: tiap warga punya satu kado kesukaan sendiri yang menggambarkan pekerjaan atau masa lalunya
   (`loved_by` di `items.json`), misalnya bijih besi untuk Pak Bara. Kado tergeletak di wilayah yang cocok (`found_in`),
   tumbuh lagi setelah 5 hari, dan sebagian didapat dari misi. Arahkan mouse ke kado di tas untuk melihat pemilik dan
-  tempatnya. Dekati warga lalu tekan `F` untuk memberi: kado kesukaannya bernilai 2 hati, kado lain 1 hati. Hati tampil di sebelah nama
+  tempatnya. Dekati warga lalu tekan `F` untuk memberi: kado kesukaannya bernilai 2 hati, kado lain 1 hati.
+  Daftar lengkapnya ada di [docs/kado-warga.md](docs/kado-warga.md). Hati tampil di sebelah nama
   saat berbicara; pada 5 hati warga itu menjadi sahabat dan memberi hadiah balasan. Dialognya ada di `gift.vn`.
 - **Misi** (`assets/data/quests.json`, `core/quests.py`): data murni, tambah misi = tambah entri. Tipe tujuan:
   `action`, `harvest`, `earn`, `discover`, `memory`, `sit`, `paid_total`. Field `min_act` menunda misi sampai babak
