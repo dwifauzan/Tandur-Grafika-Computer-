@@ -45,6 +45,38 @@ def notes(pitches, gap, length, volume=0.4):
     return mix(*[(i * gap, volume, tone(length, 440 * 2 ** ((p - 69) / 12))) for i, p in enumerate(pitches)])
 
 
+def band(samples, low, high):
+    """Keep only low..high Hz, with gentle slopes."""
+    hz = np.maximum(np.fft.rfftfreq(len(samples), 1 / RATE), 1.0)
+    return np.fft.irfft(np.fft.rfft(samples) / np.sqrt((1 + (low / hz) ** 6) * (1 + (hz / high) ** 6)), len(samples))
+
+
+def step(surface, running, seed):
+    """One footfall made of filtered noise, never a pure note: that would hum instead of crunch.
+
+    The heel lands first, then the sole rolls down. Running presses both together and hits harder.
+    """
+    rng = np.random.default_rng(seed)
+    t = _t(0.20)
+    roll = (0.045 if running else 0.075) * rng.uniform(0.9, 1.15)             # seconds from heel to sole
+    hit = lambda at, decay: np.where(t >= at, np.exp(-(t - at) / decay), 0) * rng.uniform(-1, 1, len(t))  # noqa: E731
+    thud = band(hit(0.004, 0.022), 60, 190)
+    if surface == "soft":                                                     # many tiny blades and crumbs
+        grit = np.zeros(len(t))
+        for at in np.concatenate([rng.normal(0.016, 0.009, 26), rng.normal(roll + 0.012, 0.016, 44)]):
+            grit += rng.uniform(0.2, 1.0) * hit(max(at, 0.002), rng.uniform(0.0015, 0.005))
+        parts = ((1.0, band(grit, 350, 2100)), (0.55, thud))
+    elif surface == "stone":                                                  # a dry tap and a short scuff
+        parts = ((1.0, band(hit(0.004, 0.006), 500, 2200)), (0.40, band(hit(roll, 0.016), 800, 2800)), (0.45, thud))
+    else:                                                                     # a plank: the tap rings briefly below it
+        parts = ((0.7, band(hit(0.004, 0.007), 500, 2200)), (0.9, band(hit(0.004, 0.026), 230, 620)),
+                 (0.35, band(hit(roll, 0.014), 400, 1800)), (0.3, thud))
+    out = sum(volume * p / np.sqrt((p ** 2).mean()) for volume, p in parts)
+    out *= np.minimum(t / 0.002, 1) * np.minimum((t[-1] - t) / 0.03, 1)       # no clicks at either end
+    out *= (0.034 if running else 0.022) / np.sqrt((out ** 2).mean())
+    return np.tanh(out / 0.4) * 0.4                                           # round off stray peaks
+
+
 def effects() -> dict:
     return {
         "till": mix((0, 0.6, tone(0.14, 150, 60)), (0.01, 0.5, noise(0.20, 14))),
@@ -63,13 +95,9 @@ def effects() -> dict:
         "quest": notes((67, 72, 76, 79, 84), 0.09, 0.45, 0.32),
         "pet": mix((0, 0.32, tone(0.12, 620, 900)), (0.13, 0.32, tone(0.16, 760, 1080))),
         "sleep": notes((79, 76, 72, 67), 0.20, 0.60, 0.30),
-        # footsteps: _0 and _1 are the two feet, a little apart in pitch so walking does not sound mechanical
-        **{f"step_soft_{i}": mix((0, 0.40, noise(0.10, 16, decay=6, seed=10 + i)), (0, 0.25, tone(0.07, 115 - 15 * i, 70)))
-           for i in (0, 1)},
-        **{f"step_stone_{i}": mix((0, 0.22, noise(0.05, 4, seed=12 + i)), (0, 0.30, tone(0.06, 330 - 40 * i, 210)))
-           for i in (0, 1)},
-        **{f"step_wood_{i}": mix((0, 0.30, tone(0.11, 205 - 25 * i, 150, overtone=0.6)), (0, 0.18, noise(0.05, 9, seed=14 + i)))
-           for i in (0, 1)},
+        **{f"step_{surface}_{gait}_{i}": step(surface, gait == "run", seed=100 + 10 * n + i)
+           for n, (surface, gait) in enumerate((s, g) for s in ("soft", "stone", "wood") for g in ("walk", "run"))
+           for i in range(4)},
         "click": mix((0, 0.30, tone(0.05, 520, 400)), (0, 0.12, noise(0.03, 5, seed=7))),
     }
 

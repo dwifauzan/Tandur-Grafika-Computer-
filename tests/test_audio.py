@@ -43,7 +43,7 @@ def test_every_sound_the_game_plays_is_shipped_short_and_audible():
     shipped = {p.stem: p for p in (ASSETS / "audio" / "sfx").glob("*.wav")}
     assert set(shipped) == set(gen_sfx.effects())
     used = {"till", "water", "plant"}                     # played as sfx.play(res.kind)
-    used |= {f"step_{s}_{foot}" for s in ("soft", "stone", "wood") for foot in (0, 1)}      # PlayScene._footsteps
+    used |= {f"step_{s}_{g}_{i}" for s in ("soft", "stone", "wood") for g in ("walk", "run") for i in range(4)}      # PlayScene._footsteps
     for folder in ("scenes", "ui", "vn"):
         for source in (ROOT / folder).glob("*.py"):
             for call in re.findall(r"sfx\.play\((.*)\)", source.read_text(encoding="utf-8")):

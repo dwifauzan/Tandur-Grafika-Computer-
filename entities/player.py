@@ -67,7 +67,8 @@ class Player(Character):
 
         # Normalize so diagonals are not faster, then convert pixels -> grid.
         length = (move_x * move_x + move_y * move_y) ** 0.5
-        speed = PLAYER_WALK_SPEED * (PLAYER_RUN_MULT if inp.held("run") else 1.0)
+        self.pace = PLAYER_RUN_MULT if inp.held("run") else 1.0
+        speed = PLAYER_WALK_SPEED * self.pace
         dx = move_x / length * speed * dt
         dy = move_y / length * speed * dt
         dgx, dgy = world_to_grid(dx, dy, TILE_WIDTH, TILE_HEIGHT)

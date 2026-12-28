@@ -337,7 +337,7 @@ tepi layar beserta jaraknya bila sasaran di luar layar. Di luar itu pemain tetap
 - **Musik** (`core/audio.py`): instrumental orisinal 40 detik diputar berulang selama bermain. Volume di menu jeda
   tersimpan bersama progres permainan. `python tools/gen_music.py` membuat ulang `assets/audio/valley.wav`.
 - **Efek suara** (`core/audio.py`, kelas `Sfx`): mencangkul, menyiram, menanam, panen, memancing, menjual, menempa alat,
-  misi selesai, tidur, tombol, langkah kaki pemain dan warga (tanah, batu, kayu; lari lebih cepat), dan lainnya. Semua dibuat dari kode oleh `python tools/gen_sfx.py` ke `assets/audio/sfx/`.
+  misi selesai, tidur, tombol, langkah kaki pemain dan warga (tanah, batu, kayu; jalan dan lari; pas saat kaki menapak), dan lainnya. Semua dibuat dari kode oleh `python tools/gen_sfx.py` ke `assets/audio/sfx/`.
   Menambah suara = satu entri di `effects()` lalu panggil `game.sfx.play("nama")`.
 
 ## Struktur

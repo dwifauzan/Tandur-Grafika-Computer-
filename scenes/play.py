@@ -8,7 +8,7 @@ import glfw
 
 from config import (
     ASSETS, BEST_FRIEND_GOLD, CAMERA_SMOOTHING, ENERGY_COST, ENERGY_MAX, FAINT_ENERGY, HEARTS_MAX,
-    INTERACT_RADIUS, MASTERY_STREAK, OBJECT_LIMITS, PLAYER_RUN_MULT, START_MAP, TILE_HEIGHT, TILE_WIDTH, TOOL_LEVEL_MAX,
+    INTERACT_RADIUS, MASTERY_STREAK, OBJECT_LIMITS, START_MAP, TILE_HEIGHT, TILE_WIDTH, TOOL_LEVEL_MAX,
     TOOL_REACH, TOOL_UPGRADE_COST,
 )
 from core.clock import DAYS_PER_SEASON
@@ -69,7 +69,7 @@ PARTICLE_COLORS = {"till": (0.50, 0.34, 0.20), "water": (0.52, 0.78, 0.96),
 FISH = ("fish_nila", "fish_mas", "fish_lele")
 BITE_WINDOW = 2.5                 # seconds to react to a bite with the basic rod
 STEP_SURFACE = {"stone": "stone", "planks": "wood"}      # ground kind -> footstep sound; anything else is soft
-HEAR_STEPS = 8.0                  # tiles: villagers further away than this walk silently
+HEAR_STEPS = 6.0                  # tiles: villagers further away than this walk silently
 TOOL_NAMES = {"hoe": "Cangkul", "can": "Penyiram", "rod": "Pancing"}
 TOOL_RANKS = {1: "", 2: " Baja", 3: " Emas"}
 
@@ -114,6 +114,7 @@ class PlayScene(Scene):
         self.player = Player(*self.map.spawn)
         self.npcs, self.interactables, self.critters = [], [], []
         self._rng = random.Random(11)
+        self._step_variant = 0
         self._spawn_entities([e for e in self.map.entities if e.get("min_act", 0) <= self.story.act])
         self.map.dynamic_blockers = {(round(n.gx), round(n.gy)) for n in self.npcs}
         data, g.pending_load = g.pending_load, None
@@ -577,7 +578,7 @@ class PlayScene(Scene):
         minutes = g.clock.minutes
         for npc in self.npcs:
             npc.update(dt, self.map, minutes, self.player)
-        self._footsteps(dt, inp.held("run"))
+        self._footsteps()
         me = (round(self.player.gx), round(self.player.gy))
         self.map.dynamic_blockers = {(round(n.gx), round(n.gy)) for n in self.npcs} - {me}
         ctx = self._ctx
@@ -617,16 +618,19 @@ class PlayScene(Scene):
         self.camera.follow(*self.player.world_position, CAMERA_SMOOTHING, dt)
         self.camera.clamp(*g.gfx.world_view_size)
 
-    def _footsteps(self, dt, running):
-        """You and every villager nearby; sprinting is quicker and louder."""
+    def _footsteps(self):
+        """You and every villager nearby. Sprinting has its own, heavier steps."""
         for c in (self.player, *self.npcs):
-            run = running and c is self.player
-            if not c.footstep(dt * (PLAYER_RUN_MULT if run else 1.0)):
+            if not c.footstep():
                 continue
             near = 1.0 - math.hypot(c.gx - self.player.gx, c.gy - self.player.gy) / HEAR_STEPS
-            if near > 0:
-                surface = STEP_SURFACE.get(self.map.kind_at(round(c.gx), round(c.gy)), "soft")
-                self.game.sfx.play(f"step_{surface}_{c.foot}", near * (0.8 if run else 0.5))
+            if near <= 0:
+                continue
+            surface = STEP_SURFACE.get(self.map.kind_at(round(c.gx), round(c.gy)), "soft")
+            gait = "run" if c.pace > 1 else "walk"
+            self._step_variant = (self._step_variant + self._rng.randint(1, 3)) % 4         # never the same one twice in a row
+            volume = near * self._rng.uniform(0.75, 1.0) * (1.0 if c is self.player else 0.5)
+            self.game.sfx.play(f"step_{surface}_{gait}_{self._step_variant}", volume)
 
     def _open_pause(self):
         from scenes.pause import PauseScene
