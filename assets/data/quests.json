@@ -33,5 +33,7 @@
 
   {"id": "q_half", "chapter": 3, "title": "Separuh Jalan", "giver": "Pak Rentenir", "requires": ["q_first_pay"], "desc": "Lunasi sampai total 3.000 keping utang terbayar.", "objectives": [{"type": "paid_total", "n": 3000, "label": "Total utang terbayar"}], "reward": {"gold": 300, "rings": 3}, "lesson": "Disiplin membayar utang membuka kepercayaan. Dengan utang lebih ringan, kamu bisa berani berinvestasi."},
 
-  {"id": "q_free", "chapter": 4, "title": "Bebas Utang", "giver": "Pak Rentenir", "requires": ["q_half"], "desc": "Lunasi seluruh utang warisan.", "objectives": [{"type": "paid_total", "n": 6000, "label": "Total utang terbayar"}], "reward": {"gold": 500, "rings": 5}, "lesson": "Kebebasan finansial dimulai dari mencatat pemasukan, menahan pengeluaran, dan melunasi kewajiban tepat waktu."}
+  {"id": "q_free", "chapter": 4, "title": "Bebas Utang", "giver": "Pak Rentenir", "requires": ["q_half"], "desc": "Lunasi seluruh utang warisan.", "objectives": [{"type": "paid_total", "n": 6000, "label": "Total utang terbayar"}], "reward": {"gold": 500, "rings": 5}, "lesson": "Kebebasan finansial dimulai dari mencatat pemasukan, menahan pengeluaran, dan melunasi kewajiban tepat waktu."},
+
+  {"id": "q_coop", "chapter": 5, "title": "Koperasi Lentera", "giver": "Bibi Sekar", "min_act": 5, "desc": "Isi gerobak koperasi: hasilkan 1.500 keping dari menjual hasil panen ke Pak Darto.", "objectives": [{"type": "earn", "kind": "produce", "n": 1500, "label": "Keping dari penjualan"}], "reward": {"gold": 300}, "lesson": "Koperasi dimiliki bersama: anggota menyetor bersama, untung dibagi menurut setoran, dan sebagian disimpan sebagai dana darurat."}
 ]

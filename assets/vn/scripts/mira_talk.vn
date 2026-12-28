@@ -28,7 +28,7 @@ mira(neutral): Dangkal di pinggir, dalam di tengah. Jangan berenang sendirian ka
 goto menu_main
 
 label fish
-mira(happy): Ikan mas, lele, kadang belut kalau hujan. Nanti kalau kau punya pancing, aku ajari lemparan yang benar.
+mira(happy): Ikan mas, lele, kadang belut kalau hujan. Pakai pancingmu, lempar pelan ke arah bayangan ikan, lalu sabar.
 goto menu_main
 
 label pines

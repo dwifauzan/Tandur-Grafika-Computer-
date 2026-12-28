@@ -1,0 +1,41 @@
+# Sekar, home at last (she appears once the debt is paid).
+label start
+show sekar at=center expr=happy
+if coop_founded goto founded
+if sekar_met goto again
+sekar: Rumah ini terdengar lain sekarang. Ada suara cangkul lagi di pagi hari.
+goto ask
+
+label founded
+sekar: Gerobak ketiga pulang kosong tadi pagi, {player_name}. Kosong itu bagus. Artinya semua laku.
+goto ask
+
+label again
+sekar: Ah, {player_name}. Duduklah sebentar, tanahnya tidak akan lari.
+
+label ask
+menu
+* Seperti apa kota itu? -> city
+* Kenapa Bibi memilih aku? -> why
+* Apa yang Bibi catat di buku cokelat itu? -> book
+* Sampai nanti, Bi -> bye
+
+label city
+sekar(neutral): Ramai, dan tidak ada yang tahu sayurnya datang dari mana. Seorang anak bertanya padaku apakah wortel tumbuh di pohon.
+sekar(happy): Kubawakan dia satu yang masih ada tanahnya. Matanya sebesar piring.
+goto ask
+
+label why
+sekar(neutral): Waktu kecil kau menanam biji jeruk di gelas, lalu menyiramnya tiap hari selama setahun. Tidak pernah tumbuh.
+sekar(happy): Kau tetap menyiramnya. Orang seperti itu yang kucari.
+goto ask
+
+label book
+sekar(neutral): Tiga hal. Yang masuk, yang keluar, dan yang kusyukuri hari itu.
+sekar(happy): Kolom ketiga tidak pernah kosong, bahkan waktu kolom pertama nol.
+goto ask
+
+label bye
+sekar(happy): Hati-hati. Dan jangan lupa makan, petani juga perlu disiram.
+hide sekar
+end

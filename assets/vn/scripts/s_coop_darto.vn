@@ -1,0 +1,29 @@
+# Epilogue 3: the middleman. A choice with a lasting effect: cash now, or a share of every sale.
+label start
+show darto at=center expr=worried
+darto: Jadi benar. Kota membeli langsung. Lalu aku ini apa? Papan nama di tengah alun-alun?
+darto(neutral): Jangan salah paham. Aku senang lembah ini maju. Tapi dua puluh tahun aku yang mengangkut sayur kalian lewat jalan berlumpur.
+: Pak Darto punya gerobak, kuda, dan kenalan di sepanjang jalan. Koperasi belum punya satu pun.
+darto(happy): Begini saja. Aku urus angkutannya. Untuk rintisan ladangmu, ada dua cara aku membayarmu.
+menu
+* Bagi hasil: 10% lebih mahal untuk setiap panen, seterusnya -> share
+* Tunai: 500 keping sekarang -> cash
+
+label share
+set coop_share = true
+darto(surprised): Bagi hasil? Kau percaya koperasinya akan jalan, rupanya.
+darto(happy): Baik! Mulai hari ini kita naik satu gerobak. Kalau untung, untung bersama.
+: (Bagi hasil: Pak Darto membayar 10% lebih mahal untuk setiap hasil panenmu.)
+goto close
+
+label cash
+set gold += 500
+darto(happy): Uang di tangan. Aku mengerti. Tidak semua orang suka menunggu.
+darto(neutral): Lima ratus keping, dan tak ada utang di antara kita.
+: (Tunai: kau menerima 500 keping sekarang.)
+
+label close
+darto(neutral): Gerobaknya siap. Tinggal isinya. Bilang pada Sekar, pesanan pertama kuangkut gratis.
+set coop_darto_done = true
+hide darto
+end

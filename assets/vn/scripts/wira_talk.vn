@@ -35,7 +35,7 @@ wira(happy): Rupanya dia sudah tahu siapa penggantinya.
 goto ask
 
 label why
-wira(worried): Tiga tahun lalu kemarau panjang. Sumur lembah kering, panen gagal di semua ladang.
+wira(worried): Sepuluh tahun lalu kemarau panjang. Sumur lembah kering, panen gagal di semua ladang.
 wira: Sekar meminjam pada Pak Rentenir untuk menggali ulang sumur itu. Bukan untuk dirinya sendiri, untuk kita semua.
 wira(neutral): Sebab itu utangnya sebesar itu. Dan sebab itu aku tidak pernah menyalahkannya.
 goto ask

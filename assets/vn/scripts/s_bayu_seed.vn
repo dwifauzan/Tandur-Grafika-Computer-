@@ -1,0 +1,35 @@
+# Epilogue 7: passing it on. The story ends the way it began, with a few seeds.
+label start
+show bayu at=center expr=neutral
+bayu: Kak... aku mau tanya. Tapi jangan ditertawakan.
+bayu(worried): Aku mau punya ladang sendiri. Satu petak saja. Tapi aku tidak tahu mulai dari mana.
+menu
+* Mulai dari lobak. Cepat panen, murah benihnya -> small
+* Mulai dari mencatat setiap keping -> book
+* Mulai dari tetangga yang mau membantu -> friends
+
+label small
+bayu(surprised): Dari yang kecil dulu? Seperti kata kertas di saku orang-orangan sawah itu!
+goto give
+
+label book
+bayu(surprised): Mencatat? Kakek Harun juga bilang begitu! Katanya, orang yang mencatat biasanya sampai.
+goto give
+
+label friends
+bayu(happy): Kalau itu aku punya banyak! Bebek dihitung, tidak?
+
+label give
+: Kau merogoh saku. Lima butir benih lobak, sama seperti yang pernah ditaruh seseorang di telapak tanganmu.
+bayu(surprised): Untukku?
+bayu(happy): Nanti kalau panen, yang pertama buat Kakak! Yang kedua juga!
+hide bayu
+: Ia berlari ke arah petak kosong di balik pagar, lalu berhenti, dan untuk sekali ini berjalan pelan-pelan supaya benihnya tidak jatuh.
+show sekar at=center expr=happy
+sekar: Dulu aku menulis, "Ladang ini milikmu sekarang. Jangan biarkan ia mati."
+sekar(neutral): Ternyata suratnya kurang satu kalimat.
+sekar(happy): "Dan kalau sudah waktunya, berikan benihnya pada orang berikutnya."
+hide sekar
+: TAMAT BUKU KEDUA: KOPERASI LENTERA. Musim berikutnya sudah menunggu.
+set coop_founded = true
+end

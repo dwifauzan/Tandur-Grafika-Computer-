@@ -1,0 +1,25 @@
+# Epilogue event day: the first convoy leaves for the city.
+label start
+bg dawn
+wait 0.5
+: Pagi itu alun-alun lebih ramai daripada hari festival. Tiga gerobak berjajar, penuh sampai ke bibir baknya.
+show darto at=left expr=happy
+show sekar at=right expr=happy
+darto: Kencangkan talinya! Tomat di atas, lobak di bawah! Siapa yang menaruh ayam di gerobakku?
+sekar: Sepuluh tahun lalu aku menggambar ini di buku catatan. Gambarku jelek sekali. Aslinya lebih bagus.
+hide darto
+show rentenir at=left expr=neutral
+rentenir: Tercatat: tiga gerobak, sembilan keluarga, dana darurat terisi. Mira sudah memeriksanya dua kali.
+if shared_water goto shared
+goto depart
+
+label shared
+rentenir(happy): Dan di halaman pertama kutulis: "Dimulai dari satu sumur yang dibuka untuk semua orang." Itu kau.
+
+label depart
+hide rentenir
+: Kentongan dipukul sekali. Roda berderit, lalu berputar. Seluruh lembah berjalan mengantar sampai ke tikungan terakhir.
+hide sekar
+bg none
+: Saat debu jalan mulai turun, seseorang menarik ujung bajumu. Bayu. Untuk pertama kalinya, ia berdiri diam.
+end

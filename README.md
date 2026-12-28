@@ -242,7 +242,7 @@ misi.
 ### Kisah utama: selalu ada satu tujuan
 
 Babak mengatur suasana dunia; **kisah utama** (`core/storyline.py`, `assets/data/story.json`) mengatur apa yang harus
-dikerjakan. Kisah adalah rantai 21 *beat*. Hanya satu beat aktif pada satu waktu, teksnya tampil di kiri atas dengan
+dikerjakan. Kisah adalah rantai 29 *beat*. Hanya satu beat aktif pada satu waktu, teksnya tampil di kiri atas dengan
 bintang, dan **kompas cerita** menunjuk sasarannya: tanda seru emas di atas orang atau tempat tujuan, atau panah di
 tepi layar beserta jaraknya bila sasaran di luar layar. Di luar itu pemain tetap bebas bertani dan menjelajah.
 
@@ -254,12 +254,14 @@ tepi layar beserta jaraknya bila sasaran di luar layar. Di luar itu pemain tetap
 | 3. Kemarau | **Rapat desa**: berbagi sumur atau menyimpannya (pilihan permanen). Dapur umum Bu Lastri. Bertahan sampai hujan |
 | 4. Lentera | Surat Sekar di lentera air terjun. Rahasia Pak Rentenir dan Mira terbuka. Melunasi utang |
 | Epilog | Festival Panen dan kepulangan Sekar |
+| Buku kedua: Koperasi Lentera (setelah festival) | Sekar mengajak mendirikan koperasi. Harun menebus kegagalan koperasi lama, Pak Darto menjadi pengangkut (pilihan permanen: bagi hasil +10% atau 500 keping tunai), pesanan pertama kota, Kakek Wira dan Sekar berdamai, patungan embung Bu Sari, **hari peristiwa** keberangkatan gerobak, dan lima benih untuk Bayu |
 
 - Jenis beat: `talk` (dialog khusus menggantikan obrolan biasa), `at` (adegan mulai saat tiba di suatu tempat),
   menunggu misi, bendera, atau babak; `morning` menjadikannya hari peristiwa yang dimulai saat bangun tidur.
 - **Pilihan berakibat**: berbagi sumur saat kemarau membuat menyiram makin berat (+1 energi) tetapi Pak Darto memberi
   harga sahabat (+10%) untuk seterusnya, dan disebut di epilog.
 
+- **Sekar pulang**: warga dengan `min_act` di `tools/gen_map.py` baru muncul saat babak itu tiba.
 - **Empat akhir** bergantung pada cara bermain: *Penjaga Kenangan* (menemukan kelima kenangan Sekar), *Petani yang Gigih*
   (dua kali atau lebih menunggak), *Si Teliti* (lunas dalam 6 musim), atau *Tangan yang Tekun*.
 - **Kenangan Sekar**: sejak Babak 2, memeriksa sumur, kincir, orang-orangan sawah, pohon raksasa di hutan, dan lentera
@@ -343,7 +345,7 @@ tests/             pytest
 | Tambah objek | Sprite di `tools/art/` (properti desa ada di `village.py`), daftar di `assets/data/objects.json` (`frames`/`fps` untuk animasi, `sway` untuk goyangan angin, `lit` untuk sprite malam). Tambah sumber cahaya di `LIGHT_SOURCES` (`scenes/play.py`). |
 | Tambah misi | Satu entri di `assets/data/quests.json`. |
 | Tambah langkah cerita | Satu beat di `assets/data/story.json` (format di `core/storyline.py`) dan script `.vn`-nya. |
-| Tambah warga | Palet di `tools/art/characters.py`, entri di `assets/vn/characters.json`, lalu NPC dengan `schedule` di `tools/gen_map.py`. |
+| Tambah warga | Palet di `tools/art/characters.py`, entri di `assets/vn/characters.json`, lalu NPC dengan `schedule` (dan `min_act` bila baru muncul di babak tertentu) di `tools/gen_map.py`. |
 | Tambah hewan | Kelas di `entities/critter.py`, lalu entri `{"type": "critter", "kind": ...}` di peta. |
 | Tambah dialog | `assets/vn/scripts/<nama>.vn`. |
 | Screenshot tanpa main | `python tools/snap.py OUT_DIR` |

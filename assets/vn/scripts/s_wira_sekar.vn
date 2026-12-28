@@ -1,0 +1,37 @@
+# Epilogue 5: Wira and Sekar finally talk.
+label start
+show wira at=center expr=worried
+wira: Kambingnya... eh, pagarnya perlu diperbaiki. Aku sedang sibuk.
+wira(neutral): ...Kau tidak percaya, ya. Sama saja dengan bibimu.
+wira(worried): Sepuluh tahun lalu dia minta aku jadi penjamin, dan aku bilang lembah ini sudah habis. Sekarang lihatlah. Dengan muka apa aku menemuinya?
+menu
+* Kakek yang menjaga kunci ladangnya -> key
+* Bibi sendiri yang menanyakan Kakek -> asked
+
+label key
+wira(surprised): Kunci itu? Itu cuma... aku cuma tidak mau ladangnya dicuri orang.
+goto arrive
+
+label asked
+wira(surprised): Dia menanyakan aku?
+
+label arrive
+show sekar at=right expr=neutral
+sekar: Tiga musim, Wira. Tiap pagi kau membuka jendela rumahku supaya tidak lembap. Harun menulis semuanya padaku.
+wira(worried): Aku menolak menjaminmu, Sekar.
+sekar(neutral): Ya. Dan aku marah. Lalu di kota aku sadar, takut itu bukan pengkhianatan. Kau hanya tidak mau melihatku jatuh.
+if mem_tree goto oath
+sekar(happy): Lagi pula, yang kau jaga jauh lebih lama dari yang kau tolak.
+goto close
+
+label oath
+sekar(happy): Ukiran di pohon tua itu masih ada. Kita berjanji menjaga hutan selama ladang di bawahnya hidup. Kau menepatinya, sendirian.
+
+label close
+wira(happy): ...Masih suka teh pahit?
+sekar(happy): Lebih pahit dari dulu.
+: Keduanya duduk di beranda sampai teh di teko dingin. Tidak ada yang merasa perlu mengisi sunyinya.
+hide sekar
+wira(neutral): Satu hal, Nak. Koperasi yang dulu mati karena kemarau. Bicaralah dengan Sari. Dia punya rencana soal air.
+hide wira
+end

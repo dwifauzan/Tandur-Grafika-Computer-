@@ -1,0 +1,41 @@
+# Epilogue 6: chipping in for Bu Sari's reservoir (500 keping).
+label start
+show sari at=center expr=neutral
+if embung_asked goto again
+set embung_asked = true
+sari: Ingat waktu sawahku retak? Aku bersumpah mau gali embung. Kolam kecil untuk menampung hujan.
+sari(happy): Semua sudah patungan. Joko menyumbang jaring, Bara menempa pintu airnya, Lastri memberi makan yang menggali.
+sari(worried): Tinggal batu untuk dindingnya. Kurang lima ratus keping.
+goto ask
+
+label again
+sari(neutral): Embungnya sudah setengah jadi. Tinggal batu dindingnya, lima ratus keping.
+
+label ask
+menu
+* Ini bagianku: 500 keping -> pay
+* Kenapa harus sekarang? Kemaraunya sudah lewat -> why
+* Uangku belum cukup -> later
+
+label why
+sari(neutral): Justru karena sudah lewat. Waktu kemarau, semua orang butuh air dan tak ada yang punya uang.
+sari(happy): Payung dibeli waktu cerah, kan? Harganya lebih murah, dan tidak perlu berebut.
+goto ask
+
+label pay
+if gold < 500 goto poor
+set gold -= 500
+set embung_done = true
+sari(surprised): Sungguh? Lima ratus, sekaligus?
+sari(happy): Kalau hujan pertama mengisinya, namamu kuukir di pintu airnya. Tidak boleh menolak.
+: Sore itu seisi desa berbaris mengoper batu dari tangan ke tangan, sampai matahari turun ke balik bukit.
+hide sari
+end
+
+label poor
+sari(neutral): Kepingmu belum lima ratus. Simpan dulu, jangan sampai kau sendiri kehabisan modal.
+
+label later
+sari(happy): Tidak apa-apa. Batu tidak ke mana-mana.
+hide sari
+end

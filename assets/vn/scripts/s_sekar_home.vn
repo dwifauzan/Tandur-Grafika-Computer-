@@ -1,0 +1,21 @@
+# Epilogue 1: the morning after the festival. Sekar brings home a problem, not only a road.
+label start
+set sekar_met = true
+show sekar at=center expr=happy
+sekar: Kau bangun lebih pagi dariku. Dulu itu kebiasaanku, tahu.
+sekar(neutral): Tiga musim aku di kota. Jalannya jadi. Pedagang di sana mau membeli langsung dari kita.
+sekar(worried): Tapi mereka tidak mau membeli dari satu petani. Mereka mau pasokan tetap, tiap minggu, dari satu nama yang bisa dipegang.
+menu
+* Satu nama? Maksud Bibi koperasi? -> coop
+* Aku bisa menanam lebih banyak sendirian -> alone
+
+label alone
+sekar(happy): Itu yang kupikirkan dulu. Lalu datang kemarau, dan satu ladang tak pernah cukup.
+sekar(neutral): Satu orang jatuh, pasokan putus. Sepuluh orang bergantian, pasokan jalan terus.
+
+label coop
+sekar(happy): Koperasi. Milik bersama, untung dibagi menurut setoran, dan ada simpanan untuk hari buruk.
+sekar(worried): Dulu lembah ini pernah punya satu. Bangkrut dihantam kemarau. Juru hitungnya menanggung malunya sendirian sampai sekarang.
+sekar(neutral): Kau tahu siapa yang kumaksud. Temui Harun. Kalau aku yang meminta, dia pasti menolak.
+hide sekar
+end

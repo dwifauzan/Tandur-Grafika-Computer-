@@ -48,7 +48,7 @@ label close
 sekar(neutral): Jalan ke kota sudah jadi. Mulai musim depan, hasil lembah ini dijual langsung, tanpa tengkulak, tanpa utang darurat.
 hide sekar
 : Malam itu seluruh lembah menari di bawah lentera. Utang sudah lunas, tapi ceritamu belum.
-: TAMAT. Ladangmu tetap menunggu: tanam, panen, jelajahi, dan teruslah tumbuh.
+: TAMAT BUKU PERTAMA. Besok pagi Bibi Sekar ingin bicara denganmu. Katanya, ini soal lembah, bukan soal utang.
 set festival_done = true
 bg none
 end

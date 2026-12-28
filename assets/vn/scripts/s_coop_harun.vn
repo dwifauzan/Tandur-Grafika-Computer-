@@ -1,0 +1,29 @@
+# Epilogue 2: Harun, who still carries the first cooperative's failure.
+label start
+show rentenir at=center expr=neutral
+rentenir: Koperasi. Dia menyuruhmu, bukan?
+rentenir(worried): Aku sudah pernah menghitung untuk satu lembah. Tiga puluh dua keluarga menitipkan simpanan padaku. Kemarau datang, dan semuanya habis.
+menu
+* Apa yang salah waktu itu? -> wrong
+* Kas Koperasi Sekar itu sudah Bapak siapkan sejak lama -> ready
+
+label wrong
+rentenir(neutral): Semua simpanan kami tanam lagi. Tak sekeping pun disisihkan. Hitungannya untung, selama hujan turun.
+rentenir: Aku tahu risikonya, tapi tidak mengatakannya dengan cukup keras. Itu kesalahan yang kubawa.
+goto rule
+
+label ready
+rentenir(surprised): ...Kau membaca kolom itu dengan teliti.
+rentenir(neutral): Sepuluh tahun aku mengisinya sedikit demi sedikit. Barangkali memang menunggu ada yang bertanya.
+
+label rule
+rentenir(neutral): Baik. Tapi dengan satu aturan: dari setiap sepuluh keping, satu keping masuk dana darurat. Tidak boleh disentuh saat musim baik.
+show mira at=left expr=happy
+mira: Dan bukunya dibuka untuk semua anggota. Tiap bulan, di papan desa. Aku yang menuliskannya.
+rentenir(surprised): Mira...
+mira(happy): Ayah yang mengajariku berhitung. Sekarang giliran Ayah diperiksa.
+hide mira
+rentenir(happy): Kalau begitu, tulis namaku yang benar di halaman pertama. Harun. Bendahara.
+rentenir(neutral): Sekarang bicaralah dengan Darto. Kalau kota membeli langsung dari kita, lapaknya yang paling dulu terkena.
+hide rentenir
+end

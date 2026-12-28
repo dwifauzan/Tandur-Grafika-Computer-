@@ -1,0 +1,27 @@
+# Epilogue 4: the first order. Needs 12 produce of any kind.
+label start
+show sekar at=center expr=neutral
+if coop_order_asked goto again
+set coop_order_asked = true
+sekar: Suratnya datang pagi ini. Pesanan pertama: dua belas hasil panen, apa saja, asal segar.
+sekar(happy): Kecil, memang. Tapi mereka cuma ingin tahu satu hal: apakah kita menepati janji.
+goto deliver
+
+label again
+sekar(happy): Bagaimana, sudah ada dua belas hasil panen untuk kota?
+
+label deliver
+emit take_produce 12
+if gave_ok goto thanks
+sekar(neutral): Belum cukup dua belas. Tidak apa-apa, sayur tidak tumbuh karena dipelototi. Kembalilah kalau sudah siap.
+hide sekar
+end
+
+label thanks
+set coop_order_done = true
+sekar(surprised): Dua belas, dan segar semua!
+: Peti-peti itu dipaku rapat. Di tutupnya Bayu mengecap gambar lentera dengan arang.
+sekar(happy): "Koperasi Lentera Sekar." Bukan aku yang memberi nama itu, sungguh.
+sekar(worried): Ada satu orang yang belum datang melihatnya. Sejak aku pulang, Wira selalu punya alasan untuk pergi ke kandang.
+hide sekar
+end

@@ -1886,6 +1886,44 @@
   },
   {
    "type": "npc",
+   "id": "sekar",
+   "name": "Sekar",
+   "sprite": "sekar",
+   "x": 10,
+   "y": 10,
+   "min_act": 5,
+   "facing": "down",
+   "script": "sekar_talk",
+   "prompt": "Bicara",
+   "schedule": [
+    [
+     360,
+     10,
+     10,
+     "down"
+    ],
+    [
+     600,
+     23,
+     17,
+     "down"
+    ],
+    [
+     960,
+     9,
+     18,
+     "left"
+    ],
+    [
+     1200,
+     10,
+     10,
+     "down"
+    ]
+   ]
+  },
+  {
+   "type": "npc",
    "id": "wira",
    "name": "Kakek Wira",
    "sprite": "wira",

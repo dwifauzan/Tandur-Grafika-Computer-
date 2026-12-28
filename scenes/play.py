@@ -62,6 +62,7 @@ LIGHT_SOURCES = {          # object sprite -> list of (dx, dy, radius, intensity
 }
 CHIMNEYS = {"house": (-8, -60), "house_blue": (-8, -60), "house_green": (-8, -60)}   # where the smoke comes out
 LOOSE_CHICKENS = ((15, 21), (12, 13), (29, 13))                                    # story event: where they ran to
+COOP_PRICE_BONUS = 0.10           # revenue share chosen in the epilogue (s_coop_darto.vn)
 SHARE_PRICE_BONUS = 0.10          # Pak Darto's "friend price" if you shared the well in the drought
 PARTICLE_COLORS = {"till": (0.50, 0.34, 0.20), "water": (0.52, 0.78, 0.96),
                    "plant": (0.50, 0.80, 0.40), "harvest": (1.0, 0.90, 0.40)}
@@ -110,7 +111,7 @@ class PlayScene(Scene):
         self.player = Player(*self.map.spawn)
         self.npcs, self.interactables, self.critters = [], [], []
         self._rng = random.Random(11)
-        self._spawn_entities(self.map.entities)
+        self._spawn_entities([e for e in self.map.entities if e.get("min_act", 0) <= self.story.act])
         self.map.dynamic_blockers = {(round(n.gx), round(n.gy)) for n in self.npcs}
         data, g.pending_load = g.pending_load, None
         if data:                                                  # continue a saved game
@@ -330,10 +331,11 @@ class PlayScene(Scene):
                 self.toasts.add("Hujan turun. Seluruh kebunmu tersiram.")
 
     def _check_act(self, new_day=False):
-        clock = self.game.clock
+        clock, before = self.game.clock, self.story.act
         act = self.story.advance(clock.day, lambda q: self.quests.status(q) == "done", new_day)
         if act is None:
             return
+        self._spawn_entities([e for e in self.map.entities if before < e.get("min_act", 0) <= act])      # Sekar comes home
         self.world.dry = self.story.drought
         self.world.lanterns_lit = act >= LENTERA
         self.atmo.set_day(int(self.game.state.get("world_seed")), clock.day, clock.season, act)
@@ -418,6 +420,11 @@ class PlayScene(Scene):
             self.game.state.add("gold", bonus)
             total += bonus
             self.toasts.add(f"Harga sahabat: +{bonus} keping")
+        if base and self.game.state.get("coop_share"):
+            bonus = round(base * COOP_PRICE_BONUS)
+            self.game.state.add("gold", bonus)
+            total += bonus
+            self.toasts.add(f"Bagi hasil koperasi: +{bonus} keping")
         self.game.state.set("last_sale", total)
         if total:
             self._quest("earn", total, kind="produce")

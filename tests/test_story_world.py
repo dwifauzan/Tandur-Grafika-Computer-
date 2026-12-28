@@ -1,10 +1,13 @@
 """Story acts, weather, height/stairs, and act-gated missions (pure logic, no window)."""
-from config import ASSETS
+from config import ASSETS, OBJECT_LIMITS, START_MAP
 from core.clock import DAYS_PER_SEASON
 from core.quests import QuestLog
 from core.state import GameState
 from core.story import (AKAR, BERTAHAN, DROUGHT_DAYS, DROUGHT_PAID, EPILOG, KEMARAU, LENTERA, MEMORIES, PROLOG,
                         Story)
+from core.storyline import Storyline
+from vn.library import VNLibrary
+from vn.runtime import VNRuntime
 from world.atmosphere import weather_for
 from world.chunks import CHUNK, ChunkWorld, generate_chunk
 from world.tilemap import TileMap, load_object_defs
@@ -121,3 +124,52 @@ def test_act_gated_quests_wait_for_their_act():
     assert q.status("q_drought") == "active" and q.status("q_falls") == "active"
     done, _ = q.notify("earn", 600)
     assert "q_drought" in [d.id for d in done]
+
+
+def test_the_cooperative_epilogue_plays_from_festival_to_the_last_seed():
+    """Walk every epilogue beat through its real dialogue, always picking the first menu option."""
+    beats = Storyline(ASSETS / "data" / "story.json", GameState()).beats
+    first = next(i for i, b in enumerate(beats) if b["id"] == "b_home")
+    assert first == 20                                     # finished saves are parked here: it must stay in place
+    s = GameState({"act": EPILOG, "beat": first, "beat_on": True, "gold": 600, "shared_water": True, "mem_tree": True})
+    sl = Storyline(ASSETS / "data" / "story.json", s)
+    lib = VNLibrary(ASSETS / "vn")
+    done = {"q_coop"}
+
+    def play(name):
+        rt = VNRuntime(lib.load(name), s, loader=lib.load, emit=lambda e, *a: s.set("gave_ok", True))
+        rt.start()
+        for _ in range(200):
+            if rt.finished:
+                return
+            rt.update(1.0)
+            rt.advance() if rt.mode == "say" else rt.choose(0)
+        raise AssertionError(f"{name} never ends")
+
+    seen = []
+    while sl.pending["id"] != "b_valley":
+        sl.begin(new_day=True)
+        b = sl.current
+        for key in ("intro", "talk"):
+            if b.get(key):
+                play(b[key])
+        sl.talked(b["id"])
+        assert sl.finish_if_done(done.__contains__), b["id"]
+        seen.append(b["id"])
+    assert len(seen) == 8 and s.get("coop_founded") and s.get("coop_share") and s.get("gold") == 100
+
+
+def test_reservoir_waits_until_you_can_afford_it():
+    s = GameState({"gold": 499})
+    rt = VNRuntime(VNLibrary(ASSETS / "vn").load("s_embung"), s)
+    rt.start()
+    while rt.mode == "say":
+        rt.advance()
+    rt.choose(0)
+    assert s.get("gold") == 499 and not s.get("embung_done")
+
+
+def test_sekar_only_comes_home_in_the_epilogue():
+    world = TileMap.load(START_MAP, load_object_defs(ASSETS / "data" / "objects.json"), OBJECT_LIMITS)
+    gated = [e for e in world.entities if e.get("min_act")]
+    assert [e["id"] for e in gated] == ["sekar"] and gated[0]["min_act"] == EPILOG

@@ -19,5 +19,13 @@
   {"id": "b_lantern", "act": 4, "text": "Ikuti lentera ke air terjun di barat", "target": {"script": "lentera", "tile": [-27, 21]}, "done": {"flag": "mem_lantern"}},
   {"id": "b_truth", "act": 4, "text": "Tunjukkan surat Sekar pada Pak Rentenir", "target": {"npc": "rentenir"}, "talk": "s_truth", "done": {"talk": true}, "reward": {"gold": 300}},
   {"id": "b_free", "act": 4, "text": "Lunasi seluruh utang warisan", "target": {"npc": "rentenir"}, "done": {"flag": "debt_free"}},
-  {"id": "b_home", "act": 5, "text": "Lembah ini rumahmu. Teruslah menanam", "done": {"flag": "never"}}
+  {"id": "b_home", "act": 5, "text": "Bibi Sekar sudah pulang. Temui dia", "target": {"npc": "sekar"}, "talk": "s_sekar_home", "done": {"talk": true}},
+  {"id": "b_coop_harun", "act": 5, "text": "Ajak Pak Rentenir menghidupkan lagi koperasi", "target": {"npc": "rentenir"}, "talk": "s_coop_harun", "done": {"talk": true}},
+  {"id": "b_coop_darto", "act": 5, "text": "Bicarakan jalur ke kota dengan Pak Darto", "target": {"npc": "darto"}, "talk": "s_coop_darto", "done": {"flag": "coop_darto_done"}},
+  {"id": "b_coop_order", "act": 5, "text": "Pesanan pertama: bawa 12 hasil panen ke Bibi Sekar", "target": {"npc": "sekar"}, "talk": "s_coop_order", "done": {"flag": "coop_order_done"}, "reward": {"gold": 450}},
+  {"id": "b_wira_sekar", "act": 5, "text": "Kakek Wira menghindari Bibi Sekar. Bicaralah dengannya", "target": {"npc": "wira"}, "talk": "s_wira_sekar", "done": {"talk": true}},
+  {"id": "b_embung", "act": 5, "text": "Bantu Bu Sari membangun embung (500 keping)", "target": {"npc": "sari"}, "talk": "s_embung", "done": {"flag": "embung_done"}, "reward": {"items": {"tomato_seed": 6}}},
+  {"id": "b_coop_work", "act": 5, "text": "Isi gerobak koperasi: hasilkan 1.500 keping dari panen", "target": {"npc": "darto"}, "done": {"quest": "q_coop"}},
+  {"id": "b_market_day", "act": 5, "morning": true, "intro": "s_market_day", "text": "Bayu ingin menanyakan sesuatu", "target": {"npc": "bayu"}, "talk": "s_bayu_seed", "done": {"talk": true}, "reward": {"gold": 300}},
+  {"id": "b_valley", "act": 5, "text": "Lembah ini rumahmu. Teruslah menanam", "done": {"flag": "never"}}
 ]
