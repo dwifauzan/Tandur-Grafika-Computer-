@@ -592,7 +592,7 @@ class PlayScene(Scene):
         return self.time - self._mouse_time < MOUSE_IDLE_SECONDS
 
     def _update_cursor(self, inp, over_hud):
-        if inp.cursor != self._last_cursor:
+        if inp.cursor != self._last_cursor or (inp.clicked and inp.cursor_seen):     # a click with a still mouse counts too
             self._last_cursor, self._mouse_time = inp.cursor, self.time
         tile = self._mouse_to_tile() if (self._mouse_active() and not over_hud) else self._front_tile()
         if tile is None or not self.map.in_bounds(*tile):

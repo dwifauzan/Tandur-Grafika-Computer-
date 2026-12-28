@@ -83,6 +83,18 @@ def test_fishing_missed_bite_and_exhaustion():
     assert scene.fishing is None
 
 
+def test_clicking_with_a_mouse_that_has_not_moved_still_casts():
+    scene, _ = _scene()
+    scene.time, scene._last_cursor, scene._mouse_time = 60.0, (5, 5), 0.0        # last moved a minute ago
+    scene._mouse_to_tile, scene._front_tile = lambda: (1, 0), lambda: (0, 1)
+    mouse = SimpleNamespace(cursor=(5, 5), cursor_seen=True, clicked=False)
+    scene._update_cursor(mouse, False)
+    assert scene.cursor[:2] == (0, 1)                       # idle mouse: the highlight follows the player's facing
+    mouse.clicked = True
+    scene._update_cursor(mouse, False)
+    assert scene._mouse_active() and scene.cursor[:2] == (1, 0)
+
+
 def test_fish_art_has_three_distinct_shapes_and_colors():
     sprites = [Image.open(ASSETS / "sprites" / f"{fish}.png").convert("RGBA") for fish in FISH]
     assert len({image.tobytes() for image in sprites}) == 3
