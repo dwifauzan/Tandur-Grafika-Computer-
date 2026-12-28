@@ -1613,6 +1613,12 @@
    31
   ]
  },
+ "player_show": {
+  "anchor": [
+   10,
+   30
+  ]
+ },
  "player_side_idle_0": {
   "anchor": [
    8,

@@ -1,9 +1,11 @@
 from config import PLAYER_RUN_MULT, PLAYER_WALK_SPEED, TILE_HEIGHT, TILE_WIDTH
 from engine.iso import world_to_grid
 from entities.character import Character
+from ui.anim import ease_out_back
 
 RADIUS = 0.22          # collision half-size in tiles
 ACTION_TIME = 0.36     # seconds a tool swing takes (the player cannot walk meanwhile)
+SHOW_TIME = 1.8        # seconds a fresh catch is held up for you to admire
 
 # Where the tool is held relative to the feet, per facing (art px), plus mirroring.
 _HAND = {"right": (8, -13, False), "left": (-8, -13, True), "down": (5, -9, False), "up": (-5, -15, True)}
@@ -15,13 +17,22 @@ class Player(Character):
         self.action_t = 0.0
         self.action_icon = None
         self.sitting = False
+        self.show_t = 0.0
+        self.show_item = None
 
     def frame_name(self) -> str:
-        return "player_sit" if self.sitting else super().frame_name()
+        return "player_sit" if self.sitting else "player_show" if self.show_t > 0 else super().frame_name()
 
     @property
     def acting(self) -> bool:
-        return self.action_t > 0.0
+        return self.action_t > 0.0 or self.show_t > 0.0
+
+    def show_off(self, sprite):
+        """Turn to the camera and lift `sprite` overhead."""
+        self.show_t, self.show_item = SHOW_TIME, sprite
+        self.action_icon = None
+        self.facing = "down"
+        self.moving = False
 
     def start_action(self, icon=None):
         """Begin a tool swing. icon is a sprite name like 'icon_hoe' (None = bare hands)."""
@@ -45,6 +56,7 @@ class Player(Character):
         """inp is the Input service. Screen directions: right/down positive."""
         self.tick_animation(dt)
         self.action_t = max(0.0, self.action_t - dt)
+        self.show_t = max(0.0, self.show_t - dt)
         self.moving = False
         if frozen or self.acting:
             return
@@ -90,6 +102,9 @@ class Player(Character):
         batch.sprite(region, round(wx), round(wy), flip_x=flip)
         if self.acting and self.action_icon and not behind:
             self._draw_tool(batch, atlas, wx, wy)
+        if self.show_t > 0:
+            pop = ease_out_back((SHOW_TIME - self.show_t) / 0.35)
+            batch.sprite(atlas[self.show_item], round(wx), round(wy - 26 - 10 * pop), scale=1.5 * pop)
 
     def _draw_tool(self, batch, atlas, wx, wy):
         hx, hy, flip = _HAND[self.facing]

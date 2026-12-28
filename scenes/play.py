@@ -689,6 +689,9 @@ class PlayScene(Scene):
                 self.toasts.add(f"Dapat {self.items.name(fish)}!", f"icon_{fish}")
                 wx, wy = grid_to_world(*cast[0], TILE_WIDTH, TILE_HEIGHT)
                 self.particles.burst(wx, wy - self.map.lift_at(*cast[0]), (0.70, 0.88, 1.0), n=12, speed=24, life=0.6)
+                self.player.show_off(fish)
+                px, py = self.player.world_position
+                self.particles.burst(px, py - self.player.lift - 36, PARTICLE_COLORS["harvest"], n=20, speed=34, life=0.9, up=22)
             else:
                 self.game.sfx.play("miss")
                 self.toasts.add("Ikan lepas. Coba lagi.")

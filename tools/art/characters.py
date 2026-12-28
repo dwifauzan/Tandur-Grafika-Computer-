@@ -63,7 +63,7 @@ PALETTES = {
 
 # ---------------------------------------------------------------- walking sprites
 def _frame_params(anim, f):
-    if anim == "idle":
+    if anim in ("idle", "show"):
         return dict(up_dy=(0, 1)[f % 2], lift=(0, 0), side=(0, 0), arm=(0, 0), leg_dy=0)
     bob = (0, -1, 0, -1)[f]
     lift = ((0, 0), (1, 0), (0, 0), (0, 1))[f]
@@ -123,10 +123,17 @@ def draw_walker(p, direction, anim, f):
         # arms
         al, ar = prm["arm"]
         sleeve = p["vest"] if (p["vest"] is not None and False) else shirt
-        R(6, 16 + dy + al, 7, 20 + dy + al, sleeve)
-        R(16, 16 + dy + ar, 17, 20 + dy + ar, shade(sleeve, 0.82))
-        R(6, 21 + dy + al, 7, 22 + dy + al, skin)
-        R(16, 21 + dy + ar, 17, 22 + dy + ar, shade(skin, 0.9))
+        if anim == "show":                                   # both arms up, holding something over the hat
+            for x0, x1, tone in ((3, 6, 1.0), (17, 20, 0.82)):
+                R(x0, 14, x1, 16, shade(sleeve, tone))
+                hand = x0 if x0 == 3 else x1 - 1
+                R(hand, 4, hand + 1, 14, shade(sleeve, tone))
+                R(hand, 1, hand + 1, 3, shade(skin, tone))
+        else:
+            R(6, 16 + dy + al, 7, 20 + dy + al, sleeve)
+            R(16, 16 + dy + ar, 17, 20 + dy + ar, shade(sleeve, 0.82))
+            R(6, 21 + dy + al, 7, 22 + dy + al, skin)
+            R(16, 21 + dy + ar, 17, 22 + dy + ar, shade(skin, 0.9))
         # long hair hangs behind the shoulders
         if p["hair_style"] == "long":
             if direction == "up":
@@ -286,6 +293,12 @@ def walkers(sink: SpriteSink) -> None:
                 sink.save(f"{cid}_{direction}_walk_{f}", c, anchor)
 
 
+def show_off(sink: SpriteSink) -> None:
+    """The player proudly lifting a catch overhead; the game draws the fish above the hands."""
+    c, anchor = draw_walker(PALETTES["player"], "down", "show", 0)
+    sink.save("player_show", c, anchor)
+
+
 def sitter(sink: SpriteSink) -> None:
     p = PALETTES["player"]
     standing, anchor = draw_walker(p, "down", "idle", 0)
@@ -438,4 +451,5 @@ def portraits(sink: SpriteSink) -> None:
 def generate(sink: SpriteSink) -> None:
     walkers(sink)
     sitter(sink)
+    show_off(sink)
     portraits(sink)

@@ -62,7 +62,7 @@ Skrip ini mendorong `main`, membuat tag `v0.3.0`, lalu GitHub Actions membuat in
 | `A` / `D` saat Musik / Efek suara dipilih di menu jeda | Atur volume 0-100%; klik / Enter menambah 10% |
 | `Ctrl` | Percepat dialog; tahan saat panen untuk tetap main minigame |
 
-Untuk memancing, pilih pancing (`6`), klik air dalam jangkauan atau arahkan badan ke air dan tekan `Spasi`. Tunggu tanda ikan menggigit, lalu tekan `Spasi` atau klik lagi dalam 2,5 detik. Ikan nila, mas, dan lele masuk ke tas dan bisa dijual ke Bu Naya di tepi sungai dekat jembatan.
+Untuk memancing, pilih pancing (`6`), klik air dalam jangkauan atau arahkan badan ke air dan tekan `Spasi`. Tunggu tanda ikan menggigit, lalu tekan `Spasi` atau klik lagi dalam 2,5 detik. Tokohmu akan mengangkat hasil tangkapannya tinggi-tinggi. Ikan nila, mas, dan lele masuk ke tas dan bisa dijual ke Bu Naya di tepi sungai dekat jembatan.
 
 ---
 

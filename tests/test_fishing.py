@@ -51,6 +51,12 @@ def test_fishing_cast_bite_reel_inventory_and_sale():
     scene._update_fishing(0.1, _input(use=True), False)
     assert scene.fishing is None
     assert sum(scene.inv.count(fish) for fish in FISH) == 1
+    player = scene.player
+    assert player.frame_name() == "player_show" and scene.inv.count(player.show_item) == 1      # holds up what it caught
+    player.update(1.0, None, None)                          # cannot walk or use tools meanwhile
+    assert player.acting
+    player.update(1.0, None, None, frozen=True)
+    assert not player.acting and player.frame_name().startswith("player_down_idle")
     assert scene.inv.sell_all_fish() > 0
     assert all(scene.inv.count(fish) == 0 for fish in FISH)
 
