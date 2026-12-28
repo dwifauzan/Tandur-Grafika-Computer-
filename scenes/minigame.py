@@ -93,6 +93,7 @@ class MinigameScene(_Overlay):
             gl.update(dt, MiniInput(pull=inp.held("use") or inp.mouse_down, steer=steer))
             if gl.snaps > was:
                 self._shake = 0.35
+                g.sfx.play("miss")
                 self.flash = ("Krek! Akar tegang", theme.BERRY, 0.0)
         elif isinstance(gl, CarrotRhythm):
             before = len(gl.results)
@@ -101,6 +102,7 @@ class MinigameScene(_Overlay):
             gl.update(dt)
             if len(gl.results) > before:
                 kind = gl.results[-1]
+                g.sfx.play("miss" if kind == "miss" else "plant")
                 self.flash = ({"perfect": "Pas!", "good": "Bagus", "miss": "Meleset"}[kind],
                               {"perfect": theme.GOLD, "good": theme.LEAF, "miss": theme.BERRY}[kind], 0.0)
         elif isinstance(gl, TomatoPick):
@@ -127,6 +129,7 @@ class MinigameScene(_Overlay):
                 gl.pick(target)
                 if gl.last != before and gl.last:
                     kind, i = gl.last
+                    g.sfx.play("plant" if kind == "good" else "miss")
                     x, y = self._tomato_pos(i)
                     self.fx.append([x, y, "+1" if kind == "good" else "Belum matang!",
                                     theme.LEAF if kind == "good" else theme.BERRY, 0.0])

@@ -16,7 +16,7 @@ def _scene(**vars):
     state = GameState({"energy": 100, **vars})
     world = TileMap.load(START_MAP, load_object_defs(ASSETS / "data" / "objects.json"), OBJECT_LIMITS)
     scene = PlayScene()
-    scene.game = SimpleNamespace(state=state)
+    scene.game = SimpleNamespace(state=state, sfx=SimpleNamespace(play=lambda name: None))
     scene.map = world
     scene.crops = load_crops(ASSETS / "data" / "crops.json")
     scene.farm = FarmField(world, scene.crops)

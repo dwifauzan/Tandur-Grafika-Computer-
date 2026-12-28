@@ -102,6 +102,7 @@ class VNScene(Scene):
                 if confirm:
                     self._shown = total
             elif confirm:
+                g.sfx.play("click")
                 rt.advance()
             elif inp.held("skip"):
                 self._skip_timer += dt
@@ -131,6 +132,7 @@ class VNScene(Scene):
             if inp.pressed("confirm") or (inp.clicked and hovered is not None):
                 idx = self._choice
                 self._choice = 0
+                g.sfx.play("click")
                 rt.choose(idx)
 
     def _sync_visuals(self, dt):

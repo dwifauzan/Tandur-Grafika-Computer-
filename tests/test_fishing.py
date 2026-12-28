@@ -13,7 +13,7 @@ from ui.hud import HotbarEntry
 
 def _scene():
     scene = PlayScene()
-    scene.game = SimpleNamespace(state=GameState())
+    scene.game = SimpleNamespace(state=GameState(), sfx=SimpleNamespace(play=lambda name: None))
     scene.player = Player(0, 0)
     scene.map = SimpleNamespace(
         in_bounds=lambda x, y: True,

@@ -23,24 +23,29 @@ class _Overlay(Scene):
 
 
 class PauseScene(_Overlay):
-    PH = 420
+    PH = 484
+    VOLUMES = {1: ("Musik", "music_volume", 0.6), 2: ("Efek suara", "sfx_volume", 0.7)}      # menu row -> setting
 
-    def _volume_label(self):
-        return f"Musik: {round(self.game.state.get('music_volume', 0.6) * 100)}%  A/D"
+    def _volume_label(self, row):
+        name, key, default = self.VOLUMES[row]
+        return f"{name}: {round(self.game.state.get(key, default) * 100)}%  A/D"
 
-    def _change_volume(self, step):
+    def _change_volume(self, row, step):
         g = self.game
-        volume = max(0, min(10, round(g.state.get("music_volume", 0.6) * 10) + step)) / 10
-        g.state.set("music_volume", volume)
-        g.music.set_volume(volume)
-        self.menu.labels[1] = self._volume_label()
+        _name, key, default = self.VOLUMES[row]
+        volume = max(0, min(10, round(g.state.get(key, default) * 10) + step)) / 10
+        g.state.set(key, volume)
+        if key == "music_volume":
+            g.music.set_volume(volume)
+        self.menu.labels[row] = self._volume_label(row)
 
     def _mode_label(self):
         return "Minigame: selalu main" if self.game.state.get("mini_mode", "skip") == "always" else "Minigame: lewati jika ahli"
 
     def on_enter(self):
         self._open()
-        self.menu = ButtonStack(["Lanjutkan", self._volume_label(), self._mode_label(), "Simpan & ke judul"],
+        self.menu = ButtonStack(["Lanjutkan", self._volume_label(1), self._volume_label(2), self._mode_label(),
+                                 "Simpan & ke judul"],
                                 width=400, height=54, gap=10)
         self.menu.intro(0.05)
 
@@ -57,19 +62,20 @@ class PauseScene(_Overlay):
             self.closing, self.t = True, 0.0
             return
         choice = self.menu.update(g, dt)
-        if self.menu.sel == 1:
+        if self.menu.sel in self.VOLUMES:
             step = int(g.input.pressed("right")) - int(g.input.pressed("left"))
             if step:
-                self._change_volume(step)
+                self._change_volume(self.menu.sel, step)
+                g.sfx.play("click")
         if choice == 0:
             self.closing, self.t = True, 0.0
-        elif choice == 1:
-            self._change_volume(1)
-        elif choice == 2:
+        elif choice in self.VOLUMES:
+            self._change_volume(choice, 1)
+        elif choice == 3:
             mode = "always" if g.state.get("mini_mode", "skip") == "skip" else "skip"
             g.state.set("mini_mode", mode)
-            self.menu.labels[2] = self._mode_label()
-        elif choice == 3:
+            self.menu.labels[3] = self._mode_label()
+        elif choice == 4:
             self.play.save_game(auto=True)
             from scenes.title import TitleScene
             g.scenes.replace(TitleScene())
@@ -88,7 +94,7 @@ class PauseScene(_Overlay):
         theme.text_centered(font, batch, "Jeda", w / 2, py + 34, theme.BODY, theme.CREAM)
         batch.rect(w / 2 - 70, py + 80, 140, 3, (*theme.GOLD, 1))
         self.menu.draw(g, batch, font, a)
-        theme.text_centered(font, batch, "Pilih Musik, A/D atur volume", w / 2, py + ph - 57, theme.SMALL, theme.CREAM)
+        theme.text_centered(font, batch, "Pilih Musik / Efek, A/D atur volume", w / 2, py + ph - 57, theme.SMALL, theme.CREAM)
         theme.text_centered(font, batch, "G Tas   Q Misi   C Catatan   F5 Simpan", w / 2, py + ph - 32, theme.SMALL, theme.CREAM)
 
 

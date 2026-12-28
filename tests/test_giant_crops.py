@@ -82,7 +82,7 @@ def test_giant_tomato_regrows_and_harvest_scene_keeps_value(monkeypatch):
     field.plots[tile].stage = field.crops["tomato"].final_stage
     state = GameState()
     scene = PlayScene()
-    scene.game = SimpleNamespace(state=state)
+    scene.game = SimpleNamespace(state=state, sfx=SimpleNamespace(play=lambda name: None))
     scene.farm = field
     scene.crops = field.crops
     scene.items = ItemDB(ASSETS / "data" / "items.json")

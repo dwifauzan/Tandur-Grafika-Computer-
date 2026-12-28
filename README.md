@@ -58,8 +58,8 @@ Skrip ini mendorong `main`, membuat tag `v0.3.0`, lalu GitHub Actions membuat in
 | `Q` | Misi & Utang |
 | `C` | Catatan Tani |
 | `F5` | Simpan |
-| `Esc` | Jeda (Lanjutkan, volume musik, mode minigame, Simpan & ke judul) |
-| `A` / `D` saat Musik dipilih di menu jeda | Atur volume musik 0-100%; klik / Enter menambah 10% |
+| `Esc` | Jeda (Lanjutkan, volume musik dan efek suara, mode minigame, Simpan & ke judul) |
+| `A` / `D` saat Musik / Efek suara dipilih di menu jeda | Atur volume 0-100%; klik / Enter menambah 10% |
 | `Ctrl` | Percepat dialog; tahan saat panen untuk tetap main minigame |
 
 Untuk memancing, pilih pancing (`6`), klik air dalam jangkauan atau arahkan badan ke air dan tekan `Spasi`. Tunggu tanda ikan menggigit, lalu tekan `Spasi` atau klik lagi dalam 2,5 detik. Ikan nila, mas, dan lele masuk ke tas dan bisa dijual ke Bu Naya di tepi sungai dekat jembatan.
@@ -310,6 +310,9 @@ tepi layar beserta jaraknya bila sasaran di luar layar. Di luar itu pemain tetap
   Autosave saat tidur dan keluar, manual dengan `F5`. `TANDUR_SAVE_DIR` memindahkan lokasinya.
 - **Musik** (`core/audio.py`): instrumental orisinal 40 detik diputar berulang selama bermain. Volume di menu jeda
   tersimpan bersama progres permainan. `python tools/gen_music.py` membuat ulang `assets/audio/valley.wav`.
+- **Efek suara** (`core/audio.py`, kelas `Sfx`): mencangkul, menyiram, menanam, panen, memancing, menjual, menempa alat,
+  misi selesai, tidur, tombol, dan lainnya. Semua dibuat dari kode oleh `python tools/gen_sfx.py` ke `assets/audio/sfx/`.
+  Menambah suara = satu entri di `effects()` lalu panggil `game.sfx.play("nama")`.
 
 ## Struktur
 
@@ -326,8 +329,8 @@ minigames/         logika minigame (murni, teruji)
 vn/                visual novel: parser, runtime, scene
 scenes/            title, play, pause, quests, journal, minigame, sit
 ui/                theme, hud, toast, tracker, widgets, anim
-assets/            sprites (hasil generate), audio (musik), maps, data (crops, items, quests, facts), vn (script + karakter)
-tools/             gen_assets.py, gen_map.py, gen_music.py, snap.py, art/ (generator pixel art)
+assets/            sprites (hasil generate), audio (musik, efek suara), maps, data (crops, items, quests, facts), vn (script + karakter)
+tools/             gen_assets.py, gen_map.py, gen_music.py, gen_sfx.py, snap.py, art/ (generator pixel art)
 tests/             pytest
 ```
 

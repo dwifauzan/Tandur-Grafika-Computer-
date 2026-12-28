@@ -76,9 +76,11 @@ class ButtonStack:
         if inp.clicked and hovered is not None:
             self.sel = hovered
             self.lift[hovered].kick(60)
+            game.sfx.play("click")
             return hovered
         if inp.pressed("confirm"):
             self.lift[self.sel].kick(60)
+            game.sfx.play("click")
             return self.sel
         return None
 

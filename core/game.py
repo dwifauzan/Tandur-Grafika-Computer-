@@ -10,7 +10,7 @@ from config import (
     ASSETS, DAY_REAL_SECONDS, FIXED_DT, FPS_TITLE, WINDOW_HEIGHT, WINDOW_TITLE, WINDOW_WIDTH,
 )
 from core.events import EventBus
-from core.audio import Music
+from core.audio import Music, Sfx
 from core.scene import SceneStack
 from core.state import GameState
 from engine.atlas import AtlasBuilder
@@ -57,6 +57,7 @@ class Game:
         self.state = GameState()
         self.saves = SaveManager()
         self.music = Music(ASSETS / "audio" / "valley.wav")
+        self.sfx = Sfx(ASSETS / "audio" / "sfx", lambda: self.state.get("sfx_volume", 0.7))
         self.pending_load = None          # save data waiting for the next PlayScene to apply
         self.events = EventBus()
         self.clock = GameClock(DAY_REAL_SECONDS)
@@ -82,7 +83,7 @@ class Game:
 
     def new_game(self):
         """Fresh progress with a new random world seed."""
-        self.state = GameState({"music_volume": self.state.get("music_volume", 0.6)})
+        self.state = GameState({"music_volume": self.state.get("music_volume", 0.6), "sfx_volume": self.state.get("sfx_volume", 0.7)})
         self.state.set("world_seed", random.randrange(1, 1 << 30))
         self.clock = GameClock(DAY_REAL_SECONDS)
         self.pending_load = None

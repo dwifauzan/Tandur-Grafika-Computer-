@@ -30,7 +30,7 @@ def test_dialogue_sells_only_fish_and_darto_keeps_crops():
     inv.add("fish_mas", 1)
     inv.add("turnip", 3)
     play = PlayScene()
-    play.game = SimpleNamespace(state=state)
+    play.game = SimpleNamespace(state=state, sfx=SimpleNamespace(play=lambda name: None))
     play.inv = inv
     play.story = SimpleNamespace(drought=False)
     messages, earnings = [], []

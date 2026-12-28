@@ -240,6 +240,7 @@ class PlayScene(Scene):
         if done:
             st, r = self.game.state, done.get("reward", {})
             self.toasts.add("Kisah berlanjut...", "ui_star")
+            self.game.sfx.play("quest")
             if r.get("gold"):
                 st.add("gold", r["gold"])
                 self.toasts.add(f"+{fmt(r['gold'])} keping", "icon_coin")
@@ -402,6 +403,7 @@ class PlayScene(Scene):
     # -- events from VN scripts ---------------------------------------------------------------
     def _on_give_item(self, item_id, amount=1):
         self.inv.add(item_id, amount)
+        self.game.sfx.play("harvest")
         self.toasts.add(f"+{amount}  {self.items.name(item_id)}", f"icon_{item_id}")
 
     def _on_sell_all(self):
@@ -419,6 +421,7 @@ class PlayScene(Scene):
         self.game.state.set("last_sale", total)
         if total:
             self._quest("earn", total, kind="produce")
+            self.game.sfx.play("coin")
         self.toasts.add(f"Terjual! +{total} keping" if total else "Belum ada hasil panen untuk dijual",
                         "icon_coin" if total else None)
 
@@ -427,6 +430,7 @@ class PlayScene(Scene):
         self.game.state.set("last_fish_sale", total)
         if total:
             self._quest("earn", total, kind="fish")
+            self.game.sfx.play("coin")
         self.toasts.add(f"Ikan terjual! +{total} keping" if total else "Belum ada ikan untuk dijual",
                         "icon_coin" if total else None)
 
@@ -443,6 +447,7 @@ class PlayScene(Scene):
         st.set("pay_ok", bool(paid))
         st.set("pay_amount", fmt(paid))
         if paid:
+            self.game.sfx.play("coin")
             self.toasts.add(f"Utang dibayar {fmt(paid)} keping", "icon_coin")
         self._sync_debt_vars()
         self._process_quests(self.quests.recheck())
@@ -650,6 +655,7 @@ class PlayScene(Scene):
             self.game.state.set(f"{kind}_level", level)
             self._build_hotbar()
             self._sync_debt_vars()
+            self.game.sfx.play("forge")
             self.toasts.add(f"{TOOL_NAMES[kind]}{TOOL_RANKS[level]} siap dipakai!", f"icon_{kind}_{level}")
         self.game.state.set("upgrade_ok", ok)
 
@@ -673,19 +679,23 @@ class PlayScene(Scene):
             self.fishing = None
             return
         if cast[1] - dt < cast[2] <= cast[1]:
+            self.game.sfx.play("bite")
             self.toasts.add("Ikan menggigit! Tekan Spasi atau klik sekarang!", "icon_rod")
         if inp.pressed("use") or (inp.clicked and not over_hud):
             if cast[2] <= cast[1] <= cast[2] + cast[3]:
                 fish = self._rng.choice(FISH)
                 self.inv.add(fish)
+                self.game.sfx.play("catch")
                 self.toasts.add(f"Dapat {self.items.name(fish)}!", f"icon_{fish}")
                 wx, wy = grid_to_world(*cast[0], TILE_WIDTH, TILE_HEIGHT)
                 self.particles.burst(wx, wy - self.map.lift_at(*cast[0]), (0.70, 0.88, 1.0), n=12, speed=24, life=0.6)
             else:
+                self.game.sfx.play("miss")
                 self.toasts.add("Ikan lepas. Coba lagi.")
             self.fishing = None
         elif cast[1] > cast[2] + cast[3]:
             self.fishing = None
+            self.game.sfx.play("miss")
             self.toasts.add("Ikan lepas. Coba lagi.")
 
     def _use_tool_at(self, tile):
@@ -705,6 +715,7 @@ class PlayScene(Scene):
                 return
             if self.energy < ENERGY_COST["rod"]:
                 self.hud.exhausted()
+                self.game.sfx.play("miss")
                 self.toasts.add("Terlalu lelah. Tidurlah dulu.", "icon_energy")
                 return
             wx, wy = grid_to_world(x, y, TILE_WIDTH, TILE_HEIGHT)
@@ -713,12 +724,14 @@ class PlayScene(Scene):
             self.energy -= ENERGY_COST["rod"]
             level = self._tool_level("rod")                       # a better rod: quicker bites, more time to react
             self.fishing = [(x, y), 0.0, self._rng.uniform(1.5, 3.0) / level, BITE_WINDOW + level - 1]
+            self.game.sfx.play("cast")
             self.toasts.add("Menunggu ikan... Tekan Spasi / klik saat menggigit.", "icon_rod")
             return
         cost = self._tool_cost(entry.tool, x, y)
         targets = self._tool_targets(entry.tool, x, y)
         if cost and targets and self.energy < cost:
             self.hud.exhausted()
+            self.game.sfx.play("miss")
             self.toasts.add("Terlalu lelah. Tidurlah dulu.", "icon_energy")
             return
         results = [use_tool(self.farm, self.inv, entry.tool, *t) for t in targets or [(x, y)]]
@@ -729,6 +742,7 @@ class PlayScene(Scene):
             return
         if res.kind in ("till", "water", "plant"):
             self._quest("action", len(results), kind=res.kind)
+            self.game.sfx.play(res.kind)
         wx, wy = grid_to_world(x, y, TILE_WIDTH, TILE_HEIGHT)
         self.player.face_toward(wx, wy)
         self.player.start_action(entry.icon if res.kind in ("till", "water") else None)
@@ -768,6 +782,7 @@ class PlayScene(Scene):
             self.floaters.append([wx, wy - 18, "2x" if r.giant else "+1", f"icon_{r.item}", 0.0, theme.GOLD])
         if not got:
             return
+        g.sfx.play("harvest")
         self._quest("harvest", got, crop=crop, stars=res.stars)
         if res.bonus:
             self.inv.add(cdef.produce, 1, res.stars)
@@ -799,6 +814,7 @@ class PlayScene(Scene):
         for q in completed:
             r = q.reward
             self.toasts.add(f"Misi selesai: {q.title}", "icon_coin")
+            self.game.sfx.play("quest")
             if r.get("gold"):
                 st.add("gold", r["gold"])
                 self.toasts.add(f"+{fmt(r['gold'])} keping")
@@ -850,6 +866,7 @@ class PlayScene(Scene):
             return
         if it.script == "@pet":
             it.owner.pet()
+            self.game.sfx.play("pet")
             wx, wy = grid_to_world(it.gx, it.gy, TILE_WIDTH, TILE_HEIGHT)
             self.particles.burst(wx, wy - 12, (1.0, 0.55, 0.65), n=8, speed=16, life=0.7, up=26)
             self.toasts.add("Si Belang mengibaskan ekor. Dia mau ikut!" if it.owner.kind == "dog" else "Jahe mendengkur senang.")
@@ -858,6 +875,7 @@ class PlayScene(Scene):
             self.critters.remove(it.owner)
             self.interactables.remove(it)
             n = self.game.state.add("chickens_caught", 1)
+            self.game.sfx.play("pet")
             wx, wy = grid_to_world(it.gx, it.gy, TILE_WIDTH, TILE_HEIGHT)
             self.particles.burst(wx, wy - 6, (1.0, 1.0, 1.0), n=14, speed=30, life=0.6, up=26)
             self.toasts.add(f"Ayam tertangkap! ({min(n, 3)}/3)")
@@ -875,6 +893,7 @@ class PlayScene(Scene):
     def _begin_sleep(self, forced):
         if not self.sleep:
             self.fishing = None
+            self.game.sfx.play("sleep")
             self.sleep = {"phase": "out", "t": 0.0, "forced": forced, "report": ""}
 
     def _update_sleep(self, dt):

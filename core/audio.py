@@ -1,4 +1,4 @@
-"""Stream the gameplay music without tying audio to the OpenGL frame loop."""
+"""Gameplay music (streamed) and short sound effects, independent of the OpenGL frame loop."""
 from __future__ import annotations
 
 import os
@@ -37,3 +37,25 @@ class Music:
         if self.ready:
             mixer.quit()
             self.ready = False
+
+
+class Sfx:
+    """Sound effects by file name, loaded together the first time one is needed. No audio device = silence."""
+
+    def __init__(self, folder, volume):
+        self.folder = folder
+        self.volume = volume              # called on every play, so it always follows the current setting
+        self.sounds = None
+
+    def play(self, name):
+        if self.sounds is None:
+            try:
+                if not mixer.get_init():
+                    mixer.init()
+                self.sounds = {p.stem: mixer.Sound(str(p)) for p in self.folder.glob("*.wav")}
+            except (error, OSError) as exc:
+                print(f"Sound effects unavailable: {exc}")
+                self.sounds = {}
+        if name in self.sounds and mixer.get_init():
+            self.sounds[name].set_volume(self.volume())
+            self.sounds[name].play()
