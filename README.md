@@ -28,6 +28,17 @@ di Mac setelah memasang `requirements-build.txt`; hasilnya ada di `dist/`.
 
 Di Windows, unduh `Tandur-Setup-Windows-x64.exe` dari [GitHub Releases](https://github.com/dwifauzan/Tandur-Grafika-Computer-/releases/latest), lalu jalankan installer. Installer membuat shortcut Start Menu dan menyediakan uninstaller. Tidak perlu memasang Python atau mengekstrak ZIP.
 
+**Kalau Windows menampilkan "Windows protected your PC"**: itu SmartScreen, bukan tanda virus. Peringatan ini muncul untuk
+aplikasi baru yang belum punya reputasi di Microsoft. Pastikan berkasnya berasal dari halaman Releases di atas, cocokkan
+checksum-nya bila perlu (`Get-FileHash Tandur-Setup-Windows-x64.exe` di PowerShell, bandingkan dengan `sha256` di
+halaman Releases), lalu pilih **More info → Run anyway**. Jangan mematikan Windows Security.
+
+Pengaturan installer tidak bisa menghilangkan peringatan itu. Yang sudah dilakukan: identitas penerbit, versi, dan ikon di
+`Tandur.exe` serta installer, tanpa pemadatan executable (UPX) yang sering memicu alarm palsu, dan tanpa hak
+administrator. Langkah berikutnya butuh keputusan pemilik proyek: menerbitkan di Microsoft Store (tanpa peringatan) atau
+menandatangani dengan sertifikat code signing (nama penerbit terverifikasi, peringatan hilang setelah reputasi terkumpul).
+Lihat [penjelasan Microsoft](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
+
 **Memperbarui game**: cukup pasang sekali. Mulai versi yang memuat fitur ini, layar judul mengecek GitHub Releases saat
 dibuka dan menampilkan tombol **Perbarui ke vX.Y.Z** bila ada versi baru. Di Windows satu klik mengunduh installer,
 mencocokkan checksum SHA-256-nya, memasangnya di tempat yang sama, lalu membuka game lagi. Di macOS dan Linux tombol itu

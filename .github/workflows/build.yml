@@ -2,8 +2,9 @@ name: Game build
 
 on:
   push:
-    branches: [windows-build]
+    branches: [windows-build, kanban-backlog]
     tags: ['v*']
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -22,6 +23,8 @@ jobs:
         shell: pwsh
         run: |
           .\dist\Tandur\Tandur.exe --help
+          $details = (Get-Item .\dist\Tandur\Tandur.exe).VersionInfo
+          if ($details.ProductName -ne 'Tandur' -or $details.CompanyName -ne 'dwifauzan') { throw 'Tandur.exe has no publisher details' }
           python -c "from pathlib import Path; import zipfile; p=next(Path('dist').glob('Tandur-Windows-*.zip')); z=zipfile.ZipFile(p); names=z.namelist(); assert any(n.endswith('Tandur.exe') for n in names); assert any(n.endswith('assets/data/items.json') for n in names); print(p)"
       - name: Build installer
         shell: pwsh

@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import random
+import sys
 
 import glfw
 from OpenGL.GL import GL_RENDERER, GL_RGBA, GL_UNSIGNED_BYTE, GL_VERSION, glGetString, glReadPixels
+from PIL import Image
 
 from config import (
     ASSETS, DAY_REAL_SECONDS, FIXED_DT, FPS_TITLE, WINDOW_HEIGHT, WINDOW_TITLE, WINDOW_WIDTH,
@@ -39,6 +41,9 @@ class Game:
             raise RuntimeError("Could not create an OpenGL 3.3 window. Update the graphics driver.")
         glfw.make_context_current(self.window)
         glfw.swap_interval(1)
+        if sys.platform == "win32":                       # macOS and Wayland take the icon from the app itself
+            icon = Image.open(ASSETS / "sprites" / "icon_turnip.png").convert("RGBA")
+            glfw.set_window_icon(self.window, 1, icon.resize((64, 64), Image.NEAREST))
 
         # Services shared by every scene.
         builder = AtlasBuilder()
@@ -146,7 +151,6 @@ class Game:
 
     def screenshot(self, path):
         """Save the current back buffer to a PNG (dev tool)."""
-        from PIL import Image
         w, h = self.gfx.width, self.gfx.height
         data = glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE)
         img = Image.frombytes("RGBA", (w, h), data).transpose(Image.FLIP_TOP_BOTTOM)
