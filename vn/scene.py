@@ -5,6 +5,7 @@ Reusable from anywhere:
 """
 from __future__ import annotations
 
+from config import HEARTS_MAX
 from core.scene import Scene
 import math
 
@@ -219,11 +220,15 @@ class VNScene(Scene):
             cdef = self.lib.characters.get(rt.speaker)
             name = cdef.name if cdef else rt.speaker
             color = cdef.color if cdef else GOLD
-            nw = font.measure(name, NAME) + 84
+            hearts_x = x + 90 + font.measure(name, NAME)
+            nw = hearts_x - x + (HEARTS_MAX * 22 if cdef else -6)
             theme.panel(batch, x + 30, y - 32, nw, 54, f, shadow=False)
             batch.rect(x + 50, y - 12, 14, 14, (*theme.OUTLINE, f))
             batch.rect(x + 52, y - 10, 10, 10, (*color, f))
             theme.text(font, batch, name, x + 76, y - 22, NAME, theme.CREAM, f)
+            for i in range(HEARTS_MAX if cdef else 0):                             # friendship (see PlayScene._on_give_gift)
+                heart = self.game.atlas["ui_heart" if i < self.game.state.get(f"heart_{rt.speaker}", 0) else "ui_heart_off"]
+                batch.quad(heart, hearts_x + i * 22, y - 14, heart.w * 2, heart.h * 2, (1, 1, 1, f))
 
         remaining = int(self._shown)
         ty = y + 26

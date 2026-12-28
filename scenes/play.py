@@ -7,9 +7,9 @@ import random
 import glfw
 
 from config import (
-    ASSETS, CAMERA_SMOOTHING, ENERGY_COST, ENERGY_MAX, FAINT_ENERGY, INTERACT_RADIUS, MASTERY_STREAK, OBJECT_LIMITS,
-    START_MAP,
-    TILE_HEIGHT, TILE_WIDTH, TOOL_LEVEL_MAX, TOOL_REACH, TOOL_UPGRADE_COST,
+    ASSETS, BEST_FRIEND_GOLD, CAMERA_SMOOTHING, ENERGY_COST, ENERGY_MAX, FAINT_ENERGY, HEARTS_MAX,
+    INTERACT_RADIUS, MASTERY_STREAK, OBJECT_LIMITS, START_MAP, TILE_HEIGHT, TILE_WIDTH, TOOL_LEVEL_MAX,
+    TOOL_REACH, TOOL_UPGRADE_COST,
 )
 from core.clock import DAYS_PER_SEASON
 from core.debt import INSTALLMENT, Debt
@@ -153,6 +153,7 @@ class PlayScene(Scene):
 
         for name, handler in self._handlers().items():
             g.events.on(name, handler)
+        self._gifts_for_old_saves()
         self._start_day(first=True)
         g.music.play(g.state.get("music_volume"))
         beat = self.storyline.current
@@ -215,7 +216,8 @@ class PlayScene(Scene):
         return {"give_item": self._on_give_item, "sell_all": self._on_sell_all,
                 "sell_fish": self._on_sell_fish, "sleep": self._on_sleep,
                 "pay_debt": self._on_pay_debt, "open_quests": self._on_open_quests, "memory": self._on_memory,
-                "take_produce": self._on_take_produce, "upgrade_tool": self._on_upgrade_tool}
+                "take_produce": self._on_take_produce, "upgrade_tool": self._on_upgrade_tool,
+                "give_gift": self._on_give_gift}
 
     # -- the main story (core/storyline.py) ---------------------------------------------------------
     def _update_story(self, new_day=False):
@@ -410,6 +412,41 @@ class PlayScene(Scene):
         self.game.sfx.play("harvest")
         self.toasts.add(f"+{amount}  {self.items.name(item_id)}", f"icon_{item_id}")
 
+    def _can_gift(self, it) -> bool:
+        return bool(it and it.npc and self.game.state.get(f"heart_{it.npc.id}", 0) < HEARTS_MAX
+                    and any(i.kind == "gift" and self.inv.count(i.id) for i in self.items.items.values()))
+
+    def _on_give_gift(self, item_id):
+        """Hand a present to the villager in gift_to. Sets gift_loved and gift_best for the script."""
+        st = self.game.state
+        npc = st.get("gift_to")
+        if not self.inv.remove(item_id):
+            return
+        loved = npc in self.items[item_id].loved_by
+        hearts = min(HEARTS_MAX, st.get(f"heart_{npc}", 0) + (2 if loved else 1))
+        st.set(f"heart_{npc}", hearts)
+        st.set("gift_loved", loved)
+        st.set("gift_best", hearts == HEARTS_MAX)
+        self.game.sfx.play("pet")
+        self.toasts.add(f"Kedekatan dengan {self.game.vn.characters[npc].name}: {hearts}/{HEARTS_MAX}", "ui_heart")
+        if hearts == HEARTS_MAX:
+            st.add("gold", BEST_FRIEND_GOLD)
+            self.toasts.add(f"Sahabat! Hadiah balasan +{BEST_FRIEND_GOLD} keping", "icon_coin")
+
+    def _gifts_for_old_saves(self):
+        """Quests gave no presents before friendship existed: hand over those of the quests already done."""
+        if self.game.state.get("quest_gifts"):
+            return
+        self.game.state.set("quest_gifts", True)
+        got = 0
+        for q in self.quests.done():
+            for item, n in q.reward.get("items", {}).items():
+                if self.items[item].kind == "gift":
+                    self.inv.add(item, n)
+                    got += n
+        if got:
+            self.toasts.add(f"+{got} kado dari misi lamamu. Berikan ke warga dengan F!", "ui_heart")
+
     def _on_sell_all(self):
         base = total = self.inv.sell_all_produce()
         if base and self.story.drought:                        # scarcity raises prices
@@ -564,6 +601,8 @@ class PlayScene(Scene):
         self._prompt_t += dt
         if self.fishing:
             self._update_fishing(dt, inp, over_hud)
+        elif inp.pressed("gift") and self._can_gift(self.focus):
+            self._offer_gift(self.focus.npc)
         elif self.focus and inp.pressed("interact"):
             self._interact(self.focus)
         elif not self.player.acting:
@@ -866,6 +905,13 @@ class PlayScene(Scene):
                 best, best_d = it, d
         return best
 
+    def _offer_gift(self, npc):
+        self.player.moving = False
+        self.player.face_toward(*npc.world_position)
+        npc.face_toward(*self.player.world_position)
+        self.game.state.set("gift_to", npc.id)
+        self.game.scenes.push(VNScene("gift", label=npc.id))
+
     def _interact(self, it):
         self.player.moving = False
         self.player.face_toward(*grid_to_world(it.gx, it.gy, TILE_WIDTH, TILE_HEIGHT))
@@ -1073,15 +1119,18 @@ class PlayScene(Scene):
         pop = ease_out_back(self._prompt_t / 0.28)
         a = clamp01(self._prompt_t / 0.12)
         bob = math.sin(self.time * 4) * 3 + (1 - pop) * 22
-        w = font.measure(it.prompt, theme.UI) + 36 + 36 + 22
+        keys = [("E", it.prompt)] + ([("F", "Beri kado")] if self._can_gift(it) else [])
+        w = sum(font.measure(label, theme.UI) + 72 for _key, label in keys) + 22
         h = 57
         x, y = sx - w / 2, sy - 74 + bob
         theme.panel(batch, x, y, w, h, a, kind="paper")
         tail = atlas["ui_tail"]
         batch.quad(tail, sx - tail.w * 1.5, y + h - 6, tail.w * 3, tail.h * 3, (1, 1, 1, a))
-        nine(batch, "ui_keycap", x + 16, y + 10, 36, 36, (1, 1, 1, a))
-        theme.ink(font, batch, "E", x + 16 + 18 - font.measure("E", theme.UI) / 2, y + 15, theme.UI, theme.INK, a)
-        theme.ink(font, batch, it.prompt, x + 62, y + 16, theme.UI, theme.INK, a)
+        for key, label in keys:
+            nine(batch, "ui_keycap", x + 16, y + 10, 36, 36, (1, 1, 1, a))
+            theme.ink(font, batch, key, x + 16 + 18 - font.measure(key, theme.UI) / 2, y + 15, theme.UI, theme.INK, a)
+            theme.ink(font, batch, label, x + 62, y + 16, theme.UI, theme.INK, a)
+            x += font.measure(label, theme.UI) + 72
 
     def _draw_banner(self, batch, font, ui_w, ui_h):
         if not self.banner:

@@ -52,5 +52,51 @@
   "kind": "produce",
   "sell": 20,
   "desc": "Hasil panenmu. Jual ke Pak Darto di alun-alun."
+ },
+ "gift_tea": {
+  "name": "Teh Melati",
+  "kind": "gift",
+  "desc": "Teh wangi yang mengingatkan pada rumah. Disukai para sesepuh.",
+  "loved_by": [
+   "wira",
+   "lastri"
+  ]
+ },
+ "gift_coffee": {
+  "name": "Kopi Lembah",
+  "kind": "gift",
+  "desc": "Kopi hitam pekat. Disukai mereka yang bekerja sejak subuh.",
+  "loved_by": [
+   "darto",
+   "naya",
+   "bara"
+  ]
+ },
+ "gift_honey": {
+  "name": "Madu Hutan",
+  "kind": "gift",
+  "desc": "Manis dan bertenaga. Disukai anak kecil dan petani padi.",
+  "loved_by": [
+   "bayu",
+   "sari"
+  ]
+ },
+ "gift_hook": {
+  "name": "Kail Perak",
+  "kind": "gift",
+  "desc": "Kail berkilau dengan bulu merah. Disukai para pemancing.",
+  "loved_by": [
+   "mira",
+   "joko"
+  ]
+ },
+ "gift_book": {
+  "name": "Buku Catatan",
+  "kind": "gift",
+  "desc": "Kertas tebal bergaris rapi. Disukai yang gemar berhitung.",
+  "loved_by": [
+   "rentenir",
+   "sekar"
+  ]
  }
 }

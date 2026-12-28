@@ -299,6 +299,19 @@ def _dial(front: bool):
     return c
 
 
+HEART = [
+    "..KK.KK..",
+    ".KRRKRRK.",
+    "KRPRRRRRK",
+    "KRRRRRRRK",
+    "KRRRRRRRK",
+    ".KRRRRRK.",
+    "..KRRRK..",
+    "...KRK...",
+    "....K....",
+]
+
+
 def generate(sink: SpriteSink) -> None:
     for name, pal, seed in (("ui_wood", WOOD, 3), ("ui_paper", PAPER, 5), ("ui_btn", BTN, 7),
                             ("ui_btn_hover", BTN_HOVER, 7), ("ui_btn_down", BTN_DOWN, 7), ("ui_keycap", KEY, 9)):
@@ -318,6 +331,8 @@ def generate(sink: SpriteSink) -> None:
     for name, rows in (("ui_cursor", HAND), ("icon_energy", BOLT), ("ui_next", LEAF_NEXT),
                        ("icon_season_semi", FLOWER), ("icon_season_dingin", SNOW), ("icon_season_gugur", LEAF_AUTUMN)):
         sink.save(name, _ascii(rows, PAL), crop=False)
+    sink.save("ui_heart", _ascii(HEART, dict(PAL, R="#e0485a")), crop=False)
+    sink.save("ui_heart_off", _ascii(HEART, dict(PAL, R="#7b6a52", P="#8d7c62")), crop=False)
     sink.save("ui_star", _ascii(STAR, PAL), crop=False)
     sink.save("ui_star_off", _ascii(STAR, dict(PAL, Y="#7b6a52")), crop=False)
     for name, col in (("green", "#7bc44a"), ("yellow", "#f2c84b"), ("red", "#e04a3a")):

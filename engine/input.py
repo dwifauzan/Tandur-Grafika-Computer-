@@ -9,6 +9,7 @@ BINDINGS = {
     "run":      (glfw.KEY_LEFT_SHIFT, glfw.KEY_RIGHT_SHIFT),
     "interact": (glfw.KEY_E,),
     "confirm":  (glfw.KEY_SPACE, glfw.KEY_ENTER, glfw.KEY_KP_ENTER, glfw.KEY_E),
+    "gift":     (glfw.KEY_F,),
     "use":      (glfw.KEY_SPACE, glfw.KEY_J),
     "cancel":   (glfw.KEY_ESCAPE,),
     "inventory": (glfw.KEY_G, glfw.KEY_TAB, glfw.KEY_I),

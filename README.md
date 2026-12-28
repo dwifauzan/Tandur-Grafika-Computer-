@@ -74,6 +74,7 @@ ditambahkan ke rilis yang sama. Tambahkan `--dry-run` untuk mengecek tanpa mendo
 | `1`-`6`, klik slot | Ganti alat |
 | Roda mouse, `+` / `-` | Perbesar / perkecil tampilan (tersimpan di save) |
 | `E` | Bicara, periksa, duduk di bangku atau dekat api unggun, elus kucing dan anjing, tangkap ayam lepas |
+| `F` | Beri kado ke warga di dekatmu |
 | `G` (atau `Tab` / `I`) | Tas |
 | `Q` | Misi & Utang |
 | `C` | Catatan Tani |
@@ -318,6 +319,9 @@ tepi layar beserta jaraknya bila sasaran di luar layar. Di luar itu pemain tetap
 - **Utang** (`core/debt.py`): 6.000 keping, cicilan minimal 300 per musim (1 musim = 10 hari, 1 hari = 4 menit nyata).
   Musim pertama adalah masa tenggang (tanpa bunga). Setelah itu bunga 5% per musim atas sisa utang; menunggak berarti
   denda 10% dan bunga naik 1% (maksimal 9%). Tidak ada game over. Keseimbangan diuji dengan simulasi pemain.
+- **Kedekatan dengan warga**: tiap misi juga memberi kado (item berjenis `gift`). Dekati warga lalu tekan `F` untuk
+  memberikannya. Kado kesukaan (`loved_by` di `items.json`) bernilai 2 hati, kado lain 1 hati. Hati tampil di sebelah nama
+  saat berbicara; pada 5 hati warga itu menjadi sahabat dan memberi hadiah balasan. Dialognya ada di `gift.vn`.
 - **Misi** (`assets/data/quests.json`, `core/quests.py`): data murni, tambah misi = tambah entri. Tipe tujuan:
   `action`, `harvest`, `earn`, `discover`, `memory`, `sit`, `paid_total`. Field `min_act` menunda misi sampai babak
   tertentu. Setiap misi selesai membuka satu pelajaran bertani atau keuangan.

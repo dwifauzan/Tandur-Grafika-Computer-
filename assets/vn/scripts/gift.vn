@@ -1,0 +1,220 @@
+# Giving a present (F near a villager). The game starts this script at the villager's own label and
+# sets gift_to; give_gift then sets gift_loved (their favourite) and gift_best (five hearts reached).
+label wira
+show wira at=center expr=happy
+goto pick
+
+label mira
+show mira at=center expr=happy
+goto pick
+
+label darto
+show darto at=center expr=happy
+goto pick
+
+label lastri
+show lastri at=center expr=happy
+goto pick
+
+label rentenir
+show rentenir at=center expr=neutral
+goto pick
+
+label sari
+show sari at=center expr=happy
+goto pick
+
+label joko
+show joko at=center expr=neutral
+goto pick
+
+label bayu
+show bayu at=center expr=happy
+goto pick
+
+label naya
+show naya at=center expr=happy
+goto pick
+
+label bara
+show bara at=center expr=neutral
+goto pick
+
+label sekar
+show sekar at=center expr=happy
+
+label pick
+: Kado mana yang mau kau berikan?
+menu
+* Teh Melati (punya {item_gift_tea}) -> tea if item_gift_tea
+* Kopi Lembah (punya {item_gift_coffee}) -> coffee if item_gift_coffee
+* Madu Hutan (punya {item_gift_honey}) -> honey if item_gift_honey
+* Kail Perak (punya {item_gift_hook}) -> hook if item_gift_hook
+* Buku Catatan (punya {item_gift_book}) -> book if item_gift_book
+* Tidak jadi -> done
+
+label tea
+emit give_gift gift_tea
+goto thanks
+
+label coffee
+emit give_gift gift_coffee
+goto thanks
+
+label honey
+emit give_gift gift_honey
+goto thanks
+
+label hook
+emit give_gift gift_hook
+goto thanks
+
+label book
+emit give_gift gift_book
+
+label thanks
+if gift_to == wira goto wira_thanks
+if gift_to == mira goto mira_thanks
+if gift_to == darto goto darto_thanks
+if gift_to == lastri goto lastri_thanks
+if gift_to == rentenir goto rentenir_thanks
+if gift_to == sari goto sari_thanks
+if gift_to == joko goto joko_thanks
+if gift_to == bayu goto bayu_thanks
+if gift_to == naya goto naya_thanks
+if gift_to == bara goto bara_thanks
+goto sekar_thanks
+
+label wira_thanks
+if gift_best goto wira_best
+if gift_loved goto wira_loved
+wira(happy): Untuk Kakek? Kau ini, repot-repot segala. Terima kasih, Nak.
+goto done
+label wira_loved
+wira(surprised): Teh melati! Wanginya persis teras rumah Sekar, waktu dia masih kecil.
+goto done
+label wira_best
+wira(happy): Dulu aku menjaga ladang ini demi Sekar. Sekarang aku menjaganya karena ada kau, cucuku.
+goto done
+
+label mira_thanks
+if gift_best goto mira_best
+if gift_loved goto mira_loved
+mira(happy): Eh, buatku? Baiklah, kusimpan baik-baik.
+goto done
+label mira_loved
+mira(surprised): Kail perak! Ikan yang selalu lolos itu tidak akan tertawa lagi.
+goto done
+label mira_best
+mira(happy): Aku punya tempat duduk rahasia di tepi kolam. Mulai hari ini, tempatnya untuk dua orang.
+goto done
+
+label darto_thanks
+if gift_best goto darto_best
+if gift_loved goto darto_loved
+darto(happy): Wah, biasanya aku yang menjual, sekarang aku yang diberi. Terima kasih!
+goto done
+label darto_loved
+darto(surprised): Kopi lembah! Lapak buka sebelum subuh, ini penyelamatku.
+goto done
+label darto_best
+darto(happy): Pelanggan datang dan pergi. Kau bukan pelanggan lagi, kau kawanku.
+goto done
+
+label lastri_thanks
+if gift_best goto lastri_best
+if gift_loved goto lastri_loved
+lastri(happy): Manis sekali kau ini. Terima kasih, ya.
+goto done
+label lastri_loved
+lastri(surprised): Teh melati kesukaanku! Ayo, kuseduh satu teko untuk kita berdua.
+goto done
+label lastri_best
+lastri(happy): Empat orang pernah menggarap ladang itu. Baru kau yang kuanggap keluarga.
+goto done
+
+label rentenir_thanks
+if gift_best goto rentenir_best
+if gift_loved goto rentenir_loved
+rentenir(surprised): Hadiah? Ini tidak mengurangi utang. Tapi... terima kasih.
+goto done
+label rentenir_loved
+rentenir(surprised): Buku catatan baru. Garisnya lurus, kertasnya tebal. Kau memperhatikan rupanya.
+goto done
+label rentenir_best
+rentenir(happy): Orang menyapaku karena takut. Kau menyapaku karena ingin. Itu tidak bisa kuhitung dengan angka.
+goto done
+
+label sari_thanks
+if gift_best goto sari_best
+if gift_loved goto sari_loved
+sari(happy): Untukku? Nanti kubawa ke gubuk. Terima kasih, ya.
+goto done
+label sari_loved
+sari(surprised): Madu hutan! Sesendok saja, capek seharian di sawah langsung hilang.
+goto done
+label sari_best
+sari(happy): Musim panen nanti, berdirilah di pematang bersamaku. Panen paling indah dilihat bersama teman.
+goto done
+
+label joko_thanks
+if gift_best goto joko_best
+if gift_loved goto joko_loved
+joko(neutral): Hm. Taruh di situ. ...Terima kasih.
+goto done
+label joko_loved
+joko(surprised): Kail perak... Ayahku punya satu seperti ini. Kau punya mata yang bagus.
+goto done
+label joko_best
+joko(happy): Empat puluh tahun aku memancing sendirian. Ternyata berdua pun ikannya tetap datang.
+goto done
+
+label bayu_thanks
+if gift_best goto bayu_best
+if gift_loved goto bayu_loved
+bayu(happy): Asyik, dapat hadiah! Terima kasih, Kak!
+goto done
+label bayu_loved
+bayu(surprised): Madu! Manis banget! Jangan bilang Nenek kalau aku menjilat tutupnya, ya!
+goto done
+label bayu_best
+bayu(happy): Kakak resmi jadi anggota geng rahasia lembah! Anggotanya aku, si Belang, dan Kakak.
+goto done
+
+label naya_thanks
+if gift_best goto naya_best
+if gift_loved goto naya_loved
+naya(happy): Baik sekali kau. Terima kasih, akan kupakai.
+goto done
+label naya_loved
+naya(surprised): Kopi lembah! Pas sekali, aku harus bangun sebelum ikannya bangun.
+goto done
+label naya_best
+naya(happy): Di sungai, orang saling menjaga perahu. Mulai sekarang aku ikut menjaga perahumu.
+goto done
+
+label bara_thanks
+if gift_best goto bara_best
+if gift_loved goto bara_loved
+bara(happy): Tanganku kotor arang, jadi kuterima pakai siku saja. Terima kasih!
+goto done
+label bara_loved
+bara(surprised): Kopi lembah! Hitam seperti arang, panas seperti tungku. Ini baru minuman!
+goto done
+label bara_best
+bara(happy): Besi yang ditempa berkali-kali jadi kuat. Persahabatan juga begitu, {player_name}.
+goto done
+
+label sekar_thanks
+if gift_best goto sekar_best
+if gift_loved goto sekar_loved
+sekar(happy): Kau mengingatku. Terima kasih, {player_name}.
+goto done
+label sekar_loved
+sekar(surprised): Buku catatan! Yang cokelat itu sudah hampir penuh. Kau memang keponakanku.
+goto done
+label sekar_best
+sekar(happy): Aku menitipkan ladang padamu. Tak kusangka, aku pulang dan mendapat teman.
+
+label done
+end

@@ -983,6 +983,36 @@
    0
   ]
  },
+ "icon_gift_book": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "icon_gift_coffee": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "icon_gift_honey": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "icon_gift_hook": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "icon_gift_tea": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
  "icon_hoe": {
   "anchor": [
    0,
@@ -2700,6 +2730,18 @@
   ]
  },
  "ui_dial_front": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "ui_heart": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "ui_heart_off": {
   "anchor": [
    0,
    0

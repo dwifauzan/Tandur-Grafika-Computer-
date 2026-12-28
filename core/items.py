@@ -10,10 +10,11 @@ from pathlib import Path
 class ItemDef:
     id: str
     name: str
-    kind: str            # seed | produce | fish
+    kind: str            # seed | produce | fish | gift
     buy: int = 0
     sell: int = 0
     desc: str = ""
+    loved_by: tuple = ()  # gift: villagers whose favourite this is
 
     @property
     def icon(self) -> str:
@@ -23,7 +24,8 @@ class ItemDef:
 class ItemDB:
     def __init__(self, path: Path):
         raw = json.loads(Path(path).read_text(encoding="utf-8"))
-        self.items = {k: ItemDef(k, v["name"], v["kind"], v.get("buy", 0), v.get("sell", 0), v.get("desc", "")) for k, v in raw.items()}
+        self.items = {k: ItemDef(k, v["name"], v["kind"], v.get("buy", 0), v.get("sell", 0), v.get("desc", ""),
+                                 tuple(v.get("loved_by", ()))) for k, v in raw.items()}
 
     def __getitem__(self, item_id: str) -> ItemDef:
         return self.items[item_id]

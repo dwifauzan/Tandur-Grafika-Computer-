@@ -133,8 +133,8 @@ class QuestScene(_Overlay):
                 rewards.append(f"{fmt(q.reward['gold'])} keping")
             if q.reward.get("rings"):
                 rewards.append("wilayah baru")
-            if q.reward.get("items"):
-                rewards.append("benih")
+            kinds = {play.items[i].kind for i in q.reward.get("items", {})}
+            rewards += [label for kind, label in (("seed", "benih"), ("gift", "kado")) if kind in kinds]
             if rewards:
                 text = "Hadiah: " + ", ".join(rewards)
                 theme.text(font, batch, text, x + right_w - font.measure(text, theme.SMALL), cy + 64, theme.SMALL, theme.LEAF)
