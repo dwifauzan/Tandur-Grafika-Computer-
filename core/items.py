@@ -14,7 +14,8 @@ class ItemDef:
     buy: int = 0
     sell: int = 0
     desc: str = ""
-    loved_by: tuple = ()  # gift: villagers whose favourite this is
+    loved_by: str = ""   # gift: the villager whose work or past it belongs to
+    found_in: str = ""   # gift: the biome where it can be picked up
 
     @property
     def icon(self) -> str:
@@ -25,7 +26,7 @@ class ItemDB:
     def __init__(self, path: Path):
         raw = json.loads(Path(path).read_text(encoding="utf-8"))
         self.items = {k: ItemDef(k, v["name"], v["kind"], v.get("buy", 0), v.get("sell", 0), v.get("desc", ""),
-                                 tuple(v.get("loved_by", ()))) for k, v in raw.items()}
+                                 v.get("loved_by", ""), v.get("found_in", "")) for k, v in raw.items()}
 
     def __getitem__(self, item_id: str) -> ItemDef:
         return self.items[item_id]

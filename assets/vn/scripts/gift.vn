@@ -46,31 +46,61 @@ show sekar at=center expr=happy
 label pick
 : Kado mana yang mau kau berikan?
 menu
-* Teh Melati (punya {item_gift_tea}) -> tea if item_gift_tea
-* Kopi Lembah (punya {item_gift_coffee}) -> coffee if item_gift_coffee
-* Madu Hutan (punya {item_gift_honey}) -> honey if item_gift_honey
+* Lonceng Kambing (punya {item_gift_bell}) -> bell if item_gift_bell
 * Kail Perak (punya {item_gift_hook}) -> hook if item_gift_hook
-* Buku Catatan (punya {item_gift_book}) -> book if item_gift_book
+* Jaring Rajut (punya {item_gift_net}) -> net if item_gift_net
+* Kopi Lembah (punya {item_gift_coffee}) -> coffee if item_gift_coffee
+* Padi Emas (punya {item_gift_rice}) -> rice if item_gift_rice
+* Bijih Besi (punya {item_gift_ore}) -> ore if item_gift_ore
+* Buku Kas (punya {item_gift_book}) -> book if item_gift_book
+* Madu Hutan (punya {item_gift_honey}) -> honey if item_gift_honey
+* Keranjang Bambu (punya {item_gift_basket}) -> basket if item_gift_basket
+* Lentera Kecil (punya {item_gift_lantern}) -> lantern if item_gift_lantern
+* Teh Melati (punya {item_gift_tea}) -> tea if item_gift_tea
 * Tidak jadi -> done
 
-label tea
-emit give_gift gift_tea
-goto thanks
-
-label coffee
-emit give_gift gift_coffee
-goto thanks
-
-label honey
-emit give_gift gift_honey
+label bell
+emit give_gift gift_bell
 goto thanks
 
 label hook
 emit give_gift gift_hook
 goto thanks
 
+label net
+emit give_gift gift_net
+goto thanks
+
+label coffee
+emit give_gift gift_coffee
+goto thanks
+
+label rice
+emit give_gift gift_rice
+goto thanks
+
+label ore
+emit give_gift gift_ore
+goto thanks
+
 label book
 emit give_gift gift_book
+goto thanks
+
+label honey
+emit give_gift gift_honey
+goto thanks
+
+label basket
+emit give_gift gift_basket
+goto thanks
+
+label lantern
+emit give_gift gift_lantern
+goto thanks
+
+label tea
+emit give_gift gift_tea
 
 label thanks
 if gift_to == wira goto wira_thanks
@@ -88,10 +118,10 @@ goto sekar_thanks
 label wira_thanks
 if gift_best goto wira_best
 if gift_loved goto wira_loved
-wira(happy): Untuk Kakek? Kau ini, repot-repot segala. Terima kasih, Nak.
+wira(happy): Untuk Kakek? Terima kasih, Nak. Kalau kau dengar lonceng di padang rumput, itu punya kambingku.
 goto done
 label wira_loved
-wira(surprised): Teh melati! Wanginya persis teras rumah Sekar, waktu dia masih kecil.
+wira(surprised): Lonceng kambing! Si putih selalu hilang kalau tidak berbunyi. Sekarang dia tidak bisa sembunyi.
 goto done
 label wira_best
 wira(happy): Dulu aku menjaga ladang ini demi Sekar. Sekarang aku menjaganya karena ada kau, cucuku.
@@ -100,7 +130,7 @@ goto done
 label mira_thanks
 if gift_best goto mira_best
 if gift_loved goto mira_loved
-mira(happy): Eh, buatku? Baiklah, kusimpan baik-baik.
+mira(happy): Eh, buatku? Kusimpan baik-baik. Oh ya, kail perak suka tersangkut di tepi telaga. Aku butuh satu.
 goto done
 label mira_loved
 mira(surprised): Kail perak! Ikan yang selalu lolos itu tidak akan tertawa lagi.
@@ -112,7 +142,7 @@ goto done
 label darto_thanks
 if gift_best goto darto_best
 if gift_loved goto darto_loved
-darto(happy): Wah, biasanya aku yang menjual, sekarang aku yang diberi. Terima kasih!
+darto(happy): Biasanya aku yang menjual, sekarang diberi. Terima kasih! Yang kurang tinggal kopi dari lahan terbuka.
 goto done
 label darto_loved
 darto(surprised): Kopi lembah! Lapak buka sebelum subuh, ini penyelamatku.
@@ -124,7 +154,7 @@ goto done
 label lastri_thanks
 if gift_best goto lastri_best
 if gift_loved goto lastri_loved
-lastri(happy): Manis sekali kau ini. Terima kasih, ya.
+lastri(happy): Manis sekali kau ini. Nanti mampirlah, asal ada teh melati. Tumbuhnya di sekitar desa ini juga.
 goto done
 label lastri_loved
 lastri(surprised): Teh melati kesukaanku! Ayo, kuseduh satu teko untuk kita berdua.
@@ -136,10 +166,10 @@ goto done
 label rentenir_thanks
 if gift_best goto rentenir_best
 if gift_loved goto rentenir_loved
-rentenir(surprised): Hadiah? Ini tidak mengurangi utang. Tapi... terima kasih.
+rentenir(surprised): Hadiah? Ini tidak mengurangi utang. Tapi terima kasih. Yang kucari buku kas, di reruntuhan Bukit Batu.
 goto done
 label rentenir_loved
-rentenir(surprised): Buku catatan baru. Garisnya lurus, kertasnya tebal. Kau memperhatikan rupanya.
+rentenir(surprised): Buku kas. Garisnya lurus, kertasnya tebal. Kau memperhatikan pekerjaanku rupanya.
 goto done
 label rentenir_best
 rentenir(happy): Orang menyapaku karena takut. Kau menyapaku karena ingin. Itu tidak bisa kuhitung dengan angka.
@@ -148,10 +178,10 @@ goto done
 label sari_thanks
 if gift_best goto sari_best
 if gift_loved goto sari_loved
-sari(happy): Untukku? Nanti kubawa ke gubuk. Terima kasih, ya.
+sari(happy): Untukku? Terima kasih, ya. Di lahan terbuka kadang tumbuh padi emas. Aku ingin sekali benihnya.
 goto done
 label sari_loved
-sari(surprised): Madu hutan! Sesendok saja, capek seharian di sawah langsung hilang.
+sari(surprised): Padi emas! Bulirnya penuh, batangnya merunduk. Benih seperti ini yang kucari untuk sawahku.
 goto done
 label sari_best
 sari(happy): Musim panen nanti, berdirilah di pematang bersamaku. Panen paling indah dilihat bersama teman.
@@ -160,10 +190,10 @@ goto done
 label joko_thanks
 if gift_best goto joko_best
 if gift_loved goto joko_loved
-joko(neutral): Hm. Taruh di situ. ...Terima kasih.
+joko(neutral): Hm. Taruh di situ. ...Terima kasih. Kalau ke telaga, lihat-lihat. Jaring bagus suka tersangkut di sana.
 goto done
 label joko_loved
-joko(surprised): Kail perak... Ayahku punya satu seperti ini. Kau punya mata yang bagus.
+joko(surprised): Jaring rajut... Simpulnya rapat, tangan sabar yang membuatnya. Punyaku tinggal tambalan.
 goto done
 label joko_best
 joko(happy): Empat puluh tahun aku memancing sendirian. Ternyata berdua pun ikannya tetap datang.
@@ -172,7 +202,7 @@ goto done
 label bayu_thanks
 if gift_best goto bayu_best
 if gift_loved goto bayu_loved
-bayu(happy): Asyik, dapat hadiah! Terima kasih, Kak!
+bayu(happy): Asyik, dapat hadiah! Eh, di hutan ada madu, lho. Aku tidak boleh ke sana sendirian. Kakak boleh, kan?
 goto done
 label bayu_loved
 bayu(surprised): Madu! Manis banget! Jangan bilang Nenek kalau aku menjilat tutupnya, ya!
@@ -184,10 +214,10 @@ goto done
 label naya_thanks
 if gift_best goto naya_best
 if gift_loved goto naya_loved
-naya(happy): Baik sekali kau. Terima kasih, akan kupakai.
+naya(happy): Baik sekali kau. Keranjang ikanku sudah jebol. Bambu terbaik ada di dekat air terjun.
 goto done
 label naya_loved
-naya(surprised): Kopi lembah! Pas sekali, aku harus bangun sebelum ikannya bangun.
+naya(surprised): Keranjang bambu! Airnya menetes keluar, ikannya tetap segar. Pas untuk daganganku.
 goto done
 label naya_best
 naya(happy): Di sungai, orang saling menjaga perahu. Mulai sekarang aku ikut menjaga perahumu.
@@ -196,10 +226,10 @@ goto done
 label bara_thanks
 if gift_best goto bara_best
 if gift_loved goto bara_loved
-bara(happy): Tanganku kotor arang, jadi kuterima pakai siku saja. Terima kasih!
+bara(happy): Tanganku kotor arang, jadi kuterima pakai siku saja. Kalau ke Bukit Batu, carikan bijih besi, ya!
 goto done
 label bara_loved
-bara(surprised): Kopi lembah! Hitam seperti arang, panas seperti tungku. Ini baru minuman!
+bara(surprised): Bijih besi! Berat, hitam, murni. Dari sini lahir cangkul yang tahan sepuluh musim.
 goto done
 label bara_best
 bara(happy): Besi yang ditempa berkali-kali jadi kuat. Persahabatan juga begitu, {player_name}.
@@ -208,10 +238,10 @@ goto done
 label sekar_thanks
 if gift_best goto sekar_best
 if gift_loved goto sekar_loved
-sekar(happy): Kau mengingatku. Terima kasih, {player_name}.
+sekar(happy): Kau mengingatku, {player_name}. Lentera-lentera kecilku dulu kupasang di dekat air terjun. Masih adakah?
 goto done
 label sekar_loved
-sekar(surprised): Buku catatan! Yang cokelat itu sudah hampir penuh. Kau memang keponakanku.
+sekar(surprised): Lentera kecil... Kupasang satu per satu di sepanjang jalan ke kota. Kau menemukannya.
 goto done
 label sekar_best
 sekar(happy): Aku menitipkan ladang padamu. Tak kusangka, aku pulang dan mendapat teman.

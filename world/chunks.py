@@ -281,6 +281,32 @@ def generate_chunk(seed, cx, cy, biome=None, anchor_rect=None) -> GenChunk:
     return GenChunk(cx, cy, biome, rows, placed, entities, hgt, ramps)
 
 
+def gift_spots(world, chunk, gifts):
+    """[(item id, x, y)]: one tile for each present that belongs to this chunk's biome.
+
+    Only tiles you can walk to from the middle of the chunk count, so a present is never out of reach.
+    """
+    ox, oy = chunk.cx * CHUNK, chunk.cy * CHUNK
+    if chunk.biome == "home" and (chunk.cx + chunk.cy) % 4:              # the village is small: two corners are enough
+        return []
+    start = (ox + 7, oy + 7)
+    seen, queue = {start}, [start]
+    for x, y in queue:
+        for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if (n not in seen and 0 <= n[0] - ox < CHUNK and 0 <= n[1] - oy < CHUNK and n not in world.blockers
+                    and world.kind_at(*n) not in NOT_WALKABLE_GROUND and not world.height_at(*n)):
+                seen.add(n)
+                queue.append(n)
+    busy = {(o.x, o.y) for o in chunk.objects} | {(e["x"], e["y"]) for e in chunk.entities}
+    hidden = lambda x, y: any((x + a, y + b) in world.blockers                # a tree or rock right in front of it
+                              for a, b in ((1, 0), (0, 1), (1, 1), (2, 1), (1, 2), (2, 2)))
+    free = sorted((x, y) for x, y in seen if world.kind_at(x, y) in ("grass", "sand") and (x, y) not in busy and not hidden(x, y)
+                  and 2 <= x - ox < CHUNK - 2 and 2 <= y - oy < CHUNK - 2)
+    rng = random.Random(mix_seed(world.seed, chunk.cx, chunk.cy, 7))
+    mine = [g.id for g in gifts if g.found_in == chunk.biome]
+    return [(item, *spot) for item, spot in zip(mine, rng.sample(free, min(len(mine), len(free))))]
+
+
 # ---------------------------------------------------------------- the world
 class Chunk:
     def __init__(self, cx, cy, biome, ground, objects, entities, anchor=False, height=None, ramps=None):

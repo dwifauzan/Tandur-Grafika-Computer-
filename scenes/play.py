@@ -7,8 +7,8 @@ import random
 import glfw
 
 from config import (
-    ASSETS, BEST_FRIEND_GOLD, CAMERA_SMOOTHING, ENERGY_COST, ENERGY_MAX, FAINT_ENERGY, HEARTS_MAX,
-    INTERACT_RADIUS, MASTERY_STREAK, OBJECT_LIMITS, START_MAP, TILE_HEIGHT, TILE_WIDTH, TOOL_LEVEL_MAX,
+    ASSETS, BEST_FRIEND_GOLD, CAMERA_SMOOTHING, ENERGY_COST, ENERGY_MAX, FAINT_ENERGY, GIFT_REGROW_DAYS,
+    HEARTS_MAX, INTERACT_RADIUS, MASTERY_STREAK, OBJECT_LIMITS, START_MAP, TILE_HEIGHT, TILE_WIDTH, TOOL_LEVEL_MAX,
     TOOL_REACH, TOOL_UPGRADE_COST,
 )
 from core.clock import DAYS_PER_SEASON
@@ -25,6 +25,7 @@ from engine.iso import grid_to_world, world_to_grid
 from engine.particles import Particles
 from minigames.logic import MiniResult
 from entities.critter import AIRBORNE, FLOATING, Chicken, Ctx, make as make_critter
+from entities.ground_gift import GroundGift
 from entities.npc import NPC, Interactable
 from entities.player import Player
 from scenes.minigame import MinigameScene
@@ -36,7 +37,7 @@ from ui.nine import nine
 from ui.toast import ToastQueue
 from ui.tracker import draw_tracker
 from vn.scene import VNScene
-from world.chunks import ChunkWorld
+from world.chunks import ChunkWorld, gift_spots
 from world.farm import CAN, HOE, FarmField, load_crops, preview, seed_tool, use_tool
 from world.tilemap import TileMap, load_object_defs
 from world.atmosphere import WEATHER_NAMES, Atmosphere
@@ -112,7 +113,7 @@ class PlayScene(Scene):
         g.gfx.set_zoom_step(int(g.state.get("zoom", 0)))
 
         self.player = Player(*self.map.spawn)
-        self.npcs, self.interactables, self.critters = [], [], []
+        self.npcs, self.interactables, self.critters, self.ground_gifts = [], [], [], []
         self._rng = random.Random(11)
         self._step_variant = 0
         self._spawn_entities([e for e in self.map.entities if e.get("min_act", 0) <= self.story.act])
@@ -128,6 +129,7 @@ class PlayScene(Scene):
             if self.map.is_walkable(px, py):
                 self.player.gx, self.player.gy = float(px), float(py)
 
+        self._place_gifts(self.map.chunks.values())
         self._build_hotbar()
         self.slot = 0
         self.fishing = None            # tile, elapsed time, bite time, seconds to react
@@ -200,9 +202,37 @@ class PlayScene(Scene):
         for x, y in LOOSE_CHICKENS[:max(0, n)]:
             self._add_critter(Chicken(x, y, 2.0, self._rng.randint(0, 9999), loose=True))
 
+    def _place_gifts(self, chunks):
+        """Presents lying around in these chunks, except those picked up in the last few days."""
+        gifts = [i for i in self.items.items.values() if i.kind == "gift"]
+        foraged, there = self.game.state.vars.setdefault("foraged", {}), {g.key for g in self.ground_gifts}
+        for ch in chunks:
+            for item, x, y in gift_spots(self.map, ch, gifts) if ch.visible else ():
+                key = f"{ch.cx},{ch.cy},{item}"
+                if key in there or self.game.clock.day - foraged.get(key, -GIFT_REGROW_DAYS) < GIFT_REGROW_DAYS:
+                    continue
+                gift = GroundGift(key, item, x, y)
+                self.ground_gifts.append(gift)
+                self.interactables.append(Interactable(f"gift_{key}", x, y, "@gift", f"Ambil {self.items.name(item)}",
+                                                       lift=20, owner=gift))
+
+    def _pick_up_gift(self, it):
+        gift = it.owner
+        self.ground_gifts.remove(gift)
+        self.interactables.remove(it)
+        self.focus = None
+        self.game.state.get("foraged")[gift.key] = self.game.clock.day
+        self.inv.add(gift.item)
+        self.game.sfx.play("harvest")
+        self.toasts.add(f"Menemukan {self.items.name(gift.item)}! Siapa yang menyukainya?", f"icon_{gift.item}")
+        wx, wy = grid_to_world(gift.gx, gift.gy, TILE_WIDTH, TILE_HEIGHT)
+        self.particles.burst(wx, wy - 8, PARTICLE_COLORS["harvest"], n=14, up=18, life=0.55)
+        self.floaters.append([wx, wy - 18, "+1", f"icon_{gift.item}", 0.0, theme.GOLD])
+
     def _update_world(self, dt):
         g = self.game
         started, locked = self.map.update(self.player.gx, self.player.gy, dt, int(g.state.get("rings_open", 1)))
+        self._place_gifts(started)
         for ch in started:
             self._spawn_entities(ch.entities)
             first = f"seen_{ch.biome}"
@@ -425,7 +455,7 @@ class PlayScene(Scene):
         npc = st.get("gift_to")
         if not self.inv.remove(item_id):
             return
-        loved = npc in self.items[item_id].loved_by
+        loved = npc == self.items[item_id].loved_by
         hearts = min(HEARTS_MAX, st.get(f"heart_{npc}", 0) + (2 if loved else 1))
         st.set(f"heart_{npc}", hearts)
         st.set("gift_loved", loved)
@@ -584,6 +614,8 @@ class PlayScene(Scene):
         ctx = self._ctx
         ctx.px, ctx.py, ctx.night, ctx.raining = self.player.gx, self.player.gy, self.atmo.night, self.atmo.raining
         ctx.running = self.player.moving and inp.held("run")
+        for gift in self.ground_gifts:
+            gift.t += dt
         for critter in self.critters:
             critter.update(dt, self.map, ctx)
         for it in self.interactables:
@@ -949,6 +981,9 @@ class PlayScene(Scene):
             self.particles.burst(wx, wy - 12, (1.0, 0.55, 0.65), n=8, speed=16, life=0.7, up=26)
             self.toasts.add("Si Belang mengibaskan ekor. Dia mau ikut!" if it.owner.kind == "dog" else "Jahe mendengkur senang.")
             return
+        if it.script == "@gift":
+            self._pick_up_gift(it)
+            return
         if it.script == "@catch":
             self.critters.remove(it.owner)
             self.interactables.remove(it)
@@ -1004,6 +1039,7 @@ class PlayScene(Scene):
         self._start_day()
         for npc in self.npcs:
             npc.snap(self.game.clock.minutes)
+        self._place_gifts(self.map.chunks.values())
         self._update_story(new_day=True)             # event days begin when you wake up
         self.save_game(auto=True)
         s["report"] = (f"{grown} tanaman tumbuh semalam." if grown else
@@ -1032,7 +1068,7 @@ class PlayScene(Scene):
     # -- draw --------------------------------------------------------------------------------------
     def draw(self, gfx):
         g = self.game
-        entities = [self.player, *self.npcs, *self.critters]
+        entities = [self.player, *self.npcs, *self.critters, *self.ground_gifts]
         gfx.lights = self._lights()
         gfx.env = self.atmo.environment()
         self.world.draw(gfx, self.camera, self.time, entities, self.atmo.tint(g.clock.tint()), self.cursor,

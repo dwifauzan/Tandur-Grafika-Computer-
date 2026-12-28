@@ -53,50 +53,81 @@
   "sell": 20,
   "desc": "Hasil panenmu. Jual ke Pak Darto di alun-alun."
  },
- "gift_tea": {
-  "name": "Teh Melati",
+ "gift_bell": {
+  "name": "Lonceng Kambing",
   "kind": "gift",
-  "desc": "Teh wangi yang mengingatkan pada rumah. Disukai para sesepuh.",
-  "loved_by": [
-   "wira",
-   "lastri"
-  ]
- },
- "gift_coffee": {
-  "name": "Kopi Lembah",
-  "kind": "gift",
-  "desc": "Kopi hitam pekat. Disukai mereka yang bekerja sejak subuh.",
-  "loved_by": [
-   "darto",
-   "naya",
-   "bara"
-  ]
- },
- "gift_honey": {
-  "name": "Madu Hutan",
-  "kind": "gift",
-  "desc": "Manis dan bertenaga. Disukai anak kecil dan petani padi.",
-  "loved_by": [
-   "bayu",
-   "sari"
-  ]
+  "desc": "Lonceng kuningan untuk kambing gembalaan yang suka hilang.",
+  "loved_by": "wira",
+  "found_in": "meadow"
  },
  "gift_hook": {
   "name": "Kail Perak",
   "kind": "gift",
-  "desc": "Kail berkilau dengan bulu merah. Disukai para pemancing.",
-  "loved_by": [
-   "mira",
-   "joko"
-  ]
+  "desc": "Kail berkilau dengan bulu merah, untuk ikan yang selalu lolos.",
+  "loved_by": "mira",
+  "found_in": "pond"
+ },
+ "gift_net": {
+  "name": "Jaring Rajut",
+  "kind": "gift",
+  "desc": "Jaring dengan simpul rapat, pengganti yang penuh tambalan.",
+  "loved_by": "joko",
+  "found_in": "pond"
+ },
+ "gift_coffee": {
+  "name": "Kopi Lembah",
+  "kind": "gift",
+  "desc": "Penghangat pedagang yang membuka lapak sebelum subuh.",
+  "loved_by": "darto",
+  "found_in": "fields"
+ },
+ "gift_rice": {
+  "name": "Padi Emas",
+  "kind": "gift",
+  "desc": "Padi liar berbulir penuh, benih idaman petani sawah.",
+  "loved_by": "sari",
+  "found_in": "fields"
+ },
+ "gift_ore": {
+  "name": "Bijih Besi",
+  "kind": "gift",
+  "desc": "Berat dan hitam. Di tungku pandai besi ia menjadi cangkul.",
+  "loved_by": "bara",
+  "found_in": "rocky"
  },
  "gift_book": {
-  "name": "Buku Catatan",
+  "name": "Buku Kas",
   "kind": "gift",
-  "desc": "Kertas tebal bergaris rapi. Disukai yang gemar berhitung.",
-  "loved_by": [
-   "rentenir",
-   "sekar"
-  ]
+  "desc": "Kertas bergaris untuk mencatat utang, bunga, dan cicilan.",
+  "loved_by": "rentenir",
+  "found_in": "rocky"
+ },
+ "gift_honey": {
+  "name": "Madu Hutan",
+  "kind": "gift",
+  "desc": "Manis sekali. Cucu pemelihara lebah pasti menjilat tutupnya.",
+  "loved_by": "bayu",
+  "found_in": "forest"
+ },
+ "gift_basket": {
+  "name": "Keranjang Bambu",
+  "kind": "gift",
+  "desc": "Wadah ikan segar untuk dijual keliling desa.",
+  "loved_by": "naya",
+  "found_in": "falls"
+ },
+ "gift_lantern": {
+  "name": "Lentera Kecil",
+  "kind": "gift",
+  "desc": "Penanda jalan ke kota yang dulu dipasang satu per satu.",
+  "loved_by": "sekar",
+  "found_in": "falls"
+ },
+ "gift_tea": {
+  "name": "Teh Melati",
+  "kind": "gift",
+  "desc": "Hangat dan wangi, untuk tamu yang mampir ke rumah.",
+  "loved_by": "lastri",
+  "found_in": "home"
  }
 }

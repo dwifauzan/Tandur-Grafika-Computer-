@@ -5,6 +5,7 @@ from core.scene import Scene
 from ui import theme
 from ui.anim import Spring
 from ui.widgets import ButtonStack, draw_tooltip
+from world.chunks import BIOME_NAMES
 
 
 class _Overlay(Scene):
@@ -99,7 +100,8 @@ class PauseScene(_Overlay):
 
 
 class InventoryScene(_Overlay):
-    COLS, ROWS, CELL, GAP = 6, 3, 78, 8
+    COLS, ROWS, CELL, GAP = 6, 4, 78, 8
+    PW, PH = COLS * CELL + (COLS - 1) * GAP + 120, ROWS * CELL + (ROWS - 1) * GAP + 270
 
     def __init__(self, play):
         super().__init__()
@@ -113,7 +115,7 @@ class InventoryScene(_Overlay):
         g = self.game
         self._tick(dt)
         w, h = g.gfx.ui_size
-        self.close_btn.place(w / 2, h / 2 + 150)
+        self.close_btn.place(w / 2, (h + self.PH) / 2 - 120)
         if self.closing:
             if self.t > 0.28:
                 g.scenes.pop()
@@ -128,7 +130,7 @@ class InventoryScene(_Overlay):
         w, h = gfx.ui_size
         batch.rect(0, 0, w, h, (0.03, 0.02, 0.05, 0.5 * (min(1.0, self.t / 0.2) if not self.closing else max(0.0, 1 - self.t / 0.25))))
         off = self.drop.value * 420
-        pw, ph = 6 * self.CELL + 5 * self.GAP + 120, 3 * self.CELL + 2 * self.GAP + 270
+        pw, ph = self.PW, self.PH
         px, py = (w - pw) / 2, (h - ph) / 2 - 20 + off
         theme.panel(batch, px, py, pw, ph, kind="paper")
         theme.ink(font, batch, "Tas", px + 44, py + 34, theme.BODY, theme.INK)
@@ -165,7 +167,8 @@ class InventoryScene(_Overlay):
         self.close_btn.place(w / 2, py + ph - 100)
         self.close_btn.draw(g, batch, font)
         if hovered:
-            price = ("Kado untuk warga: tekan F di dekatnya" if hovered.kind == "gift" else
+            price = (f"Kesukaan: {g.vn.characters[hovered.loved_by].name}\nTempat: {BIOME_NAMES[hovered.found_in]}\n"
+                     "Beri dengan F di dekat warga" if hovered.kind == "gift" else
                      f"Jual: {hovered.sell} keping" if hovered.kind in ("produce", "fish") else f"Beli: {hovered.buy} keping")
             if hovered.kind == "produce" and play.inv.giant_count(hovered.id):
                 price += f"\nRaksasa: {play.inv.giant_count(hovered.id)} (harga 2x)"

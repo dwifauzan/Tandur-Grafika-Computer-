@@ -122,6 +122,10 @@ class VNScene(Scene):
                 self._choice = (self._choice - 1) % n
             if inp.pressed("down"):
                 self._choice = (self._choice + 1) % n
+            rows = self._choice_rows(n)
+            side = int(inp.pressed("right")) - int(inp.pressed("left"))              # the other column, if there is one
+            if 0 <= self._choice + side * rows < n:
+                self._choice += side * rows
             mx, my = g.mouse_ui()
             hovered = None
             for i, (x, y, w, h) in enumerate(self._choice_rects):
@@ -245,14 +249,20 @@ class VNScene(Scene):
             bob = math.sin(self._t * 5) * 4
             batch.quad(leaf, x + w - 70, y + h - 62 + bob, leaf.w * 3, leaf.h * 3, (1, 1, 1, f))
 
+    @staticmethod
+    def _choice_rows(n):
+        return n if n <= 6 else (n + 1) // 2             # more than fits in one column: use two
+
     def _draw_choices(self, batch, font, w, h, f):
         rt = self.rt
-        cw, ch, gap = min(820, w - 120), 60, 12
-        total = len(rt.choices) * ch + (len(rt.choices) - 1) * gap
-        x0, y0 = (w - cw) / 2, (h - 230 - total) / 2
+        ch, gap, rows = 60, 12, self._choice_rows(len(rt.choices))
+        two = rows < len(rt.choices)
+        cw = (min(1120, w - 80) - gap) / 2 if two else min(820, w - 120)
+        total = rows * ch + (rows - 1) * gap
+        left, y0 = (w - cw * (1 + two) - gap * two) / 2, (h - 230 - total) / 2
         self._choice_rects = []
         for i, choice in enumerate(rt.choices):
-            y = y0 + i * (ch + gap)
+            x0, y = left + i // rows * (cw + gap), y0 + i % rows * (ch + gap)
             sel = i == self._choice
             self._choice_rects.append((x0, y, cw, ch))
             enter = ease_out_back((self._cm - i * 0.06) / 0.28)

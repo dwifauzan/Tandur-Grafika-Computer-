@@ -319,8 +319,10 @@ tepi layar beserta jaraknya bila sasaran di luar layar. Di luar itu pemain tetap
 - **Utang** (`core/debt.py`): 6.000 keping, cicilan minimal 300 per musim (1 musim = 10 hari, 1 hari = 4 menit nyata).
   Musim pertama adalah masa tenggang (tanpa bunga). Setelah itu bunga 5% per musim atas sisa utang; menunggak berarti
   denda 10% dan bunga naik 1% (maksimal 9%). Tidak ada game over. Keseimbangan diuji dengan simulasi pemain.
-- **Kedekatan dengan warga**: tiap misi juga memberi kado (item berjenis `gift`). Dekati warga lalu tekan `F` untuk
-  memberikannya. Kado kesukaan (`loved_by` di `items.json`) bernilai 2 hati, kado lain 1 hati. Hati tampil di sebelah nama
+- **Kedekatan dengan warga**: tiap warga punya satu kado kesukaan sendiri yang menggambarkan pekerjaan atau masa lalunya
+  (`loved_by` di `items.json`), misalnya bijih besi untuk Pak Bara. Kado tergeletak di wilayah yang cocok (`found_in`),
+  tumbuh lagi setelah 5 hari, dan sebagian didapat dari misi. Arahkan mouse ke kado di tas untuk melihat pemilik dan
+  tempatnya. Dekati warga lalu tekan `F` untuk memberi: kado kesukaannya bernilai 2 hati, kado lain 1 hati. Hati tampil di sebelah nama
   saat berbicara; pada 5 hati warga itu menjadi sahabat dan memberi hadiah balasan. Dialognya ada di `gift.vn`.
 - **Misi** (`assets/data/quests.json`, `core/quests.py`): data murni, tambah misi = tambah entri. Tipe tujuan:
   `action`, `harvest`, `earn`, `discover`, `memory`, `sit`, `paid_total`. Field `min_act` menunda misi sampai babak

@@ -983,6 +983,18 @@
    0
   ]
  },
+ "icon_gift_basket": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "icon_gift_bell": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
  "icon_gift_book": {
   "anchor": [
    0,
@@ -1002,6 +1014,30 @@
   ]
  },
  "icon_gift_hook": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "icon_gift_lantern": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "icon_gift_net": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "icon_gift_ore": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "icon_gift_rice": {
   "anchor": [
    0,
    0
