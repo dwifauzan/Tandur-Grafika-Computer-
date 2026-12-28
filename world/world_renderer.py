@@ -206,7 +206,7 @@ class WorldRenderer:
     # -- per frame ----------------------------------------------------------------------------
     def draw(self, gfx, camera, t, entities, tint=(1, 1, 1, 1), cursor=None, particles=None, atmosphere=None, player=None):
         """entities: objects with .depth and .draw(batch, atlas).
-        cursor: (x, y, 'ok'|'bad'|'info') tile highlight, or None."""
+        cursor: (x, y, 'ok'|'bad'|'info', other tiles the tool also covers) tile highlight, or None."""
         cx, cy = gfx.view_world(camera, tint)
         vw, vh = gfx.world_view_size
         left, right = cx - vw / 2, cx + vw / 2
@@ -311,7 +311,8 @@ class WorldRenderer:
             if ch_lift:
                 cursor_block = (cursor[0] + cursor[1], wx, wy - ch_lift)
             else:
-                batch.sprite(atlas[f"cursor_{cursor[2]}"], wx, wy, flat=True)
+                for tx, ty in [cursor[:2], *cursor[3]]:
+                    batch.sprite(atlas[f"cursor_{cursor[2]}"], *grid_to_world(tx, ty, TILE_WIDTH, TILE_HEIGHT), flat=True)
         roof_snow = clamp01((gfx.env.get("snow", 0.0) - 0.2) / 0.3)      # winter: roofs fully white from snow 0.5
         for it in items:
             kind = it[2]

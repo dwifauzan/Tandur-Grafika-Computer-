@@ -144,20 +144,24 @@ def _tomato(c):
     c.px(8, 2, hexc("#3f8a3a"))
 
 
-def _hoe(c):
-    c.line((3, 13), (11, 3), hexc("#9a6a3e"), 2)
-    c.poly([(9, 2), (14, 4), (13, 7), (10, 5)], hexc("#b9bdc0"))
-    c.poly([(10, 3), (14, 4), (13, 5), (10, 4)], hexc("#e2e5e6"))
+def _hoe(metal="#b9bdc0", shine="#e2e5e6"):
+    def draw(c):
+        c.line((3, 13), (11, 3), hexc("#9a6a3e"), 2)
+        c.poly([(9, 2), (14, 4), (13, 7), (10, 5)], hexc(metal))
+        c.poly([(10, 3), (14, 4), (13, 5), (10, 4)], hexc(shine))
+    return draw
 
 
-def _can(c):
-    c.rect(3, 6, 10, 13, hexc("#5f86b0"))
-    c.rect(3, 6, 5, 13, hexc("#7ba5cf"))
-    c.rect(3, 12, 10, 13, hexc("#47698e"))
-    c.line((10, 8), (14, 4), hexc("#5f86b0"), 2)
-    c.rect(13, 2, 15, 4, hexc("#47698e"))
-    c.line((4, 6), (7, 2), hexc("#47698e"))
-    c.line((7, 2), (10, 6), hexc("#47698e"))
+def _can(body="#5f86b0", shine="#7ba5cf", dark="#47698e"):
+    def draw(c):
+        c.rect(3, 6, 10, 13, hexc(body))
+        c.rect(3, 6, 5, 13, hexc(shine))
+        c.rect(3, 12, 10, 13, hexc(dark))
+        c.line((10, 8), (14, 4), hexc(body), 2)
+        c.rect(13, 2, 15, 4, hexc(dark))
+        c.line((4, 6), (7, 2), hexc(dark))
+        c.line((7, 2), (10, 6), hexc(dark))
+    return draw
 
 
 def _coin(c):
@@ -173,8 +177,12 @@ def icons(sink: SpriteSink) -> None:
     _icon(sink, "turnip", _turnip)
     _icon(sink, "carrot", _carrot)
     _icon(sink, "tomato", _tomato)
-    _icon(sink, "hoe", _hoe)
-    _icon(sink, "can", _can)
+    _icon(sink, "hoe", _hoe())
+    _icon(sink, "hoe_2", _hoe("#5f8fb8", "#a9d4f0"))                # level 2: blue steel, level 3: gold
+    _icon(sink, "hoe_3", _hoe("#e0a52e", "#ffe48a"))
+    _icon(sink, "can", _can())
+    _icon(sink, "can_2", _can("#a9bccb", "#dcebf5", "#6f8496"))
+    _icon(sink, "can_3", _can("#e0a52e", "#ffe48a", "#a8741c"))
     _icon(sink, "coin", _coin)
 
 

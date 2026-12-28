@@ -1,8 +1,122 @@
 {
+ "anvil": {
+  "anchor": [
+   12,
+   15
+  ]
+ },
  "bamboo": {
   "anchor": [
    20,
    66
+  ]
+ },
+ "bara_down_idle_0": {
+  "anchor": [
+   8,
+   25
+  ]
+ },
+ "bara_down_idle_1": {
+  "anchor": [
+   8,
+   24
+  ]
+ },
+ "bara_down_walk_0": {
+  "anchor": [
+   8,
+   25
+  ]
+ },
+ "bara_down_walk_1": {
+  "anchor": [
+   8,
+   26
+  ]
+ },
+ "bara_down_walk_2": {
+  "anchor": [
+   8,
+   25
+  ]
+ },
+ "bara_down_walk_3": {
+  "anchor": [
+   8,
+   26
+  ]
+ },
+ "bara_side_idle_0": {
+  "anchor": [
+   8,
+   25
+  ]
+ },
+ "bara_side_idle_1": {
+  "anchor": [
+   8,
+   24
+  ]
+ },
+ "bara_side_walk_0": {
+  "anchor": [
+   8,
+   25
+  ]
+ },
+ "bara_side_walk_1": {
+  "anchor": [
+   8,
+   26
+  ]
+ },
+ "bara_side_walk_2": {
+  "anchor": [
+   8,
+   25
+  ]
+ },
+ "bara_side_walk_3": {
+  "anchor": [
+   8,
+   26
+  ]
+ },
+ "bara_up_idle_0": {
+  "anchor": [
+   8,
+   25
+  ]
+ },
+ "bara_up_idle_1": {
+  "anchor": [
+   8,
+   24
+  ]
+ },
+ "bara_up_walk_0": {
+  "anchor": [
+   8,
+   25
+  ]
+ },
+ "bara_up_walk_1": {
+  "anchor": [
+   8,
+   26
+  ]
+ },
+ "bara_up_walk_2": {
+  "anchor": [
+   8,
+   25
+  ]
+ },
+ "bara_up_walk_3": {
+  "anchor": [
+   8,
+   26
   ]
  },
  "barn": {
@@ -815,6 +929,18 @@
    0
   ]
  },
+ "icon_can_2": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "icon_can_3": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
  "icon_carrot": {
   "anchor": [
    0,
@@ -863,7 +989,31 @@
    0
   ]
  },
+ "icon_hoe_2": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "icon_hoe_3": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
  "icon_rod": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "icon_rod_2": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
+ "icon_rod_3": {
   "anchor": [
    0,
    0
@@ -1539,6 +1689,30 @@
   "anchor": [
    8,
    31
+  ]
+ },
+ "portrait_bara_happy": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_bara_neutral": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_bara_surprised": {
+  "anchor": [
+   24,
+   63
+  ]
+ },
+ "portrait_bara_worried": {
+  "anchor": [
+   24,
+   63
   ]
  },
  "portrait_bayu_happy": {

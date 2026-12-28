@@ -1,0 +1,56 @@
+# Pak Bara, the blacksmith: upgrades the hoe, the watering can and the fishing rod (prices in config.py).
+label start
+show bara at=center expr=neutral
+if bara_met goto again
+set bara_met = true
+bara: Awas percikannya. Aku Bara, pandai besi lembah ini. Dulu tungkuku dingin tiga musim, tak ada yang menempa cangkul.
+bara(happy): Bawa cangkul, penyiram, atau pancingmu. Kutempa jadi baja, lalu emas. Kerjamu jadi jauh lebih ringan.
+goto shop
+
+label again
+bara(happy): Tungkunya masih panas, {player_name}. Alat mana yang mau ditempa?
+
+label shop
+if hoe_level >= 3 and can_level >= 3 and rod_level >= 3 goto all_done
+menu
+* Tingkatkan cangkul ({t_hoe_price} keping) -> hoe if not hoe_level >= 3
+* Tingkatkan penyiram ({t_can_price} keping) -> can if not can_level >= 3
+* Tingkatkan pancing ({t_rod_price} keping) -> rod if not rod_level >= 3
+* Apa gunanya alat yang lebih bagus? -> explain
+* Sampai nanti -> bye
+
+label hoe
+emit upgrade_tool hoe
+goto result
+
+label can
+emit upgrade_tool can
+goto result
+
+label rod
+emit upgrade_tool rod
+
+label result
+if upgrade_ok goto forged
+bara(worried): Kepingmu belum cukup. Besi dan arang tidak murah, Nak.
+goto shop
+
+label forged
+: Palu berdentang. Bunga api beterbangan, lalu terdengar desis panjang saat besi dicelup ke air.
+bara(happy): Nah! Rasakan bedanya di kebun nanti.
+goto shop
+
+label explain
+bara(neutral): Cangkul dan penyiram baja mengerjakan 2x2 petak sekali ayun. Yang emas 3x3 petak, dengan tenaga yang sama.
+bara: Pancing yang lebih bagus membuat ikan cepat menggigit, dan kau punya waktu lebih lama untuk menariknya.
+bara(happy): Itu namanya modal. Uang yang dibelikan alat akan kembali lewat waktu dan tenaga yang kau hemat.
+bara(worried): Tapi hitung dulu. Jangan sampai cicilanmu bolong gara-gara cangkul mengilap.
+goto shop
+
+label all_done
+bara(surprised): Semua alatmu sudah emas! Tak ada lagi yang bisa kutempa.
+bara(happy): Sekarang tinggal tanganmu yang harus sehebat alatnya.
+
+label bye
+hide bara
+end

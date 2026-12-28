@@ -3,14 +3,16 @@ from .common import Canvas, SpriteSink, hexc, outline
 
 
 def generate(sink: SpriteSink) -> None:
-    c = Canvas(16, 16)
-    c.line((3, 14), (10, 2), hexc("#a9794a"), 2)
-    c.line((10, 2), (13, 1), hexc("#e8d9b0"))
-    c.rect(2, 12, 4, 15, hexc("#4a3022"))
-    c.disc(6, 10, 2, hexc("#d7bb76"))
-    c.px(6, 10, hexc("#6a5035"))
-    outline(c, hexc("#2a1c14"))
-    sink.save("icon_rod", c, (0, 0), crop=False)
+    for name, wood, reel in (("icon_rod", "#a9794a", "#d7bb76"), ("icon_rod_2", "#5f8fb8", "#dcebf5"),
+                             ("icon_rod_3", "#e0a52e", "#ffe48a")):
+        c = Canvas(16, 16)
+        c.line((3, 14), (10, 2), hexc(wood), 2)
+        c.line((10, 2), (13, 1), hexc("#e8d9b0"))
+        c.rect(2, 12, 4, 15, hexc("#4a3022"))
+        c.disc(6, 10, 2, hexc(reel))
+        c.px(6, 10, hexc("#6a5035"))
+        outline(c, hexc("#2a1c14"))
+        sink.save(name, c, (0, 0), crop=False)
 
     c = Canvas(24, 26)
     c.line((3, 23), (19, 2), hexc("#a9794a"), 2)

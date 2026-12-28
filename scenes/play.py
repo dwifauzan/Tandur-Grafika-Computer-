@@ -9,7 +9,7 @@ import glfw
 from config import (
     ASSETS, CAMERA_SMOOTHING, ENERGY_COST, ENERGY_MAX, FAINT_ENERGY, INTERACT_RADIUS, MASTERY_STREAK, OBJECT_LIMITS,
     START_MAP,
-    TILE_HEIGHT, TILE_WIDTH, TOOL_REACH,
+    TILE_HEIGHT, TILE_WIDTH, TOOL_LEVEL_MAX, TOOL_REACH, TOOL_UPGRADE_COST,
 )
 from core.clock import DAYS_PER_SEASON
 from core.debt import INSTALLMENT, Debt
@@ -66,6 +66,9 @@ SHARE_PRICE_BONUS = 0.10          # Pak Darto's "friend price" if you shared the
 PARTICLE_COLORS = {"till": (0.50, 0.34, 0.20), "water": (0.52, 0.78, 0.96),
                    "plant": (0.50, 0.80, 0.40), "harvest": (1.0, 0.90, 0.40)}
 FISH = ("fish_nila", "fish_mas", "fish_lele")
+BITE_WINDOW = 2.5                 # seconds to react to a bite with the basic rod
+TOOL_NAMES = {"hoe": "Cangkul", "can": "Penyiram", "rod": "Pancing"}
+TOOL_RANKS = {1: "", 2: " Baja", 3: " Emas"}
 
 
 class PlayScene(Scene):
@@ -120,21 +123,9 @@ class PlayScene(Scene):
             if self.map.is_walkable(px, py):
                 self.player.gx, self.player.gy = float(px), float(py)
 
-        self.hotbar = [
-            HotbarEntry(HOE, "icon_hoe", "Cangkul", f"Gemburkan tanah di dalam kebun.\nEnergi -{ENERGY_COST['hoe']}"),
-            HotbarEntry(CAN, "icon_can", "Penyiram", f"Siram tanah agar tanaman tumbuh malam ini.\nEnergi -{ENERGY_COST['can']}"),
-        ]
-        for cid, cdef in self.crops.items():
-            days = sum(cdef.stage_days)
-            extra = f"\nPanen ulang tiap {cdef.regrow_days} hari." if cdef.regrow_days else ""
-            self.hotbar.append(HotbarEntry(
-                seed_tool(cid), f"icon_{cdef.seed}", f"Benih {cdef.name}",
-                f"Tanam di tanah yang sudah dicangkul.\nSiap panen setelah {days} malam disiram.{extra}\nEnergi -{ENERGY_COST['seed']}",
-                cdef.seed))
-        self.hotbar.append(HotbarEntry(("rod", None), "icon_rod", "Pancing",
-                                       f"Lempar ke air, tunggu ikan menggigit, lalu tekan Spasi / klik.\nEnergi -{ENERGY_COST['rod']}"))
+        self._build_hotbar()
         self.slot = 0
-        self.fishing = None            # tile, elapsed time, bite time
+        self.fishing = None            # tile, elapsed time, bite time, seconds to react
 
         self.camera = Camera()
         self.camera.bounds = None                 # the world has no edge
@@ -222,7 +213,7 @@ class PlayScene(Scene):
         return {"give_item": self._on_give_item, "sell_all": self._on_sell_all,
                 "sell_fish": self._on_sell_fish, "sleep": self._on_sleep,
                 "pay_debt": self._on_pay_debt, "open_quests": self._on_open_quests, "memory": self._on_memory,
-                "take_produce": self._on_take_produce}
+                "take_produce": self._on_take_produce, "upgrade_tool": self._on_upgrade_tool}
 
     # -- the main story (core/storyline.py) ---------------------------------------------------------
     def _update_story(self, new_day=False):
@@ -467,6 +458,8 @@ class PlayScene(Scene):
         st.set("t_gold", fmt(self.inv.gold))
         st.set("chapter", int(st.get("rings_open", 1)))     # how far the valley has opened
         st.set("t_drought", self.story.drought_days_left(self.game.clock.day))
+        for kind in TOOL_NAMES:
+            st.set(f"t_{kind}_price", fmt(TOOL_UPGRADE_COST.get(self._tool_level(kind) + 1, 0)))
 
     def _on_sleep(self):
         self._begin_sleep(forced=False)
@@ -594,10 +587,12 @@ class PlayScene(Scene):
             self.cursor = None
             return
         tool = self.hotbar[self.slot].tool
-        color = ("ok" if self._fishable(*tile) else "bad") if tool[0] == "rod" else preview(self.farm, self.inv, tool, *tile)
+        targets = self._tool_targets(tool, *tile)
+        color = ("ok" if self._fishable(*tile) else "bad") if tool[0] == "rod" else \
+            "ok" if targets else preview(self.farm, self.inv, tool, *tile)
         if math.hypot(tile[0] - self.player.gx, tile[1] - self.player.gy) > TOOL_REACH and color != "info":
             color = "bad"
-        self.cursor = (tile[0], tile[1], color)
+        self.cursor = (tile[0], tile[1], color, [t for t in targets if t != tile])
 
     def _mouse_to_tile(self):
         g, gfx = self.game, self.game.gfx
@@ -615,6 +610,49 @@ class PlayScene(Scene):
         return round(gx), round(gy)
 
     # -- farming ---------------------------------------------------------------------------------
+    def _tool_level(self, kind) -> int:
+        return int(self.game.state.get(f"{kind}_level", 1))
+
+    def _tool_targets(self, tool, x, y):
+        """Tiles one use of this tool would change: an upgraded hoe or can covers 2x2, then 3x3 tiles."""
+        n = self._tool_level(tool[0]) if tool in (HOE, CAN) else 1
+        lo = -((n - 1) // 2)
+        area = [(x + i, y + j) for j in range(lo, lo + n) for i in range(lo, lo + n)]
+        return [t for t in area if tool[0] != "rod" and not self.farm.is_ripe(*t)
+                and preview(self.farm, self.inv, tool, *t) == "ok"]
+
+    def _build_hotbar(self):
+        def tool(key, kind, desc, perks):
+            level = self._tool_level(kind)
+            perk = f"\n{perks[level]}" if level > 1 else ""
+            return HotbarEntry(key, f"icon_{kind}" + (f"_{level}" if level > 1 else ""), TOOL_NAMES[kind] + TOOL_RANKS[level],
+                               f"{desc}{perk}\nEnergi -{ENERGY_COST[kind]}")
+
+        area = {2: "Sekali pakai untuk 2x2 petak.", 3: "Sekali pakai untuk 3x3 petak."}
+        self.hotbar = [tool(HOE, "hoe", "Gemburkan tanah di dalam kebun.", area),
+                       tool(CAN, "can", "Siram tanah agar tanaman tumbuh malam ini.", area)]
+        for cid, cdef in self.crops.items():
+            days = sum(cdef.stage_days)
+            extra = f"\nPanen ulang tiap {cdef.regrow_days} hari." if cdef.regrow_days else ""
+            self.hotbar.append(HotbarEntry(
+                seed_tool(cid), f"icon_{cdef.seed}", f"Benih {cdef.name}",
+                f"Tanam di tanah yang sudah dicangkul.\nSiap panen setelah {days} malam disiram.{extra}\nEnergi -{ENERGY_COST['seed']}",
+                cdef.seed))
+        self.hotbar.append(tool(("rod", None), "rod", "Lempar ke air, tunggu ikan menggigit, lalu tekan Spasi / klik.",
+                                {2: "Ikan lebih cepat menggigit.", 3: "Ikan sangat cepat menggigit."}))
+
+    def _on_upgrade_tool(self, kind):
+        """Pak Bara forges the next level. Sets upgrade_ok for the script."""
+        level = self._tool_level(kind) + 1
+        ok = level <= TOOL_LEVEL_MAX and self.inv.gold >= TOOL_UPGRADE_COST[level]
+        if ok:
+            self.game.state.add("gold", -TOOL_UPGRADE_COST[level])
+            self.game.state.set(f"{kind}_level", level)
+            self._build_hotbar()
+            self._sync_debt_vars()
+            self.toasts.add(f"{TOOL_NAMES[kind]}{TOOL_RANKS[level]} siap dipakai!", f"icon_{kind}_{level}")
+        self.game.state.set("upgrade_ok", ok)
+
     def _tool_cost(self, tool, x, y) -> int:
         if self.farm.is_ripe(x, y):
             return 0                         # picking a ripe crop is free
@@ -637,7 +675,7 @@ class PlayScene(Scene):
         if cast[1] - dt < cast[2] <= cast[1]:
             self.toasts.add("Ikan menggigit! Tekan Spasi atau klik sekarang!", "icon_rod")
         if inp.pressed("use") or (inp.clicked and not over_hud):
-            if cast[2] <= cast[1] <= cast[2] + 2.5:
+            if cast[2] <= cast[1] <= cast[2] + cast[3]:
                 fish = self._rng.choice(FISH)
                 self.inv.add(fish)
                 self.toasts.add(f"Dapat {self.items.name(fish)}!", f"icon_{fish}")
@@ -646,7 +684,7 @@ class PlayScene(Scene):
             else:
                 self.toasts.add("Ikan lepas. Coba lagi.")
             self.fishing = None
-        elif cast[1] > cast[2] + 2.5:
+        elif cast[1] > cast[2] + cast[3]:
             self.fishing = None
             self.toasts.add("Ikan lepas. Coba lagi.")
 
@@ -673,26 +711,30 @@ class PlayScene(Scene):
             self.player.face_toward(wx, wy)
             self.player.moving = False
             self.energy -= ENERGY_COST["rod"]
-            self.fishing = [(x, y), 0.0, self._rng.uniform(1.5, 3.0)]
+            level = self._tool_level("rod")                       # a better rod: quicker bites, more time to react
+            self.fishing = [(x, y), 0.0, self._rng.uniform(1.5, 3.0) / level, BITE_WINDOW + level - 1]
             self.toasts.add("Menunggu ikan... Tekan Spasi / klik saat menggigit.", "icon_rod")
             return
         cost = self._tool_cost(entry.tool, x, y)
-        if cost and preview(self.farm, self.inv, entry.tool, x, y) == "ok" and self.energy < cost:
+        targets = self._tool_targets(entry.tool, x, y)
+        if cost and targets and self.energy < cost:
             self.hud.exhausted()
             self.toasts.add("Terlalu lelah. Tidurlah dulu.", "icon_energy")
             return
-        res = use_tool(self.farm, self.inv, entry.tool, x, y)
+        results = [use_tool(self.farm, self.inv, entry.tool, *t) for t in targets or [(x, y)]]
+        res = results[0]
         if not res.ok:
             if res.message:
                 self.toasts.add(res.message)
             return
         if res.kind in ("till", "water", "plant"):
-            self._quest("action", kind=res.kind)
+            self._quest("action", len(results), kind=res.kind)
         wx, wy = grid_to_world(x, y, TILE_WIDTH, TILE_HEIGHT)
         self.player.face_toward(wx, wy)
         self.player.start_action(entry.icon if res.kind in ("till", "water") else None)
-        self.particles.burst(wx, wy, PARTICLE_COLORS[res.kind], n=10 if res.kind != "harvest" else 18,
-                             up=18 if res.kind != "water" else 6, life=0.55)
+        for t in targets:
+            self.particles.burst(*grid_to_world(*t, TILE_WIDTH, TILE_HEIGHT), PARTICLE_COLORS[res.kind], n=10,
+                                 up=18 if res.kind != "water" else 6, life=0.55)
         if cost:
             self.energy -= cost
 

@@ -52,6 +52,9 @@ PALETTES = {
     # Bu Naya: river fish buyer with a teal apron and auburn bun.
     "naya": pal(skin="#dcaa84", hair="#713b32", hair_style="bun", shirt="#f0dfc4", vest="#2f7f80",
                 pants="#384d5a", boots="#4a3022", scarf="#e58b63"),
+    # Pak Bara: the blacksmith, red headband, dark beard, leather apron.
+    "bara": pal(skin="#c78a5e", hair="#2a211d", headband="#c4412f", shirt="#8d8a86", vest="#6b4326",
+                pants="#3d3a40", boots="#231b18", beard="#3a2a22", blush=False),
     # Sekar: the aunt everybody talks about. Silver bun, purple shawl.
     "sekar": pal(skin="#e6b48c", hair="#d9d6e0", hair_style="bun", shirt="#f3ead0", vest="#7a5aa8",
                  pants="#5a4a3a", boots="#3c2a1c"),

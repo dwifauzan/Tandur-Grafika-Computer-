@@ -1116,6 +1116,11 @@
    "y": 21
   },
   {
+   "type": "campfire",
+   "x": 30,
+   "y": 21
+  },
+  {
    "type": "tree_banana",
    "x": 35,
    "y": 21
@@ -1153,6 +1158,11 @@
   {
    "type": "pumpkin",
    "x": 30,
+   "y": 22
+  },
+  {
+   "type": "anvil",
+   "x": 31,
    "y": 22
   },
   {
@@ -1862,6 +1872,17 @@
    "facing": "down",
    "script": "naya_talk",
    "prompt": "Jual ikan"
+  },
+  {
+   "type": "npc",
+   "id": "bara",
+   "name": "Pak Bara",
+   "sprite": "bara",
+   "x": 31,
+   "y": 21,
+   "facing": "down",
+   "script": "bara_talk",
+   "prompt": "Tingkatkan alat"
   },
   {
    "type": "npc",

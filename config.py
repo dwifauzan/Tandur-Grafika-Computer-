@@ -28,6 +28,8 @@ TOOL_REACH = 2.8             # how far (tiles) the player can reach with a tool
 ENERGY_MAX = 200             # stamina; each tool use costs some, sleeping refills
 ENERGY_COST = {"hoe": 3, "can": 2, "seed": 1, "rod": 3}
 FAINT_ENERGY = 120           # energy you wake up with after collapsing at midnight
+TOOL_UPGRADE_COST = {2: 350, 3: 900}   # keping to reach that level at Pak Bara's forge (hoe, can, rod)
+TOOL_LEVEL_MAX = max(TOOL_UPGRADE_COST)
 MASTERY_STREAK = 3           # consecutive 3-star harvests that make a crop 'mastered'
 DAY_REAL_SECONDS = 240.0     # one in-game day (06:00-24:00) lasts this many real seconds
 

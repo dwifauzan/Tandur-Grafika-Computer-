@@ -241,9 +241,17 @@ scatter(["grass_tuft"], 24, (0, 0, W - 1, H - 1), min_gap=2)
 scatter(["fern", "mushroom"], 10, (0, 4, 4, 37), min_gap=2)
 scatter(["fern", "mushroom"], 6, (34, 0, 45, 4), min_gap=2)
 
+# Pak Bara's forge, between the square and the barn. Placed after the scatter so the rest of the village stays as it was.
+put("campfire", 30, 21)
+put("anvil", 31, 22)
+
 # ================================================================ entities
 # A schedule entry is [minute of the day, x, y, facing]: "from this time on, be there".
 entities = [
+    {"type": "npc", "id": "naya", "name": "Bu Naya", "sprite": "naya", "x": 17, "y": 13,
+     "facing": "down", "script": "naya_talk", "prompt": "Jual ikan"},
+    {"type": "npc", "id": "bara", "name": "Pak Bara", "sprite": "bara", "x": 31, "y": 21,
+     "facing": "down", "script": "bara_talk", "prompt": "Tingkatkan alat"},
     {"type": "npc", "id": "wira", "name": "Kakek Wira", "sprite": "wira", "x": 7, "y": 19,
      "facing": "down", "script": "wira_talk", "prompt": "Bicara",
      "schedule": [[360, 7, 19, "down"], [540, 20, 22, "down"], [840, 23, 15, "right"], [1080, 8, 19, "down"]]},
@@ -308,7 +316,7 @@ result = {
     "entities": entities,
 }
 out = ROOT / "assets" / "maps" / "farm.json"
-out.write_text(json.dumps(result, indent=1), encoding="utf-8")
+out.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
 
 # Validate by loading it exactly like the game does, and make sure every place people go is reachable.
 tmap = TileMap.load(out, DEFS, OBJECT_LIMITS)

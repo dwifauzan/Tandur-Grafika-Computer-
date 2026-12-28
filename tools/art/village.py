@@ -190,6 +190,21 @@ def woodpile(sink: SpriteSink) -> None:
     sink.save("woodpile", c, (ax, ay))
 
 
+def anvil(sink: SpriteSink) -> None:
+    c = Canvas(28, 28)
+    ax, ay = 14, 22
+    c.shadow(ax, ay, 8, 3, 60)
+    c.rect(ax - 5, ay - 6, ax + 4, ay, BARK[1])                              # stump it stands on
+    c.rect(ax + 2, ay - 6, ax + 4, ay, shade(BARK[1], 0.8))
+    iron, light = hexc("#55565f"), hexc("#9a9ca8")
+    c.rect(ax - 3, ay - 10, ax + 2, ay - 7, iron)
+    c.rect(ax - 7, ay - 14, ax + 6, ay - 11, iron)
+    c.poly([(ax - 7, ay - 14), (ax - 11, ay - 14), (ax - 7, ay - 11)], iron)   # horn
+    c.rect(ax - 8, ay - 14, ax + 6, ay - 14, light)
+    outline(c, OUT_BROWN)
+    sink.save("anvil", c, (ax, ay))
+
+
 def lamp_posts(sink: SpriteSink) -> None:
     for name, glass, core in (("lamp_post", "#7b8794", "#5f6a76"), ("lamp_post_on", "#ffd36a", "#fff3c0")):
         c = Canvas(32, 60)
@@ -1017,6 +1032,7 @@ def generate(sink: SpriteSink) -> None:
     crates(sink)
     cart(sink)
     woodpile(sink)
+    anvil(sink)
     lamp_posts(sink)
     flowerbed(sink)
     clothesline(sink)

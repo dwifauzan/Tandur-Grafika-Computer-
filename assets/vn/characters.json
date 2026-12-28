@@ -98,6 +98,17 @@
    "surprised"
   ]
  },
+ "bara": {
+  "name": "Pak Bara",
+  "color": "#e07a4a",
+  "portrait": "portrait_bara",
+  "expressions": [
+   "neutral",
+   "happy",
+   "worried",
+   "surprised"
+  ]
+ },
  "sekar": {
   "name": "Sekar",
   "color": "#b99ae0",

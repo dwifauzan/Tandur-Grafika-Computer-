@@ -56,6 +56,7 @@
   "lamp_post": {"sprite": "lamp_post", "category": "decor", "footprint": [1, 1], "blocking": true, "lit": "lamp_post_on"},
   "flowerbed": {"sprite": "flowerbed", "category": "decor", "footprint": [1, 1], "blocking": true},
   "clothesline": {"sprite": "clothesline", "category": "decor", "footprint": [1, 1], "blocking": true},
+  "anvil": {"sprite": "anvil", "category": "decor", "footprint": [1, 1], "blocking": true},
   "beehive": {"sprite": "beehive", "category": "decor", "footprint": [1, 1], "blocking": true},
   "signpost": {"sprite": "signpost", "category": "decor", "footprint": [1, 1], "blocking": true},
   "tent": {"sprite": "tent", "category": "decor", "footprint": [1, 1], "blocking": true},
