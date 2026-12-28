@@ -63,6 +63,13 @@ def effects() -> dict:
         "quest": notes((67, 72, 76, 79, 84), 0.09, 0.45, 0.32),
         "pet": mix((0, 0.32, tone(0.12, 620, 900)), (0.13, 0.32, tone(0.16, 760, 1080))),
         "sleep": notes((79, 76, 72, 67), 0.20, 0.60, 0.30),
+        # footsteps: _0 and _1 are the two feet, a little apart in pitch so walking does not sound mechanical
+        **{f"step_soft_{i}": mix((0, 0.40, noise(0.10, 16, decay=6, seed=10 + i)), (0, 0.25, tone(0.07, 115 - 15 * i, 70)))
+           for i in (0, 1)},
+        **{f"step_stone_{i}": mix((0, 0.22, noise(0.05, 4, seed=12 + i)), (0, 0.30, tone(0.06, 330 - 40 * i, 210)))
+           for i in (0, 1)},
+        **{f"step_wood_{i}": mix((0, 0.30, tone(0.11, 205 - 25 * i, 150, overtone=0.6)), (0, 0.18, noise(0.05, 9, seed=14 + i)))
+           for i in (0, 1)},
         "click": mix((0, 0.30, tone(0.05, 520, 400)), (0, 0.12, noise(0.03, 5, seed=7))),
     }
 

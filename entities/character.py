@@ -6,6 +6,7 @@ from engine.iso import grid_to_world
 
 WALK_FPS = 9.0
 IDLE_FPS = 1.6
+STEP_SECONDS = 0.34     # between footfalls at walking pace
 
 
 class Character:
@@ -19,6 +20,8 @@ class Character:
         self.facing = facing          # down | up | left | right
         self.moving = False
         self.anim_t = 0.0
+        self.step_t = 0.0             # seconds until the next footfall
+        self.foot = 0
         self.lift = 0.0               # art pixels above ground level (standing on high ground)
 
     @property
@@ -32,6 +35,18 @@ class Character:
 
     def tick_animation(self, dt):
         self.anim_t += dt
+
+    def footstep(self, dt) -> bool:
+        """True each time a foot lands (self.foot: 0 or 1). Pass a larger dt for a faster pace."""
+        if not self.moving:
+            self.step_t = 0.0
+            return False
+        self.step_t -= dt
+        if self.step_t > 0:
+            return False
+        self.step_t += STEP_SECONDS
+        self.foot = 1 - self.foot
+        return True
 
     def face_toward(self, wx, wy):
         """Turn toward a world-space point."""

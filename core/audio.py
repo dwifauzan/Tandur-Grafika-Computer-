@@ -47,7 +47,7 @@ class Sfx:
         self.volume = volume              # called on every play, so it always follows the current setting
         self.sounds = None
 
-    def play(self, name):
+    def play(self, name, gain=1.0):
         if self.sounds is None:
             try:
                 if not mixer.get_init():
@@ -58,4 +58,6 @@ class Sfx:
                 self.sounds = {}
         if name in self.sounds and mixer.get_init():
             self.sounds[name].set_volume(self.volume())
-            self.sounds[name].play()
+            channel = self.sounds[name].play()
+            if channel:                   # None when every channel is busy
+                channel.set_volume(gain)  # this one playback only
