@@ -23,6 +23,11 @@ def main() -> None:
                "--collect-binaries", "glfw"]
     if sys.platform == "darwin":
         command += ["--osx-bundle-identifier", "com.dwifauzan.tandur"]
+    if os.environ.get("GITHUB_REF_TYPE") == "tag":            # a release: the game compares this with the newest one
+        version = ROOT / "build" / "version.txt"
+        version.parent.mkdir(exist_ok=True)
+        version.write_text(os.environ["GITHUB_REF_NAME"].removeprefix("v"), encoding="utf-8")
+        command += ["--add-data", f"{version}:."]
     env = dict(os.environ, PYINSTALLER_CONFIG_DIR=str(ROOT / "build" / "pyinstaller-cache"))
     subprocess.run([*command, str(ROOT / "main.py")], cwd=ROOT, env=env, check=True)
 

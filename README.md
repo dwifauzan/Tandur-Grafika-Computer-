@@ -28,6 +28,12 @@ di Mac setelah memasang `requirements-build.txt`; hasilnya ada di `dist/`.
 
 Di Windows, unduh `Tandur-Setup-Windows-x64.exe` dari [GitHub Releases](https://github.com/dwifauzan/Tandur-Grafika-Computer-/releases/latest), lalu jalankan installer. Installer membuat shortcut Start Menu dan menyediakan uninstaller. Tidak perlu memasang Python atau mengekstrak ZIP.
 
+**Memperbarui game**: cukup pasang sekali. Mulai versi yang memuat fitur ini, layar judul mengecek GitHub Releases saat
+dibuka dan menampilkan tombol **Perbarui ke vX.Y.Z** bila ada versi baru. Di Windows satu klik mengunduh installer,
+mencocokkan checksum SHA-256-nya, memasangnya di tempat yang sama, lalu membuka game lagi. Di macOS dan Linux tombol itu
+membuka halaman unduhan. Save tidak tersentuh. Game yang dijalankan dari source tidak pernah mengecek pembaruan
+(`core/update.py`).
+
 Untuk membuat paket portable di Windows atau Linux, jalankan perintah yang sama pada komputer dengan sistem operasi tersebut.
 Hasilnya ZIP Windows atau TAR.GZ Linux di `dist/`; ekstrak lalu jalankan `Tandur.exe` atau `Tandur`.
 PyInstaller membuat executable untuk sistem operasi tempat build dijalankan.
@@ -322,7 +328,7 @@ tepi layar beserta jaraknya bila sasaran di luar layar. Di luar itu pemain tetap
 main.py            entry point
 config.py          konstanta (ukuran tile, kecepatan, energi, durasi hari)
 core/              Game (loop), SceneStack, GameState, EventBus, audio, clock, debt, quests, story (babak),
-                   storyline (kisah utama), save
+                   storyline (kisah utama), save, update (pembaruan dalam game)
 engine/            renderer, shader, batch (VAO/VBO), atlas, font, kamera, input, partikel, iso
 world/             chunks (dunia + ketinggian), world_renderer, atmosphere (cuaca, awan, lampu), farm, tilemap,
                    pathfind

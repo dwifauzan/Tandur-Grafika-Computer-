@@ -13,6 +13,7 @@ from core.events import EventBus
 from core.audio import Music, Sfx
 from core.scene import SceneStack
 from core.state import GameState
+from core.update import Updater
 from engine.atlas import AtlasBuilder
 from engine.font import Font, bake
 from engine.input import Input
@@ -58,6 +59,7 @@ class Game:
         self.saves = SaveManager()
         self.music = Music(ASSETS / "audio" / "valley.wav")
         self.sfx = Sfx(ASSETS / "audio" / "sfx", lambda: self.state.get("sfx_volume", 0.7))
+        self.updates = Updater()
         self.pending_load = None          # save data waiting for the next PlayScene to apply
         self.events = EventBus()
         self.clock = GameClock(DAY_REAL_SECONDS)

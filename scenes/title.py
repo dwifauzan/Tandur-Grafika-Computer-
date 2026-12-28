@@ -15,13 +15,36 @@ class TitleScene(Scene):
         self.fade_out = 0.0
         self.info = self.game.saves.info()
         self.confirm_new = False
+        self.actions = ["continue", "new", "quit"] if self.info else ["new", "quit"]
         labels = ["Lanjutkan", "Mulai Baru", "Keluar"] if self.info else ["Mulai Bertani", "Keluar"]
         self.menu = ButtonStack(labels, width=360, height=64, gap=14)
         self.menu.intro()
+        self.menu_y = 0.58
+        self.game.updates.check()
         rng = random.Random(5)
         # drifting fireflies: (x frac, y frac, speed, phase, size)
         self.motes = [(rng.random(), rng.random(), rng.uniform(0.02, 0.06), rng.uniform(0, 6.28), rng.choice((3, 3, 6)))
                       for _ in range(34)]
+
+    def _update_label(self):
+        up = self.game.updates
+        return {"downloading": f"Mengunduh... {round(up.progress * 100)}%", "ready": "Memasang...",
+                "failed": "Gagal. Coba lagi?"}.get(up.state, f"Perbarui ke {up.latest}")
+
+    def _offer_update(self):
+        """Keep the update button in step with the updater. Returns True while the menu must wait for it."""
+        up = self.game.updates
+        if up.state == "idle":
+            return False
+        if "update" not in self.actions:
+            self.actions.insert(-1, "update")
+            labels = [*self.menu.labels[:-1], "", self.menu.labels[-1]]
+            self.menu = ButtonStack(labels, width=360, height=50, gap=8)        # one more button: a tighter stack
+            self.menu_y = 0.56
+        self.menu.labels[self.actions.index("update")] = self._update_label()
+        if up.state == "ready" and up.install():
+            self.game.quit()
+        return up.state in ("downloading", "ready")
 
     def update(self, dt):
         g = self.game
@@ -32,7 +55,8 @@ class TitleScene(Scene):
                 g.scenes.replace(PlayScene())
             return
         w, h = g.gfx.ui_size
-        self.menu.place(w / 2, h * 0.58)
+        busy = self._offer_update()
+        self.menu.place(w / 2, h * self.menu_y)
         if self.t < 1.1:
             return
         choice = self.menu.update(g, dt)
@@ -40,25 +64,23 @@ class TitleScene(Scene):
             g.quit()
         if choice is None:
             return
-        if self.info:
-            if choice == 0:
-                if not g.load_game():
-                    g.new_game()
-                self.starting = True
-            elif choice == 1:
-                if not self.confirm_new:                       # protect the old save from a misclick
-                    self.confirm_new = True
-                    self.menu.labels[1] = "Yakin? Save lama diganti"
-                else:
-                    g.new_game()
-                    self.starting = True
-            else:
-                g.quit()
-        elif choice == 0:
+        action = self.actions[choice]
+        if action == "quit":
+            g.quit()
+        elif busy:                                             # the game restarts itself when the update is ready
+            return
+        elif action == "update":
+            g.updates.start()
+        elif action == "continue":
+            if not g.load_game():
+                g.new_game()
+            self.starting = True
+        elif self.info and not self.confirm_new:               # protect the old save from a misclick
+            self.confirm_new = True
+            self.menu.labels[choice] = "Yakin? Save lama diganti"
+        else:
             g.new_game()
             self.starting = True
-        else:
-            g.quit()
 
     def draw(self, gfx):
         g = self.game
@@ -96,13 +118,16 @@ class TitleScene(Scene):
         theme.text_centered(font, batch, "Cangkul, tanam, siram, panen.", cx, py + 204, theme.UI, theme.LEAF, a)
 
         if self.t >= 0.9:
-            self.menu.place(cx, h * 0.58)
+            self.menu.place(cx, h * self.menu_y)
             self.menu.draw(g, batch, font)
         if self.info and self.t >= 0.9:
             i = self.info
             line = f"Hari {i['day']}, Musim {i['season']}  |  {i['gold']} keping  |  utang {i['debt']}"
             theme.text_centered(font, batch, line, cx, h - 74, theme.SMALL + 4, theme.GOLD, 0.9 * a)
         theme.text(font, batch, "W / S + Enter, atau klik", 22, h - 34, theme.SMALL, theme.CREAM, 0.75 * a)
+        if g.updates.version:
+            label = f"v{g.updates.version}"
+            theme.text(font, batch, label, w - 22 - font.measure(label, theme.SMALL), h - 34, theme.SMALL, theme.CREAM, 0.75 * a)
         if self.starting:
             # iris wipe: four bars close in toward the centre
             k = ease_out_cubic(self.fade_out)

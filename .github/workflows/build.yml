@@ -37,6 +37,11 @@ jobs:
           if ($setup.ExitCode -ne 0) { throw "Installer exited with $($setup.ExitCode)" }
           if (!(Test-Path "$install\Tandur.exe")) { throw 'Installed game executable is missing' }
           if (!(Test-Path "$install\_internal\assets\data\items.json")) { throw 'Installed game assets are missing' }
+          Set-Content "$install\_internal\stale.txt" 'left over from an older version'
+          $update = Start-Process -FilePath 'dist\Tandur-Setup-Windows-x64.exe' -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait -PassThru
+          if ($update.ExitCode -ne 0) { throw "Updating in place exited with $($update.ExitCode)" }
+          if (Test-Path "$install\_internal\stale.txt") { throw 'Update kept files of the old version, or installed to another folder' }
+          if (!(Test-Path "$install\_internal\assets\data\items.json")) { throw 'Updated game assets are missing' }
           $uninstall = Start-Process -FilePath "$install\unins000.exe" -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait -PassThru
           if ($uninstall.ExitCode -ne 0) { throw "Uninstaller exited with $($uninstall.ExitCode)" }
           if (Test-Path "$install\Tandur.exe") { throw 'Uninstall left the game executable behind' }
