@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import platform
 import re
 import ssl
 import subprocess
@@ -64,8 +65,9 @@ class Updater:
             with _open(LATEST) as reply:
                 release = json.load(reply)
             found = parse_version(release["tag_name"])
-            asset = next((a for a in release["assets"] if a["name"] == INSTALLER), None)
-            if found and found > parse_version(self.version) and (asset or sys.platform != "win32"):
+            name = f"Tandur-macOS-{platform.machine()}.dmg" if sys.platform == "darwin" else INSTALLER
+            asset = next((a for a in release["assets"] if a["name"] == name), None)     # a Mac installer may come later
+            if found and found > parse_version(self.version) and asset:
                 self.latest, self.asset = release["tag_name"], asset
                 self.state = "available"
         except (OSError, ValueError, KeyError, TypeError) as exc:

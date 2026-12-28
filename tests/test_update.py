@@ -44,6 +44,16 @@ def test_offers_only_newer_releases_that_have_an_installer(web):
         assert up.state == state, (current, release)
 
 
+def test_mac_players_wait_until_their_own_installer_is_published(web, monkeypatch):
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(update.platform, "machine", lambda: "arm64")
+    for name, state in ((INSTALLER, "idle"), ("Tandur-macOS-x86_64.dmg", "idle"), ("Tandur-macOS-arm64.dmg", "available")):
+        web[update.LATEST] = json.dumps(_release(name=name)).encode()
+        up = Updater("0.3.0")
+        up._check()
+        assert up.state == state, name
+
+
 def test_source_checkout_never_contacts_github(monkeypatch):
     monkeypatch.setattr(update.threading, "Thread", lambda **kw: pytest.fail("must not start"))
     up = Updater()

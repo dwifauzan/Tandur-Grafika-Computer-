@@ -61,7 +61,9 @@ python tools/release.py 0.3.0
 ```
 
 Skrip ini mendorong `main`, membuat tag `v0.3.0`, lalu GitHub Actions membuat installer Windows dan macOS
-(sekitar 10 menit) dan menaruhnya di halaman Releases. Tambahkan `--dry-run` untuk mengecek tanpa mendorong apa pun.
+(sekitar 10 menit) dan menaruhnya di halaman Releases. Rilis terbit asalkan build Windows berhasil. Kalau build Mac
+gagal atau tidak kebagian mesin, buka run-nya di tab Actions lalu pilih **Re-run failed jobs**: installer yang kurang
+ditambahkan ke rilis yang sama. Tambahkan `--dry-run` untuk mengecek tanpa mendorong apa pun.
 
 ## Kontrol
 

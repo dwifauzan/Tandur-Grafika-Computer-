@@ -56,6 +56,7 @@ jobs:
 
   macos:
     strategy:
+      fail-fast: false                         # one stuck Mac runner must not cancel the other
       matrix:
         runner: [macos-latest, macos-15-intel]   # Apple Silicon (arm64) and Intel (x86_64)
     runs-on: ${{ matrix.runner }}
@@ -83,7 +84,8 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Windows is required; a Mac build that failed or never got a runner is left out and can be re-run later.
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.windows.result == 'success' }}
     needs: [windows, macos]
     runs-on: ubuntu-latest
     permissions:
@@ -96,4 +98,11 @@ jobs:
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" installers/* --repo "${{ github.repository }}" --verify-tag --generate-notes --title "Tandur ${{ github.ref_name }}"
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then      # a re-run: add the installers that were missing
+            gh release upload "$TAG" installers/* --clobber
+          else
+            gh release create "$TAG" installers/* --verify-tag --generate-notes --title "Tandur $TAG"
+          fi
