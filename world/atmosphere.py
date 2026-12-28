@@ -29,7 +29,19 @@ SEASON_LOOK = {
     "Dingin": {"leaf": (0.60, 0.64, 0.56, 0.50), "ground": ((0.96, 0.98, 1.02), (1.08, 1.10, 1.12)), "snow": 0.7,
                "sun": (-14, (0.90, 0.94, 1.0), 0.85), "sss": 0.4, "mist": 0.35, "fog_color": (0.88, 0.91, 0.97)},
 }
-WRAP_W, WRAP_H = 760, 460         # cloud shadows repeat over this world-pixel rectangle around the camera
+WRAP_W, WRAP_H = 760, 460         # cloud shadows and fireflies repeat every this many world pixels
+
+
+def repeats(x, y, bounds, pad):
+    """Every copy of a drifting thing at (x, y) that is inside the view, however far it is zoomed out."""
+    left, right, top, bottom = bounds
+    wy = top - pad + (y - top + pad) % WRAP_H
+    while wy < bottom + pad:
+        wx = left - pad + (x - left + pad) % WRAP_W
+        while wx < right + pad:
+            yield round(wx), round(wy)
+            wx += WRAP_W
+        wy += WRAP_H
 
 
 def weather_for(seed, day, season, act) -> str:
@@ -136,14 +148,12 @@ class Atmosphere:
     def draw_world(self, gfx, camera, tint, bounds):
         batch, atlas = gfx.batch, self.atlas
         left, right, top, bottom = bounds
-        cx, cy = (left + right) / 2, (top + bottom) / 2
         strength = {"clear": 1.0, "wind": 1.0, "fog": 0.5}.get(self.weather, 0.0) * (1.0 - 0.7 * self.night)
         if strength > 0.02:
             for x, y, variant, _speed in self.clouds:                 # drifting cloud shadows
                 region = atlas[f"cloud_{variant}"]
-                wx = cx + ((x - cx) % WRAP_W) - WRAP_W / 2
-                wy = cy + ((y - cy) % WRAP_H) - WRAP_H / 2
-                batch.sprite(region, round(wx), round(wy), color=(0.04, 0.08, 0.16, 0.17 * strength), flat=True)
+                for wx, wy in repeats(x, y, bounds, max(region.w, region.h)):
+                    batch.sprite(region, wx, wy, color=(0.04, 0.08, 0.16, 0.17 * strength), flat=True)
         if self.night <= 0.01 and self.act != 5:
             return
         saved, gfx.lights = gfx.lights, []
@@ -160,12 +170,11 @@ class Atmosphere:
                          mat=MAT_EMISSIVE)
         if self.fireflies > 0.01 and n > 0.2:
             for x, y, phase, _s in self.flies:
-                wx = cx + ((x - cx) % WRAP_W) - WRAP_W / 2
-                wy = cy + ((y - cy) % WRAP_H) - WRAP_H / 2
                 a = (0.5 + 0.5 * math.sin(phase * 2.3)) * n * self.fireflies
                 if a > 0.08:
-                    batch.sprite(glow, round(wx), round(wy), color=(0.78, 1.0, 0.45, 0.35 * a), scale=0.22, mat=MAT_EMISSIVE)
-                    batch.quad(atlas.white, round(wx), round(wy), 1, 1, (0.92, 1.0, 0.62, a), mat=MAT_EMISSIVE)
+                    for wx, wy in repeats(x, y, bounds, 20):
+                        batch.sprite(glow, wx, wy, color=(0.78, 1.0, 0.45, 0.35 * a), scale=0.22, mat=MAT_EMISSIVE)
+                        batch.quad(atlas.white, wx, wy, 1, 1, (0.92, 1.0, 0.62, a), mat=MAT_EMISSIVE)
 
     # -- screen space (virtual UI pixels) -------------------------------------------------------
     def _mode(self):

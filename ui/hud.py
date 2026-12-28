@@ -107,10 +107,10 @@ class Hud:
         self._draw_energy(batch, font, atlas, ui_w, ui_h, energy, energy_max)
         self._draw_hotbar(batch, font, atlas, ui_w, ui_h, hotbar, selected, counts, mouse)
         if hint_alpha > 0.01:
-            lines = ["WASD  jalan        Shift  lari", "Klik / Spasi  pakai alat        1-6 / roda  ganti alat",
-                     "E  bicara / duduk        G  tas   Q  misi   C  catatan   Esc  jeda"]
+            lines = ["WASD  jalan     Shift  lari     Roda / + -  zoom", "Klik / Spasi  pakai alat     1-6  ganti alat",
+                     "E  bicara / duduk     G  tas     Q  misi", "C  catatan     Esc  jeda"]
             for i, line in enumerate(lines):
-                theme.text(font, batch, line, 22, ui_h - 118 + i * 22, theme.SMALL, theme.CREAM, hint_alpha)
+                theme.text(font, batch, line, 22, ui_h - 126 + i * 22, theme.SMALL, theme.CREAM, hint_alpha)
 
     def tooltip(self, gfx, font, hotbar, counts, mouse, energy, energy_max):
         ui_w, ui_h = gfx.ui_size

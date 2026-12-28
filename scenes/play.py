@@ -107,6 +107,7 @@ class PlayScene(Scene):
         self._visit = None                # season report waiting to be told by Pak Rentenir
         g.state.vars.setdefault("mini_mode", "skip")      # 'skip': mastered crops harvest instantly; 'always': always play
         g.state.vars.setdefault("music_volume", 0.6)
+        g.gfx.set_zoom_step(int(g.state.get("zoom", 0)))
 
         self.player = Player(*self.map.spawn)
         self.npcs, self.interactables, self.critters = [], [], []
@@ -307,8 +308,9 @@ class PlayScene(Scene):
         m = self.game.clock.minutes
         cooking = 360 <= m < 570 or 1020 <= m < 1320
         px, py = self.player.world_position
+        view_w, view_h = self.game.gfx.world_view_size
         for wx, wy, kind in self._emitters:
-            if abs(wx - px) > 420 or abs(wy - py) > 260:
+            if abs(wx - px) > view_w / 2 + 100 or abs(wy - py) > view_h / 2 + 80:
                 continue
             if kind == "fire":
                 self.particles.puff(wx + self._rng.uniform(-2, 2), wy - 8, life=1.6)
@@ -511,6 +513,10 @@ class PlayScene(Scene):
             g.scenes.push(InventoryScene(self))
             return
 
+        zoom = inp.scroll + int(inp.pressed("zoom_in")) - int(inp.pressed("zoom_out"))
+        if zoom:
+            g.state.set("zoom", g.gfx.set_zoom_step(g.gfx.zoom_step + zoom))
+
         if g.clock.update(dt):
             self._begin_sleep(forced=True)
         if not self._intro_banner_done and g.state.get("intro_done"):
@@ -581,8 +587,6 @@ class PlayScene(Scene):
         digit = inp.digit_pressed()
         if 1 <= digit <= n:
             self.slot = digit - 1
-        if inp.scroll:
-            self.slot = (self.slot - inp.scroll) % n
         if inp.clicked and inp.cursor_seen:
             i = self.hud.slot_at(*mouse, *size, n)
             if i is not None:

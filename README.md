@@ -71,7 +71,8 @@ ditambahkan ke rilis yang sama. Tambahkan `--dry-run` untuk mengecek tanpa mendo
 |---|---|
 | `WASD` / panah, `Shift` | Jalan, lari. Tangga batu dinaiki secara diagonal (misal `W`+`D`). |
 | Klik / `Spasi` | Pakai alat pada petak (cangkul, siram, tanam, panen, pancing) |
-| `1`-`6`, roda mouse | Ganti alat |
+| `1`-`6`, klik slot | Ganti alat |
+| Roda mouse, `+` / `-` | Perbesar / perkecil tampilan (tersimpan di save) |
 | `E` | Bicara, periksa, duduk di bangku atau dekat api unggun, elus kucing dan anjing, tangkap ayam lepas |
 | `G` (atau `Tab` / `I`) | Tas |
 | `Q` | Misi & Utang |
@@ -148,7 +149,7 @@ gl_Position = vec4(p.x, -p.y, 0.0, 1.0);                          // sumbu y dib
 ```
 
 - Dua "view" memakai shader yang sama dengan uniform berbeda: **world view** (zoom bilangan bulat = tinggi framebuffer
-  // 360, agar setiap piksel art menjadi kotak piksel layar yang sama besar) dan **UI view** (ruang virtual setinggi 720
+  // 360, ditambah langkah zoom pemain, agar setiap piksel art menjadi kotak piksel layar yang sama besar) dan **UI view** (ruang virtual setinggi 720
   yang diskalakan).
 - **Shear per-vertex (goyangan angin)**: `SpriteBatch.quad(..., shear=dx)` menggeser hanya dua vertex atas sebuah quad,
   sehingga pangkal pohon tetap menancap dan pucuknya condong. Besarnya adalah gelombang berjalan

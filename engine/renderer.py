@@ -72,6 +72,7 @@ class Renderer:
         self.batch = None
         self.width = 1
         self.height = 1
+        self.zoom_step = 0          # the player's zoom: whole steps in (+) or out (-) from the normal size
         self.clear_color = (0.09, 0.14, 0.17, 1.0)
         # Lighting environment for the world, set by the scene each frame (see Atmosphere.environment).
         self.env = {"sun_dir": (0.0, 0.0, 1.0), "sun_color": (1.0, 1.0, 1.0), "sun": 0.0, "shadow": 0.0, "soft": 0.08,
@@ -110,7 +111,17 @@ class Renderer:
 
     @property
     def world_zoom(self) -> int:
-        return max(1, self.height // WORLD_VIEW_HEIGHT)
+        """Whole numbers only, so pixel art stays crisp; from half to twice the normal size."""
+        base = max(1, self.height // WORLD_VIEW_HEIGHT)
+        return min(max(base + self.zoom_step, (base + 1) // 2), base * 2)
+
+    def set_zoom_step(self, step) -> int:
+        """Returns the step actually used after limiting it to the allowed range."""
+        before, self.zoom_step = self.world_zoom, step
+        self.zoom_step = self.world_zoom - max(1, self.height // WORLD_VIEW_HEIGHT)
+        if self.world_zoom != before:
+            self._drop_targets()            # the light buffers have one texel per art pixel
+        return self.zoom_step
 
     @property
     def world_view_size(self):

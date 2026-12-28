@@ -15,6 +15,8 @@ BINDINGS = {
     "journal":  (glfw.KEY_C,),
     "save":     (glfw.KEY_F5,),
     "quests":   (glfw.KEY_Q,),
+    "zoom_in":  (glfw.KEY_EQUAL, glfw.KEY_KP_ADD),          # the "+" key, with or without Shift
+    "zoom_out": (glfw.KEY_MINUS, glfw.KEY_KP_SUBTRACT),
     "skip":     (glfw.KEY_LEFT_CONTROL, glfw.KEY_RIGHT_CONTROL),
     "debug":    (glfw.KEY_F3,),
 }
@@ -26,7 +28,7 @@ class Input:
         self._held = set()
         self._pressed = set()
         self._clicked = False
-        self._scroll = 0
+        self._scroll = 0.0
         self._mouse_held = False
         self.cursor_seen = False   # becomes True once the mouse has moved over the window
         self.cursor = (0.0, 0.0)   # window coordinates
@@ -56,7 +58,7 @@ class Input:
         self.cursor_seen = True
 
     def _on_scroll(self, _w, _dx, dy):
-        self._scroll += 1 if dy > 0 else -1 if dy < 0 else 0
+        self._scroll += dy         # touchpads send many small fractions of a notch
 
     def _on_focus(self, _w, focused):
         if not focused:
@@ -79,8 +81,8 @@ class Input:
 
     @property
     def scroll(self) -> int:
-        """Wheel notches since the last update step (positive = up)."""
-        return self._scroll
+        """Whole wheel notches since the last update step (positive = up)."""
+        return int(self._scroll)
 
     def digit_pressed(self) -> int:
         """1..9 if a number key was pressed this step, else 0."""
@@ -93,4 +95,4 @@ class Input:
         """Call after every update step so one key press triggers only one step."""
         self._pressed.clear()
         self._clicked = False
-        self._scroll = 0
+        self._scroll -= int(self._scroll)
