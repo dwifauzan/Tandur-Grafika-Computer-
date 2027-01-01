@@ -74,6 +74,62 @@ def test_download_is_verified_before_it_can_run(web, tmp_path):
     assert bad.state == "failed" and bad.file is None and not (tmp_path / INSTALLER).exists()
 
 
+@pytest.fixture
+def mac(web, monkeypatch, tmp_path):
+    """An installed Tandur.app, and a fake hdiutil that 'mounts' a newer one."""
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(update.platform, "machine", lambda: "arm64")
+    web[update.LATEST] = json.dumps(_release(name="Tandur-macOS-arm64.dmg")).encode()
+    app = tmp_path / "Applications" / "Tandur.app"
+    game = app / "Contents" / "MacOS" / "Tandur"
+    game.parent.mkdir(parents=True)
+    game.write_text("old")
+    monkeypatch.setattr(sys, "executable", str(game))
+
+    def hdiutil(command, **kw):
+        if command[1] == "attach":
+            new = tmp_path / "dmg" / "Tandur.app" / "Contents" / "MacOS" / "Tandur"
+            new.parent.mkdir(parents=True)
+            new.write_text("new")
+    monkeypatch.setattr(subprocess, "run", hdiutil)
+    up = Updater("0.3.0")
+    up._check()
+    return SimpleNamespace(up=up, app=app, game=game)
+
+
+def test_mac_app_is_replaced_in_place_and_reopened(mac, monkeypatch):
+    started = []
+    monkeypatch.setattr(subprocess, "Popen", started.append)
+    mac.up._download()
+    assert mac.up.state == "ready" and mac.game.read_text() == "new"
+    assert [p.name for p in mac.app.parent.iterdir()] == ["Tandur.app"]                 # nothing left behind
+    assert mac.up.install() and started == [["open", "-n", str(mac.app)]]
+
+
+def test_mac_keeps_the_old_app_when_replacing_fails_then_offers_the_download_page(mac, monkeypatch):
+    rename = update.Path.rename
+
+    def refuse(self, target):
+        if self.name == ".Tandur-new.app":
+            raise PermissionError("not allowed")
+        return rename(self, target)
+    opened = []
+    monkeypatch.setattr(update.Path, "rename", refuse)
+    monkeypatch.setattr(update.webbrowser, "open", opened.append)
+    mac.up._download()
+    assert mac.up.state == "failed" and mac.game.read_text() == "old"
+    mac.up.start()
+    assert opened == [update.DOWNLOAD_PAGE]
+
+
+def test_mac_app_opened_from_the_disk_image_goes_to_the_download_page(mac, monkeypatch):
+    opened = []
+    monkeypatch.setattr(update.os, "access", lambda path, mode: False)
+    monkeypatch.setattr(update.webbrowser, "open", opened.append)
+    mac.up.start()
+    assert opened == [update.DOWNLOAD_PAGE] and mac.up.state == "available"
+
+
 def test_title_button_appears_blocks_play_while_downloading_then_installs(monkeypatch):
     monkeypatch.setattr(subprocess, "Popen", lambda args: started.append(args))
     started, quits = [], []

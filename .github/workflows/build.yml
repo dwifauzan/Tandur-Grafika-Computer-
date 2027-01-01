@@ -77,6 +77,14 @@ jobs:
           test -x /tmp/tandur/Tandur.app/Contents/MacOS/Tandur
           test -f /tmp/tandur/Tandur.app/Contents/Resources/assets/data/items.json
           hdiutil detach /tmp/tandur
+      - name: Test updating the installed app in place
+        run: |
+          mkdir /tmp/apps && cp -R dist/Tandur.app /tmp/apps/
+          touch /tmp/apps/Tandur.app/Contents/stale.txt
+          cp dist/Tandur-macOS-*.dmg /tmp/update.dmg
+          python -c "from pathlib import Path; from core.update import Updater; u=Updater('0.0.1'); u.file=Path('/tmp/update.dmg'); u._replace_mac_app(Path('/tmp/apps/Tandur.app'))"
+          test ! -e /tmp/apps/Tandur.app/Contents/stale.txt
+          /tmp/apps/Tandur.app/Contents/MacOS/Tandur --help
       - uses: actions/upload-artifact@v4
         with:
           name: Tandur-macOS-${{ runner.arch }}

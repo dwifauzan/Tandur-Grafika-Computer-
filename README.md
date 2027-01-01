@@ -41,8 +41,9 @@ Lihat [penjelasan Microsoft](https://learn.microsoft.com/windows/apps/package-an
 
 **Memperbarui game**: cukup pasang sekali. Mulai versi yang memuat fitur ini, layar judul mengecek GitHub Releases saat
 dibuka dan menampilkan tombol **Perbarui ke vX.Y.Z** bila ada versi baru. Di Windows satu klik mengunduh installer,
-mencocokkan checksum SHA-256-nya, memasangnya di tempat yang sama, lalu membuka game lagi. Di macOS dan Linux tombol itu
-membuka halaman unduhan. Save tidak tersentuh. Game yang dijalankan dari source tidak pernah mengecek pembaruan
+mencocokkan checksum SHA-256-nya, memasangnya di tempat yang sama, lalu membuka game lagi. Di macOS sama: `Tandur.app`
+diganti di tempatnya. Kalau macOS tidak mengizinkan (misalnya game dibuka langsung dari DMG), dan di Linux, tombol itu
+membuka halaman unduhan. Pemain boleh menunda dan tetap memakai versi lamanya. Save tidak tersentuh. Game yang dijalankan dari source tidak pernah mengecek pembaruan
 (`core/update.py`).
 
 Untuk membuat paket portable di Windows atau Linux, jalankan perintah yang sama pada komputer dengan sistem operasi tersebut.
