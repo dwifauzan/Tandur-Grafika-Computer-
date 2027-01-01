@@ -368,6 +368,7 @@ tests/             pytest
 | Ingin... | Lakukan |
 |---|---|
 | Ubah art | Edit `tools/art/*.py` lalu `python tools/gen_assets.py --preview sheet.png`, atau timpa PNG di `assets/sprites/` (nama sama; anchor di `meta.json`). |
+| Ubah ikon game | `app_icon()` di `tools/art/backgrounds.py`, lalu `python tools/gen_assets.py`. Ikon `.exe`, `.app`, dan installer ikut berubah saat `tools/build.py` dijalankan; ukuran 16 px memakai `icon_turnip`. |
 | Ubah peta desa | `python tools/gen_map.py`, atau edit `assets/maps/farm.json`. |
 | Tambah objek | Sprite di `tools/art/` (properti desa ada di `village.py`), daftar di `assets/data/objects.json` (`frames`/`fps` untuk animasi, `sway` untuk goyangan angin, `lit` untuk sprite malam). Tambah sumber cahaya di `LIGHT_SOURCES` (`scenes/play.py`). |
 | Tambah misi | Satu entri di `assets/data/quests.json`. |

@@ -5,6 +5,12 @@
    15
   ]
  },
+ "app_icon": {
+  "anchor": [
+   0,
+   0
+  ]
+ },
  "bamboo": {
   "anchor": [
    20,

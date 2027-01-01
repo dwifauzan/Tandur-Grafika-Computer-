@@ -42,8 +42,9 @@ class Game:
         glfw.make_context_current(self.window)
         glfw.swap_interval(1)
         if sys.platform == "win32":                       # macOS and Wayland take the icon from the app itself
-            icon = Image.open(ASSETS / "sprites" / "icon_turnip.png").convert("RGBA")
-            glfw.set_window_icon(self.window, 1, icon.resize((64, 64), Image.NEAREST))
+            taskbar = Image.open(ASSETS / "sprites" / "app_icon.png").convert("RGBA").resize((64, 64), Image.NEAREST)
+            title_bar = Image.open(ASSETS / "sprites" / "icon_turnip.png").convert("RGBA")
+            glfw.set_window_icon(self.window, 2, [taskbar, title_bar])
 
         # Services shared by every scene.
         builder = AtlasBuilder()

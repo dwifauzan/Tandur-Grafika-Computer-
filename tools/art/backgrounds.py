@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from .common import Canvas, SpriteSink, hexc, mix, rng_for, shade
+from .common import Canvas, SpriteSink, hexc, mix, outline, rng_for, shade
 
 W, H = 320, 180
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
@@ -84,5 +84,40 @@ def dawn(sink: SpriteSink) -> None:
     sink.save("bg_dawn", c, (0, 0), crop=False)
 
 
+def app_icon(sink: SpriteSink) -> None:
+    """The game's own icon (window, executable, installer): a turnip rising over the field at dawn."""
+    c = Canvas(32, 32)
+    _dither_gradient(c, [hexc("#5a4a8a"), hexc("#b86a9a"), hexc("#f0937a"), hexc("#fbc384")], 0, 24)
+    c.disc(16, 17, 12, hexc("#fde6a8"))
+    c.rect(0, 24, 31, 31, hexc("#3f7a5a"))
+    for y in (26, 29):
+        c.rect(0, y, 31, y, hexc("#336a4a"))
+
+    t = Canvas(32, 32)
+    t.ellipse(7, 12, 24, 27, hexc("#f1ecef"))
+    t.ellipse(7, 12, 24, 20, hexc("#b562b0"))
+    t.rect(10, 13, 13, 14, hexc("#d68fd0"))
+    t.rect(21, 20, 22, 23, hexc("#d3c6d2"))
+    t.rect(15, 28, 16, 28, hexc("#f1ecef"))
+    for side in (lambda x: x, lambda x: 31 - x):         # a leaf, then its mirror image
+        t.poly([(side(7), 5), (side(10), 4), (side(14), 9), (side(14), 12), (side(11), 11)], hexc("#4f9040"))
+        t.line((side(9), 6), (side(13), 10), hexc("#6fb04c"))
+    t.rect(14, 3, 17, 12, hexc("#6fb04c"))
+    t.rect(15, 4, 15, 11, hexc("#9ccf6a"))
+    outline(t, hexc("#2a1c14"))
+    c.paste(t.surface, 0, 0)
+
+    for y in range(32):                                  # rounded tile with a dark rim
+        for x in range(32):
+            dx, dy = max(6 - x, x - 25, 0), max(6 - y, y - 25, 0)
+            d = math.hypot(dx, dy)
+            if d > 6.5:
+                c.px(x, y, (0, 0, 0, 0))
+            elif d > 5.5:
+                c.px(x, y, hexc("#2a1c14"))
+    sink.save("app_icon", c, crop=False)
+
+
 def generate(sink: SpriteSink) -> None:
+    app_icon(sink)
     dawn(sink)

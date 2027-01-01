@@ -27,7 +27,10 @@ def branding(folder: Path) -> None:
         return image.resize((image.width * scale, image.height * scale), Image.NEAREST)
 
     folder.mkdir(exist_ok=True)
-    sprite("icon_turnip", 16).save(folder / "tandur.ico", sizes=[(n, n) for n in (16, 32, 48, 64, 128, 256)])
+    sizes = [sprite("app_icon", scale) for scale in (8, 4, 2, 1)]
+    sizes.append(sizes[0].resize((48, 48), Image.BOX))               # 48 is no whole multiple of the 32 px art
+    sizes.append(sprite("icon_turnip", 1))                          # the scene is unreadable at 16 px
+    sizes[0].save(folder / "tandur.ico", sizes=[image.size for image in sizes], append_images=sizes[1:])
 
     sky = Image.open(sprites / "bg_dawn.png").convert("RGBA")
     scale = -(-628 // sky.height)                                   # tall enough for the 328x628 side picture
@@ -41,7 +44,7 @@ def branding(folder: Path) -> None:
     side.convert("RGB").save(folder / "wizard.bmp")
 
     small = Image.new("RGBA", (116, 116), "white")
-    small.alpha_composite(sprite("icon_turnip", 7), (2, 2))
+    small.alpha_composite(sprite("app_icon", 3), (10, 10))
     small.convert("RGB").save(folder / "wizard_small.bmp")
 
 
